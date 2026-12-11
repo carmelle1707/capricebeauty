@@ -1,0 +1,28 @@
+# Environnement de DÉVELOPPEMENT. Les mots de passe par défaut ne servent qu'en local.
+name: caprice
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: caprice-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: caprice
+      POSTGRES_USER: caprice_migrator
+      POSTGRES_PASSWORD: ${CAPRICE_MIGRATOR_PASSWORD:-caprice_migrator_dev}
+      CAPRICE_APP_PASSWORD: ${CAPRICE_APP_PASSWORD:-caprice_app_dev}
+      TZ: UTC
+    ports:
+      # 5432 est déjà utilisé sur ce poste : Caprice écoute sur 5433, uniquement en local.
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - caprice_pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U caprice_migrator -d caprice']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  caprice_pgdata:

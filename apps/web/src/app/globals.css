@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+/*
+ * Les jetons du design system (couleurs, typographies, espacements) issus des
+ * maquettes Caprice Beauty seront définis ici en phase 2, dans un bloc @theme.
+ */
+
+:root {
+  color-scheme: light;
+}

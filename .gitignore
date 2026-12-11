@@ -1,0 +1,36 @@
+# Dépendances
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Client Prisma généré
+apps/api/src/generated/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+
+# Turborepo
+.turbo/
+
+# Environnement (seuls les .env.example sont versionnés)
+.env
+.env.*
+!.env.example
+
+# Divers
+.DS_Store
+*.pem
+*.log
+.vercel
+.idea/
+.vscode/*
+!.vscode/extensions.json

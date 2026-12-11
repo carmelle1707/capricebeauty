@@ -1,0 +1,167 @@
+# 05 — Principaux endpoints de l'API REST
+
+Préfixe : `/api/v1`. Format JSON. Montants en FCFA entiers. Dates en ISO-8601 UTC.
+Une documentation OpenAPI est générée depuis les schémas Zod et servie sur `/api/docs` hors production.
+
+**Conventions**
+
+- Listes : `?cursor=&limit=` (≤ 100), filtres explicites, `?sort=` limité à une liste blanche.
+  La réponse a la forme `{ data, nextCursor }`.
+- Erreurs : `{ error: { code: "APPOINTMENT_CONFLICT", message, details } }`, avec les codes HTTP 400, 401, 403, 404,
+  409 (conflit ou doublon), 422 (règle métier) et 429.
+- Les changements d'état sont des **actions nommées** (`POST /appointments/:id/confirm`) plutôt que des `PATCH status`
+  libres : chaque transition est validée et auditée.
+- `Idempotency-Key` est accepté sur les créations publiques et les encaissements.
+
+## Public (anonyme, limité en débit)
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/public/settings` | nom, coordonnées, horaires, réseaux sociaux, numéro WhatsApp |
+| GET | `/public/service-categories` · `/public/services` · `/public/services/:slug` | catalogue publié |
+| GET | `/public/gallery?category=` | galerie publiée, filtrable |
+| GET | `/public/product-categories` · `/public/products` · `/public/products/:slug` | boutique (stock exposé seulement comme « disponible » ou « épuisé ») |
+| POST | `/public/cart/quote` | recalcule un panier (prix et disponibilité serveur) |
+| POST | `/public/booking-requests` | crée cliente (ou réutilise) + `Appointment REQUESTED` → renvoie `{ reference, whatsappUrl }` |
+| POST | `/public/orders` | crée `Order PENDING` → renvoie `{ reference, whatsappUrl }` |
+| POST | `/public/contact-requests` | crée `ContactRequest` → renvoie `{ whatsappUrl }` |
+
+> Aucune réponse publique ne confirme un créneau, une disponibilité ou un paiement : le message affiché est
+> « Demande enregistrée — finalisez l'échange sur WhatsApp ».
+
+## Auth
+
+| Méthode | Route |
+|---|---|
+| POST | `/auth/login` · `/auth/refresh` · `/auth/logout` · `/auth/logout-all` |
+| GET | `/auth/me` (profil + permissions effectives) |
+| POST | `/auth/change-password` · `/auth/password-reset/confirm` |
+
+## Utilisateurs, rôles et sessions
+
+| Méthode | Route |
+|---|---|
+| GET/POST | `/users` |
+| GET/PATCH | `/users/:id` |
+| POST | `/users/:id/disable` · `/users/:id/enable` · `/users/:id/reset-password` |
+| GET | `/roles` (matrice en lecture) |
+| GET | `/users/:id/sessions` · DELETE `/sessions/:id` |
+
+## Clientes
+
+| Méthode | Route |
+|---|---|
+| GET | `/customers?q=&phone=` |
+| POST | `/customers` (renvoie `409 CUSTOMER_DUPLICATE` avec les fiches candidates) |
+| GET | `/customers/duplicates?phone=&name=` (vérification avant création) |
+| GET/PATCH | `/customers/:id` |
+| GET | `/customers/:id/history` (rendez-vous, ventes, commandes, paiements) |
+| POST | `/customers/:id/merge` `{ sourceId, reason }` |
+| POST | `/customers/:id/archive` |
+
+## Personnel
+
+| Méthode | Route |
+|---|---|
+| GET/POST | `/employees` |
+| GET/PATCH | `/employees/:id` |
+| PUT | `/employees/:id/schedule` |
+| GET/POST | `/employees/:id/absences` · DELETE `/employees/:id/absences/:absenceId` |
+| PUT | `/employees/:id/services` (compétences) |
+
+## Prestations
+
+| Méthode | Route |
+|---|---|
+| CRUD | `/service-categories` · `/services` · `/services/:id/variants` |
+| PATCH | `/services/reorder` |
+
+## Rendez-vous et visites
+
+| Méthode | Route |
+|---|---|
+| GET | `/appointments?from=&to=&employeeId=&status=` (planning) |
+| GET | `/appointments/availability?date=&serviceIds=&employeeId=` (créneaux libres calculés, usage interne) |
+| POST | `/appointments` (saisie réception : téléphone, salon, sans rendez-vous) |
+| GET/PATCH | `/appointments/:id` (notes, prestations) |
+| POST | `/appointments/:id/confirm` `{ startAt, employeeId }` (`409 APPOINTMENT_CONFLICT` si chevauchement) |
+| POST | `/appointments/:id/reschedule` |
+| POST | `/appointments/:id/check-in` (visite) · `/start` · `/complete` |
+| POST | `/appointments/:id/cancel` `{ reason }` · `/no-show` |
+| POST | `/appointments/:id/checkout` → crée la `Sale` brouillon et rattache les acomptes |
+
+## Ventes (caisse)
+
+| Méthode | Route |
+|---|---|
+| GET | `/sales?from=&to=&status=` |
+| POST | `/sales` |
+| GET | `/sales/:id` |
+| POST/PATCH/DELETE | `/sales/:id/items` (uniquement en `DRAFT`) |
+| POST | `/sales/:id/finalize` (fige les montants, décrémente le stock des produits) |
+| POST | `/sales/:id/void` `{ reason }` |
+
+## Paiements
+
+| Méthode | Route |
+|---|---|
+| GET | `/payments?from=&to=&methodId=&kind=` |
+| POST | `/payments` `{ kind, amount, methodId, saleId?/orderId?/appointmentId?, externalReference? }` |
+| POST | `/payments/:id/void` `{ reason }` |
+| POST | `/payments/:id/refunds` `{ amount, methodId, reason }` (`422 REFUND_EXCEEDS_PAID`) |
+| GET/POST | `/cash-closures` · GET `/cash-closures/preview?date=` (attendu par moyen de paiement) |
+| CRUD | `/payment-methods` |
+
+## Produits, catégories et stock
+
+| Méthode | Route |
+|---|---|
+| CRUD | `/product-categories` · `/products` |
+| POST/DELETE | `/products/:id/images` |
+| GET | `/inventory/movements?productId=` · `/inventory/low-stock` |
+| POST | `/inventory/movements` `{ productId, type, quantity, reason, unitCost? }` |
+
+## Commandes
+
+| Méthode | Route |
+|---|---|
+| GET | `/orders?status=&from=&to=` |
+| POST | `/orders` (saisie réception) |
+| GET | `/orders/:id` |
+| POST | `/orders/:id/confirm` (réserve le stock, `409 INSUFFICIENT_STOCK`) · `/preparing` · `/ready` · `/complete` · `/cancel` |
+
+## Dépenses
+
+| Méthode | Route |
+|---|---|
+| GET/POST | `/expenses` |
+| GET | `/expenses/:id` |
+| POST | `/expenses/:id/void` |
+| CRUD | `/expense-categories` |
+
+## Rapports (OWNER, sauf `/today`)
+
+| Méthode | Route | Contenu |
+|---|---|---|
+| GET | `/reports/today` | rendez-vous du jour, arrivées, encaissé du jour par moyen de paiement |
+| GET | `/reports/summary?from=&to=` | CA encaissé, remboursements, net, dépenses, résultat de caisse, clientes reçues, nouvelles et fidèles, commandes |
+| GET | `/reports/revenue?from=&to=&groupBy=day\|week\|month` | série temporelle |
+| GET | `/reports/services?from=&to=` | prestations réalisées, CA, durée |
+| GET | `/reports/products?from=&to=` | ventes, marges (OWNER), ruptures |
+| GET | `/reports/employees?from=&to=` | prestations et CA par employée |
+| GET | `/reports/payments?from=&to=` | répartition par moyen de paiement |
+| GET | `/reports/export?type=&from=&to=` | CSV (séparateur `;`, UTF-8 avec BOM pour Excel) |
+
+## Notifications, WhatsApp, paramètres et audit
+
+| Méthode | Route |
+|---|---|
+| GET | `/notifications?unread=true` · POST `/notifications/:id/read` · `/notifications/read-all` |
+| GET | `/requests` · POST `/requests/:id/handle` (demandes de contact) |
+| POST | `/whatsapp/links` `{ templateKey, customerId?, appointmentId?, orderId?, variables }` → `{ url }` (journalisé) |
+| GET/PATCH | `/whatsapp/templates` · GET `/whatsapp/messages` |
+| *(phase 8)* | `POST /whatsapp/webhook` (vérification de signature Meta) |
+| GET/PATCH | `/settings` · PUT `/settings/opening-hours` · CRUD `/settings/closures` |
+| CRUD | `/gallery` · POST `/media` (envoi d'images, validation du type et de la taille, conversion en WebP) |
+| GET | `/audit?entityType=&entityId=&actorId=&from=&to=` |
+| GET | `/health` (vivacité) · `/health/ready` (base de données) |

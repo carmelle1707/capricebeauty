@@ -1,0 +1,31 @@
+{
+  "name": "caprice-beauty",
+  "private": true,
+  "description": "Caprice Beauty Management — site public, espace réception, tableau de bord et API.",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24.11.0 <25",
+    "pnpm": ">=10.34.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@caprice/web",
+    "dev:api": "turbo run dev --filter=@caprice/api",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "turbo run lint typecheck test build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose -f docker/compose.yaml up -d --wait db",
+    "db:down": "docker compose -f docker/compose.yaml down",
+    "db:migrate": "pnpm --filter @caprice/api db:migrate",
+    "db:deploy": "pnpm --filter @caprice/api db:deploy"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3"
+  }
+}

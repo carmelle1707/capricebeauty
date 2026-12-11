@@ -1,0 +1,1013 @@
+// =============================================================================
+// CAPRICE BEAUTY MANAGEMENT — Modèle de données
+// -----------------------------------------------------------------------------
+// Prisma ORM 7.10.x + PostgreSQL 17. Conception : docs/03-modele-donnees.md
+//
+// Conventions
+//  - Identifiants : UUID v7 (triables dans le temps).
+//  - Montants     : entiers en FCFA (XOF n'a pas de sous-unité). Jamais de Float.
+//  - Dates        : timestamptz(3) en UTC ; affichage et "jour comptable"
+//                   calculés dans le fuseau configuré (Africa/Abidjan).
+//  - Aucune donnée commerciale n'est codée en dur : tarifs, horaires,
+//    numéros, produits et coordonnées vivent dans les tables ci-dessous.
+//  - Les enregistrements financiers (Payment, Expense, Sale finalisée)
+//    ne sont jamais supprimés ni modifiés : ils sont annulés (VOIDED) avec motif.
+//
+// Contraintes SQL ajoutées par migration manuelle (non exprimables en Prisma) :
+//  - Exclusion anti-chevauchement des rendez-vous par employée (btree_gist).
+//  - CHECK montants > 0, quantités > 0, cible de paiement obligatoire.
+//  - Migration : prisma/migrations/*_integrity_constraints/migration.sql
+// =============================================================================
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// -----------------------------------------------------------------------------
+// ÉNUMÉRATIONS
+// -----------------------------------------------------------------------------
+
+enum Role {
+  SUPER_ADMIN
+  OWNER
+  RECEPTIONIST
+}
+
+/// Canal d'origine d'une demande (rendez-vous, commande, contact, cliente).
+enum Channel {
+  WEBSITE
+  WHATSAPP
+  PHONE
+  WALK_IN
+  SOCIAL
+  OTHER
+}
+
+enum PriceType {
+  FIXED // prix fixe
+  FROM // "à partir de"
+  RANGE // fourchette price..priceMax
+  ON_QUOTE // sur devis
+}
+
+enum AppointmentStatus {
+  REQUESTED // demande reçue (site / WhatsApp), créneau non garanti
+  CONFIRMED // créneau confirmé par la réception
+  CHECKED_IN // cliente arrivée (visite enregistrée)
+  IN_PROGRESS // prestation en cours
+  COMPLETED // prestation terminée
+  CANCELLED
+  NO_SHOW
+}
+
+enum OrderStatus {
+  PENDING // demande de commande reçue
+  CONFIRMED // validée par la réception (stock réservé)
+  PREPARING
+  READY // prête au retrait / à livrer
+  COMPLETED // remise à la cliente (stock décrémenté)
+  CANCELLED
+}
+
+enum FulfillmentMethod {
+  PICKUP
+  DELIVERY
+}
+
+enum SaleStatus {
+  DRAFT // ticket en cours
+  FINALIZED // ticket clôturé (montants figés)
+  VOIDED // annulé avec motif
+}
+
+enum SaleItemType {
+  SERVICE
+  PRODUCT
+}
+
+/// Statut de règlement calculé (cache) d'une vente ou d'une commande.
+enum SettlementStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentKind {
+  PAYMENT // encaissement
+  DEPOSIT // acompte (rendez-vous ou commande)
+  REFUND // remboursement (sortie d'argent), référence le paiement d'origine
+}
+
+enum RecordStatus {
+  VALID
+  VOIDED
+}
+
+enum PaymentMethodType {
+  CASH
+  MOBILE_MONEY
+  CARD
+  BANK_TRANSFER
+  OTHER
+}
+
+enum StockMovementType {
+  INITIAL // stock d'ouverture
+  PURCHASE // réception fournisseur
+  SALE // vente en salon
+  ORDER // commande livrée / retirée
+  RETURN // retour cliente
+  ADJUSTMENT // inventaire / correction
+  LOSS // casse, péremption
+}
+
+enum RequestStatus {
+  NEW
+  IN_PROGRESS
+  HANDLED
+  ARCHIVED
+}
+
+enum MessageDirection {
+  OUTBOUND
+  INBOUND
+}
+
+/// v1 : seul GENERATED est utilisé (lien click-to-chat).
+/// Les autres statuts servent à la future WhatsApp Business Platform.
+enum MessageStatus {
+  GENERATED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+// -----------------------------------------------------------------------------
+// AUTHENTIFICATION & UTILISATEURS
+// -----------------------------------------------------------------------------
+
+model User {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  email              String    @unique /// stocké normalisé en minuscules
+  passwordHash       String /// argon2id
+  role               Role
+  displayName        String
+  phone              String?
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  failedLoginCount   Int       @default(0)
+  lockedUntil        DateTime? @db.Timestamptz(3)
+  lastLoginAt        DateTime? @db.Timestamptz(3)
+  passwordChangedAt  DateTime? @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @db.Timestamptz(3)
+
+  employee            Employee?
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[] @relation("ResetTokenUser")
+  issuedResetTokens   PasswordResetToken[] @relation("ResetTokenIssuer")
+
+  createdCustomers      Customer[]           @relation("CustomerCreatedBy")
+  createdAppointments   Appointment[]        @relation("AppointmentCreatedBy")
+  cancelledAppointments Appointment[]        @relation("AppointmentCancelledBy")
+  createdSales          Sale[]               @relation("SaleCreatedBy")
+  voidedSales           Sale[]               @relation("SaleVoidedBy")
+  handledOrders         Order[]              @relation("OrderHandledBy")
+  receivedPayments      Payment[]            @relation("PaymentReceivedBy")
+  voidedPayments        Payment[]            @relation("PaymentVoidedBy")
+  recordedExpenses      Expense[]            @relation("ExpenseRecordedBy")
+  voidedExpenses        Expense[]            @relation("ExpenseVoidedBy")
+  stockMovements        StockMovement[]
+  cashClosures          CashClosure[]
+  handledRequests       ContactRequest[]
+  whatsappMessages      WhatsAppMessageLog[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  uploadedMedia         MediaAsset[]
+  settingsUpdates       SalonSettings[]
+
+  @@map("users")
+}
+
+model Session {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userId           String    @db.Uuid
+  familyId         String    @db.Uuid /// chaîne de rotation ; réutilisation détectée => famille révoquée
+  refreshTokenHash String    @unique /// SHA-256 du jeton opaque, jamais le jeton en clair
+  userAgent        String?
+  ipAddress        String?
+  expiresAt        DateTime  @db.Timestamptz(3)
+  lastUsedAt       DateTime? @db.Timestamptz(3)
+  revokedAt        DateTime? @db.Timestamptz(3)
+  revokedReason    String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime  @db.Timestamptz(3)
+  usedAt     DateTime? @db.Timestamptz(3)
+  issuedById String?   @db.Uuid /// null = procédure CLI serveur
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  user     User  @relation("ResetTokenUser", fields: [userId], references: [id], onDelete: Cascade)
+  issuedBy User? @relation("ResetTokenIssuer", fields: [issuedById], references: [id])
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+// -----------------------------------------------------------------------------
+// PERSONNEL
+// -----------------------------------------------------------------------------
+
+model Employee {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String?   @unique @db.Uuid /// une employée n'a pas forcément de compte
+  firstName   String
+  lastName    String?
+  displayName String /// nom affiché sur le planning
+  phone       String?
+  jobTitle    String?
+  color       String? /// couleur du planning (#RRGGBB)
+  isActive    Boolean   @default(true)
+  hiredOn     DateTime? @db.Date
+  notes       String?
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  user         User?              @relation(fields: [userId], references: [id])
+  schedules    EmployeeSchedule[]
+  absences     EmployeeAbsence[]
+  skills       EmployeeService[]
+  appointments Appointment[]
+  saleItems    SaleItem[]
+
+  @@map("employees")
+}
+
+/// Horaires de travail hebdomadaires (plusieurs plages possibles par jour).
+model EmployeeSchedule {
+  id          String @id @default(uuid(7)) @db.Uuid
+  employeeId  String @db.Uuid
+  weekday     Int /// 1 = lundi … 7 = dimanche (ISO-8601)
+  startMinute Int /// minutes depuis minuit, heure locale du salon
+  endMinute   Int
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, weekday])
+  @@map("employee_schedules")
+}
+
+model EmployeeAbsence {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  employeeId String   @db.Uuid
+  startAt    DateTime @db.Timestamptz(3)
+  endAt      DateTime @db.Timestamptz(3)
+  reason     String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, startAt])
+  @@map("employee_absences")
+}
+
+/// Prestations qu'une employée sait réaliser.
+model EmployeeService {
+  employeeId String @db.Uuid
+  serviceId  String @db.Uuid
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  service  Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([employeeId, serviceId])
+  @@map("employee_services")
+}
+
+// -----------------------------------------------------------------------------
+// CLIENTES
+// -----------------------------------------------------------------------------
+
+model Customer {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  firstName        String
+  lastName         String?
+  phone            String? /// tel que saisi
+  phoneE164        String?   @unique /// normalisé (+225…) — clé anti-doublon ; null après fusion
+  whatsappE164     String?
+  email            String? /// minuscules
+  birthDay         Int? /// jour/mois seulement, pour attentions (optionnel)
+  birthMonth       Int?
+  notes            String? /// notes internes (allergies, préférences…)
+  source           Channel   @default(OTHER)
+  marketingConsent Boolean   @default(false)
+  consentAt        DateTime? @db.Timestamptz(3)
+  mergedIntoId     String?   @db.Uuid /// fiche absorbée par une autre (doublon)
+  archivedAt       DateTime? @db.Timestamptz(3)
+  createdById      String?   @db.Uuid
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  mergedInto       Customer?            @relation("CustomerMerge", fields: [mergedIntoId], references: [id])
+  mergedFrom       Customer[]           @relation("CustomerMerge")
+  createdBy        User?                @relation("CustomerCreatedBy", fields: [createdById], references: [id])
+  appointments     Appointment[]
+  orders           Order[]
+  sales            Sale[]
+  payments         Payment[]
+  requests         ContactRequest[]
+  whatsappMessages WhatsAppMessageLog[]
+
+  @@index([lastName, firstName])
+  @@index([email])
+  @@map("customers")
+}
+
+// -----------------------------------------------------------------------------
+// MÉDIAS & GALERIE
+// -----------------------------------------------------------------------------
+
+model MediaAsset {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  storageKey   String   @unique /// clé dans le stockage objet
+  url          String
+  mimeType     String
+  width        Int?
+  height       Int?
+  sizeBytes    Int?
+  altText      String?
+  uploadedById String?  @db.Uuid
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  uploadedBy        User?             @relation(fields: [uploadedById], references: [id])
+  serviceCategories ServiceCategory[]
+  services          Service[]
+  productImages     ProductImage[]
+  galleryItems      GalleryItem[]
+  expenseReceipts   Expense[]
+
+  @@map("media_assets")
+}
+
+model GalleryItem {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  mediaId           String   @db.Uuid
+  serviceCategoryId String?  @db.Uuid /// sert aux filtres de la galerie
+  title             String?
+  position          Int      @default(0)
+  isPublished       Boolean  @default(false)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+
+  media           MediaAsset       @relation(fields: [mediaId], references: [id])
+  serviceCategory ServiceCategory? @relation(fields: [serviceCategoryId], references: [id])
+
+  @@index([isPublished, position])
+  @@map("gallery_items")
+}
+
+// -----------------------------------------------------------------------------
+// CATALOGUE DES PRESTATIONS
+// -----------------------------------------------------------------------------
+
+model ServiceCategory {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String
+  slug        String   @unique
+  description String?
+  imageId     String?  @db.Uuid
+  position    Int      @default(0)
+  isActive    Boolean  @default(true)
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  image        MediaAsset?   @relation(fields: [imageId], references: [id])
+  services     Service[]
+  galleryItems GalleryItem[]
+
+  @@map("service_categories")
+}
+
+model Service {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  categoryId       String    @db.Uuid
+  name             String
+  slug             String    @unique
+  shortDescription String?
+  description      String?
+  priceType        PriceType @default(FIXED)
+  price            Int? /// FCFA ; null si ON_QUOTE
+  priceMax         Int? /// pour RANGE
+  durationMinutes  Int /// durée de blocage du planning
+  depositAmount    Int? /// acompte demandé (FCFA), optionnel
+  isBookableOnline Boolean   @default(true)
+  isActive         Boolean   @default(true)
+  isPublic         Boolean   @default(true)
+  position         Int       @default(0)
+  imageId          String?   @db.Uuid
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  category         ServiceCategory   @relation(fields: [categoryId], references: [id])
+  image            MediaAsset?       @relation(fields: [imageId], references: [id])
+  variants         ServiceVariant[]
+  employees        EmployeeService[]
+  appointmentItems AppointmentItem[]
+  saleItems        SaleItem[]
+
+  @@index([categoryId, position])
+  @@map("services")
+}
+
+/// Déclinaisons (ex. longueur, volume) avec prix et durée propres.
+model ServiceVariant {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  serviceId       String     @db.Uuid
+  name            String
+  priceType       PriceType?
+  price           Int?
+  priceMax        Int?
+  durationMinutes Int?
+  position        Int        @default(0)
+  isActive        Boolean    @default(true)
+
+  service          Service           @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  appointmentItems AppointmentItem[]
+  saleItems        SaleItem[]
+
+  @@map("service_variants")
+}
+
+// -----------------------------------------------------------------------------
+// RENDEZ-VOUS & VISITES
+// -----------------------------------------------------------------------------
+
+model Appointment {
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  number             String            @unique /// ex. RDV-2027-00042
+  customerId         String            @db.Uuid
+  employeeId         String?           @db.Uuid
+  status             AppointmentStatus @default(REQUESTED)
+  channel            Channel
+  requestedDate      DateTime?         @db.Date /// souhait brut de la cliente
+  requestedTimeNote  String? /// ex. "plutôt le matin"
+  startAt            DateTime?         @db.Timestamptz(3) /// null tant que non planifié
+  endAt              DateTime?         @db.Timestamptz(3)
+  customerNote       String?
+  internalNote       String?
+  depositRequired    Int               @default(0)
+  checkedInAt        DateTime?         @db.Timestamptz(3) /// = visite enregistrée
+  startedAt          DateTime?         @db.Timestamptz(3)
+  completedAt        DateTime?         @db.Timestamptz(3)
+  noShowAt           DateTime?         @db.Timestamptz(3)
+  cancelledAt        DateTime?         @db.Timestamptz(3)
+  cancellationReason String?
+  cancelledById      String?           @db.Uuid
+  createdById        String?           @db.Uuid /// null = demande publique
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
+
+  customer         Customer             @relation(fields: [customerId], references: [id])
+  employee         Employee?            @relation(fields: [employeeId], references: [id])
+  createdBy        User?                @relation("AppointmentCreatedBy", fields: [createdById], references: [id])
+  cancelledBy      User?                @relation("AppointmentCancelledBy", fields: [cancelledById], references: [id])
+  items            AppointmentItem[]
+  payments         Payment[]
+  sale             Sale?
+  whatsappMessages WhatsAppMessageLog[]
+
+  @@index([startAt])
+  @@index([employeeId, startAt])
+  @@index([status])
+  @@index([customerId])
+  @@map("appointments")
+}
+
+model AppointmentItem {
+  id                  String  @id @default(uuid(7)) @db.Uuid
+  appointmentId       String  @db.Uuid
+  serviceId           String  @db.Uuid
+  variantId           String? @db.Uuid
+  serviceNameSnapshot String /// libellé figé au moment de la demande
+  priceSnapshot       Int? /// prix indicatif figé
+  durationMinutes     Int
+  position            Int     @default(0)
+
+  appointment Appointment     @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  service     Service         @relation(fields: [serviceId], references: [id])
+  variant     ServiceVariant? @relation(fields: [variantId], references: [id])
+
+  @@index([appointmentId])
+  @@map("appointment_items")
+}
+
+// -----------------------------------------------------------------------------
+// VENTES (TICKETS DE CAISSE : PRESTATIONS RÉALISÉES + PRODUITS VENDUS EN SALON)
+// -----------------------------------------------------------------------------
+
+model Sale {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  number           String           @unique /// ex. VTE-2027-00105
+  customerId       String?          @db.Uuid /// null = cliente de passage anonyme
+  appointmentId    String?          @unique @db.Uuid
+  status           SaleStatus       @default(DRAFT)
+  settlementStatus SettlementStatus @default(UNPAID)
+  subtotal         Int              @default(0)
+  discountTotal    Int              @default(0)
+  total            Int              @default(0)
+  amountPaid       Int              @default(0) /// cache : paiements valides - remboursements
+  note             String?
+  finalizedAt      DateTime?        @db.Timestamptz(3)
+  voidedAt         DateTime?        @db.Timestamptz(3)
+  voidReason       String?
+  voidedById       String?          @db.Uuid
+  createdById      String           @db.Uuid
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @db.Timestamptz(3)
+
+  customer       Customer?       @relation(fields: [customerId], references: [id])
+  appointment    Appointment?    @relation(fields: [appointmentId], references: [id])
+  createdBy      User            @relation("SaleCreatedBy", fields: [createdById], references: [id])
+  voidedBy       User?           @relation("SaleVoidedBy", fields: [voidedById], references: [id])
+  items          SaleItem[]
+  payments       Payment[]
+  stockMovements StockMovement[]
+
+  @@index([createdAt])
+  @@index([status, finalizedAt])
+  @@map("sales")
+}
+
+model SaleItem {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  saleId     String       @db.Uuid
+  type       SaleItemType
+  serviceId  String?      @db.Uuid
+  variantId  String?      @db.Uuid
+  productId  String?      @db.Uuid
+  employeeId String?      @db.Uuid /// qui a réalisé la prestation
+  label      String /// libellé figé
+  quantity   Int          @default(1)
+  unitPrice  Int
+  discount   Int          @default(0)
+  total      Int
+
+  sale     Sale            @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  service  Service?        @relation(fields: [serviceId], references: [id])
+  variant  ServiceVariant? @relation(fields: [variantId], references: [id])
+  product  Product?        @relation(fields: [productId], references: [id])
+  employee Employee?       @relation(fields: [employeeId], references: [id])
+
+  @@index([saleId])
+  @@index([employeeId])
+  @@map("sale_items")
+}
+
+// -----------------------------------------------------------------------------
+// PRODUITS, STOCK & COMMANDES
+// -----------------------------------------------------------------------------
+
+model ProductCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  slug      String   @unique
+  position  Int      @default(0)
+  isActive  Boolean  @default(true)
+  isPublic  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  products Product[]
+
+  @@map("product_categories")
+}
+
+model Product {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  categoryId        String   @db.Uuid
+  sku               String?  @unique
+  name              String
+  slug              String   @unique
+  description       String?
+  price             Int /// prix de vente FCFA
+  compareAtPrice    Int? /// ancien prix barré
+  costPrice         Int? /// prix d'achat — visible OWNER uniquement
+  trackStock        Boolean  @default(true)
+  stockQuantity     Int      @default(0) /// cache ; vérité = somme des mouvements
+  reservedQuantity  Int      @default(0) /// réservé par commandes confirmées
+  lowStockThreshold Int      @default(0)
+  isActive          Boolean  @default(true)
+  isPublic          Boolean  @default(true)
+  position          Int      @default(0)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+
+  category       ProductCategory @relation(fields: [categoryId], references: [id])
+  images         ProductImage[]
+  orderItems     OrderItem[]
+  saleItems      SaleItem[]
+  stockMovements StockMovement[]
+
+  @@index([categoryId, position])
+  @@map("products")
+}
+
+model ProductImage {
+  productId String @db.Uuid
+  mediaId   String @db.Uuid
+  position  Int    @default(0)
+
+  product Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  media   MediaAsset @relation(fields: [mediaId], references: [id])
+
+  @@id([productId, mediaId])
+  @@map("product_images")
+}
+
+model StockMovement {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  productId   String            @db.Uuid
+  type        StockMovementType
+  quantity    Int /// signé : + entrée, - sortie
+  stockAfter  Int /// stock résultant (contrôle de cohérence)
+  unitCost    Int? /// pour PURCHASE
+  reason      String?
+  saleId      String?           @db.Uuid
+  orderId     String?           @db.Uuid
+  createdById String            @db.Uuid
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
+
+  product   Product @relation(fields: [productId], references: [id])
+  sale      Sale?   @relation(fields: [saleId], references: [id])
+  order     Order?  @relation(fields: [orderId], references: [id])
+  createdBy User    @relation(fields: [createdById], references: [id])
+
+  @@index([productId, createdAt])
+  @@map("stock_movements")
+}
+
+model Order {
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  number             String            @unique /// ex. CMD-2027-00017
+  customerId         String            @db.Uuid
+  channel            Channel
+  status             OrderStatus       @default(PENDING)
+  fulfillmentMethod  FulfillmentMethod @default(PICKUP)
+  deliveryAddress    String?
+  deliveryNote       String?
+  customerNote       String?
+  internalNote       String?
+  subtotal           Int
+  discountTotal      Int               @default(0)
+  deliveryFee        Int               @default(0)
+  total              Int
+  amountPaid         Int               @default(0)
+  settlementStatus   SettlementStatus  @default(UNPAID)
+  confirmedAt        DateTime?         @db.Timestamptz(3)
+  readyAt            DateTime?         @db.Timestamptz(3)
+  completedAt        DateTime?         @db.Timestamptz(3)
+  cancelledAt        DateTime?         @db.Timestamptz(3)
+  cancellationReason String?
+  handledById        String?           @db.Uuid
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
+
+  customer         Customer             @relation(fields: [customerId], references: [id])
+  handledBy        User?                @relation("OrderHandledBy", fields: [handledById], references: [id])
+  items            OrderItem[]
+  payments         Payment[]
+  stockMovements   StockMovement[]
+  whatsappMessages WhatsAppMessageLog[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                  String @id @default(uuid(7)) @db.Uuid
+  orderId             String @db.Uuid
+  productId           String @db.Uuid
+  productNameSnapshot String
+  unitPrice           Int /// prix figé à la commande
+  quantity            Int
+  total               Int
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// -----------------------------------------------------------------------------
+// PAIEMENTS (JOURNAL FINANCIER IMMUABLE)
+// -----------------------------------------------------------------------------
+
+/// Moyens de paiement configurables (espèces, Orange Money, Wave, MTN, Moov…).
+model PaymentMethod {
+  id       String            @id @default(uuid(7)) @db.Uuid
+  code     String            @unique
+  label    String
+  type     PaymentMethodType
+  isActive Boolean           @default(true)
+  position Int               @default(0)
+
+  payments Payment[]
+  expenses Expense[]
+
+  @@map("payment_methods")
+}
+
+/// Règle : au moins une cible (vente, commande ou rendez-vous) — CHECK SQL.
+/// Un acompte encaissé sur un rendez-vous est rattaché à la vente (saleId)
+/// lors du passage en caisse : il reste lié aux deux.
+model Payment {
+  id                String       @id @default(uuid(7)) @db.Uuid
+  number            String       @unique /// ex. PAY-2027-00311
+  kind              PaymentKind
+  status            RecordStatus @default(VALID)
+  amount            Int /// toujours > 0 ; le sens vient de kind
+  methodId          String       @db.Uuid
+  externalReference String? /// n° de transaction mobile money, etc.
+  customerId        String?      @db.Uuid
+  saleId            String?      @db.Uuid
+  orderId           String?      @db.Uuid
+  appointmentId     String?      @db.Uuid
+  refundOfId        String?      @db.Uuid /// obligatoire si kind = REFUND
+  paidAt            DateTime     @db.Timestamptz(3) /// date effective de l'encaissement
+  note              String?
+  receivedById      String       @db.Uuid
+  voidedAt          DateTime?    @db.Timestamptz(3)
+  voidedById        String?      @db.Uuid
+  voidReason        String?
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+
+  method      PaymentMethod @relation(fields: [methodId], references: [id])
+  customer    Customer?     @relation(fields: [customerId], references: [id])
+  sale        Sale?         @relation(fields: [saleId], references: [id])
+  order       Order?        @relation(fields: [orderId], references: [id])
+  appointment Appointment?  @relation(fields: [appointmentId], references: [id])
+  refundOf    Payment?      @relation("PaymentRefund", fields: [refundOfId], references: [id])
+  refunds     Payment[]     @relation("PaymentRefund")
+  receivedBy  User          @relation("PaymentReceivedBy", fields: [receivedById], references: [id])
+  voidedBy    User?         @relation("PaymentVoidedBy", fields: [voidedById], references: [id])
+
+  @@index([paidAt])
+  @@index([saleId])
+  @@index([orderId])
+  @@index([appointmentId])
+  @@index([customerId])
+  @@map("payments")
+}
+
+/// Clôture de caisse quotidienne (comptage des espèces).
+model CashClosure {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  businessDate DateTime @unique @db.Date
+  expectedCash Int
+  countedCash  Int
+  difference   Int
+  note         String?
+  closedById   String   @db.Uuid
+  closedAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  closedBy User @relation(fields: [closedById], references: [id])
+
+  @@map("cash_closures")
+}
+
+// -----------------------------------------------------------------------------
+// DÉPENSES
+// -----------------------------------------------------------------------------
+
+model ExpenseCategory {
+  id       String  @id @default(uuid(7)) @db.Uuid
+  name     String  @unique
+  isActive Boolean @default(true)
+
+  expenses Expense[]
+
+  @@map("expense_categories")
+}
+
+model Expense {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  number         String       @unique /// ex. DEP-2027-00009
+  categoryId     String       @db.Uuid
+  label          String
+  amount         Int
+  incurredOn     DateTime     @db.Date
+  methodId       String?      @db.Uuid
+  supplier       String?
+  note           String?
+  receiptMediaId String?      @db.Uuid
+  status         RecordStatus @default(VALID)
+  voidedAt       DateTime?    @db.Timestamptz(3)
+  voidedById     String?      @db.Uuid
+  voidReason     String?
+  recordedById   String       @db.Uuid
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+
+  category   ExpenseCategory @relation(fields: [categoryId], references: [id])
+  method     PaymentMethod?  @relation(fields: [methodId], references: [id])
+  receipt    MediaAsset?     @relation(fields: [receiptMediaId], references: [id])
+  recordedBy User            @relation("ExpenseRecordedBy", fields: [recordedById], references: [id])
+  voidedBy   User?           @relation("ExpenseVoidedBy", fields: [voidedById], references: [id])
+
+  @@index([incurredOn])
+  @@map("expenses")
+}
+
+// -----------------------------------------------------------------------------
+// DEMANDES ENTRANTES, WHATSAPP & NOTIFICATIONS
+// -----------------------------------------------------------------------------
+
+/// Demande de contact générale (hors rendez-vous et commande).
+model ContactRequest {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  customerId  String?       @db.Uuid
+  name        String
+  phone       String
+  message     String
+  channel     Channel       @default(WEBSITE)
+  status      RequestStatus @default(NEW)
+  handledById String?       @db.Uuid
+  handledAt   DateTime?     @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+
+  customer  Customer? @relation(fields: [customerId], references: [id])
+  handledBy User?     @relation(fields: [handledById], references: [id])
+
+  @@index([status, createdAt])
+  @@map("contact_requests")
+}
+
+/// Modèles de messages WhatsApp éditables ({{prenom}}, {{prestation}}, …).
+model MessageTemplate {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  key       String   @unique /// ex. BOOKING_REQUEST, ORDER_REQUEST, BOOKING_CONFIRMED
+  label     String
+  body      String
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("message_templates")
+}
+
+model WhatsAppMessageLog {
+  id                String           @id @default(uuid(7)) @db.Uuid
+  direction         MessageDirection @default(OUTBOUND)
+  status            MessageStatus    @default(GENERATED)
+  purpose           String /// clé du modèle utilisé
+  toE164            String
+  body              String
+  link              String? /// lien wa.me généré (v1)
+  providerMessageId String?          @unique /// futur : id WhatsApp Business Platform
+  customerId        String?          @db.Uuid
+  appointmentId     String?          @db.Uuid
+  orderId           String?          @db.Uuid
+  createdById       String?          @db.Uuid
+  createdAt         DateTime         @default(now()) @db.Timestamptz(3)
+
+  customer    Customer?    @relation(fields: [customerId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+  order       Order?       @relation(fields: [orderId], references: [id])
+  createdBy   User?        @relation(fields: [createdById], references: [id])
+
+  @@index([createdAt])
+  @@map("whatsapp_messages")
+}
+
+model Notification {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  recipientId   String?   @db.Uuid /// destinataire nominatif…
+  recipientRole Role? /// …ou tout un rôle
+  type          String /// ex. BOOKING_REQUESTED, ORDER_CREATED, LOW_STOCK
+  title         String
+  body          String?
+  data          Json?
+  readAt        DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  recipient User? @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, readAt])
+  @@index([recipientRole, readAt])
+  @@map("notifications")
+}
+
+// -----------------------------------------------------------------------------
+// PARAMÈTRES DU SALON (TOUT EST CONFIGURABLE)
+// -----------------------------------------------------------------------------
+
+/// Ligne unique (id = 1). Aucune valeur commerciale par défaut.
+model SalonSettings {
+  id                             Int      @id @default(1)
+  salonName                      String
+  tagline                        String?
+  addressLine                    String?
+  district                       String?
+  city                           String?
+  country                        String   @default("CI")
+  phoneE164                      String?
+  whatsappE164                   String?
+  email                          String?
+  googleMapsUrl                  String?
+  latitude                       Float?
+  longitude                      Float?
+  socialLinks                    Json     @default("{}") /// { instagram, tiktok, facebook, … }
+  currency                       String   @default("XOF")
+  timezone                       String   @default("Africa/Abidjan")
+  locale                         String   @default("fr-CI")
+  bookingMinNoticeHours          Int? /// délai minimum avant un rendez-vous
+  bookingMaxDaysAhead            Int?
+  slotStepMinutes                Int      @default(15)
+  deliveryEnabled                Boolean  @default(false)
+  defaultDeliveryFee             Int?
+  receptionistMaxDiscountPercent Int? /// au-delà : validation OWNER requise
+  receptionistCanVoidSameDay     Boolean  @default(true) /// annuler sa propre saisie avant clôture de caisse
+  receiptFooter                  String?
+  updatedById                    String?  @db.Uuid
+  updatedAt                      DateTime @updatedAt @db.Timestamptz(3)
+
+  updatedBy User? @relation(fields: [updatedById], references: [id])
+
+  @@map("salon_settings")
+}
+
+model OpeningHour {
+  weekday     Int     @id /// 1 = lundi … 7 = dimanche
+  isClosed    Boolean @default(false)
+  isOnRequest Boolean @default(false) /// ex. "Dimanche : sur demande"
+  openMinute  Int?
+  closeMinute Int?
+
+  @@map("opening_hours")
+}
+
+model ClosureDay {
+  id     String   @id @default(uuid(7)) @db.Uuid
+  date   DateTime @unique @db.Date
+  reason String?
+
+  @@map("closure_days")
+}
+
+// -----------------------------------------------------------------------------
+// TRAÇABILITÉ & NUMÉROTATION
+// -----------------------------------------------------------------------------
+
+/// Journal d'audit en ajout seul (UPDATE/DELETE retirés au rôle SQL applicatif).
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  occurredAt DateTime @default(now()) @db.Timestamptz(3)
+  actorId    String?  @db.Uuid
+  actorRole  Role?
+  action     String /// ex. payment.void, appointment.reschedule, customer.merge
+  entityType String
+  entityId   String?
+  before     Json?
+  after      Json?
+  reason     String?
+  ipAddress  String?
+  userAgent  String?
+  requestId  String?
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([actorId, occurredAt])
+  @@index([occurredAt])
+  @@map("audit_logs")
+}
+
+/// Numérotation lisible et sans trou par type de document et par année.
+model DocumentSequence {
+  key       String /// RDV, VTE, CMD, PAY, DEP
+  year      Int
+  lastValue Int    @default(0)
+
+  @@id([key, year])
+  @@map("document_sequences")
+}

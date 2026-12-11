@@ -1,0 +1,9 @@
+{
+  "extends": "@caprice/config/tsconfig.library.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src", "vitest.config.ts"]
+}

@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint · Types · Tests · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: caprice_test
+          POSTGRES_USER: caprice_migrator
+          POSTGRES_PASSWORD: ci_only_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U caprice_migrator -d caprice_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+
+    env:
+      DATABASE_URL: postgresql://caprice_migrator:ci_only_password@localhost:5432/caprice_test
+      DATABASE_APP_URL: postgresql://caprice_app:ci_app_password@localhost:5432/caprice_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Créer le rôle applicatif (comme en développement)
+        env:
+          PGPASSWORD: ci_only_password
+        run: |
+          psql -h localhost -U caprice_migrator -d caprice_test -v ON_ERROR_STOP=1 <<'SQL'
+            CREATE ROLE caprice_app LOGIN PASSWORD 'ci_app_password';
+            REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+            GRANT USAGE ON SCHEMA public TO caprice_app;
+            ALTER DEFAULT PRIVILEGES FOR ROLE caprice_migrator IN SCHEMA public
+              GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO caprice_app;
+            ALTER DEFAULT PRIVILEGES FOR ROLE caprice_migrator IN SCHEMA public
+              GRANT USAGE, SELECT ON SEQUENCES TO caprice_app;
+          SQL
+
+      - name: Appliquer les migrations
+        run: pnpm db:deploy
+
+      - name: Vérifier le formatage
+        run: pnpm format:check
+
+      - name: Lint, typecheck, tests et build
+        run: pnpm check

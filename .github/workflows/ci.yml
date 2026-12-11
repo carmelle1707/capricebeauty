@@ -31,13 +31,17 @@ jobs:
     env:
       DATABASE_URL: postgresql://caprice_migrator:ci_only_password@localhost:5432/caprice_test
       DATABASE_APP_URL: postgresql://caprice_app:ci_app_password@localhost:5432/caprice_test
+      # Secret jetable propre à la CI (aucune donnée réelle) ; limites relevées pour les tests.
+      JWT_ACCESS_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      LOGIN_RATE_LIMIT: '1000'
+      GLOBAL_RATE_LIMIT: '100000'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm

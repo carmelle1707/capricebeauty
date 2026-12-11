@@ -11,6 +11,9 @@ export default defineConfig({
     // Les tests d'intégration partagent une même base : exécution séquentielle.
     fileParallelism: false,
     testTimeout: 15_000,
+    // Le démarrage de l'application (Nest + argon2) peut être lent quand le build web
+    // tourne en parallèle sur une machine modeste.
+    hookTimeout: 60_000,
   },
   // SWC conserve les métadonnées de décorateurs indispensables à l'injection NestJS.
   plugins: [swc.vite({ module: { type: 'es6' } })],

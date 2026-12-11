@@ -19,7 +19,7 @@ structurants, et le fichier `pnpm-lock.yaml` sera commité.
 | Web | @tanstack/react-query | 5.108.x | |
 | Web | react-hook-form / @hookform/resolvers | 7.93.x / 7.0.x | |
 | API | @nestjs/core, common, platform-express, testing | **12.6.3** | Express 5 |
-| API | @nestjs/config / jwt / passport / swagger / schedule | 12.x | |
+| API | @nestjs/config / jwt / swagger / schedule | 12.x | Passport finalement non retenu (voir §4) |
 | API | @nestjs/throttler | 6.8.0 | compatible avec Nest 12 |
 | API | helmet / cookie-parser | 9.0.0 / 1.4.7 | |
 | API | argon2 | 0.45.x | module natif (compilation dans WSL OK) |
@@ -60,3 +60,23 @@ structurants, et le fichier `pnpm-lock.yaml` sera commité.
   À surveiller lors des mises à jour.
 - Prisma ne détecte aucune dérive malgré les contraintes SQL manuelles et l'index trigram (`prisma migrate diff` vide).
 - La génération Next.js initiale à la racine a été supprimée, comme validé.
+
+## 4. Constats de la phase 1
+
+- **Sans Passport.** L'authentification tient en trois guards globaux (`AuthGuard`, `CsrfGuard`,
+  `PermissionsGuard`) et `@nestjs/jwt`. Passport n'apportait rien pour une connexion e-mail + mot de passe
+  et ajoutait une couche de typage `any`.
+- **Refus par défaut.** Une route sans `@Public`, `@Authenticated`, `@RequirePermissions` ou
+  `@RequireAnyPermission` est refusée. Un test parcourt toutes les routes de l'application pour le vérifier.
+- **Session vérifiée en base à chaque requête** (une lecture indexée). La déconnexion, la révocation
+  et la désactivation d'un compte prennent donc effet immédiatement, sans attendre l'expiration du
+  jeton d'accès de 15 minutes.
+- **Comptes de réception activés par lien à usage unique** : personne d'autre que l'employée ne
+  connaît son mot de passe. Le jeton voyage dans le fragment de l'URL (`#jeton=`), qui n'est jamais
+  transmis au serveur.
+- **Limite de connexion lue depuis l'environnement à chaque requête** (`LOGIN_RATE_LIMIT`) : le décorateur
+  `@Throttle` étant statique, il ne peut pas passer par le service de configuration.
+- Sous charge (build Next en parallèle sur 3,7 Go de RAM), le démarrage de l'application de test
+  dépassait 10 s : `hookTimeout` est porté à 60 s.
+- **Jetons de design provisoires** (crème, chocolat, or ; Cormorant Garamond + Manrope via `next/font`)
+  pour les écrans de connexion et les espaces. Ils seront calibrés précisément sur les maquettes en phase 2.

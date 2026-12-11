@@ -18,13 +18,26 @@
     "test": {
       "dependsOn": ["^build"],
       "outputs": [],
-      "passThroughEnv": ["DATABASE_URL", "DATABASE_APP_URL", "CI"]
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "DATABASE_APP_URL",
+        "JWT_ACCESS_SECRET",
+        "LOGIN_RATE_LIMIT",
+        "GLOBAL_RATE_LIMIT",
+        "CI"
+      ]
     },
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["DATABASE_URL", "DATABASE_APP_URL", "API_PORT", "API_INTERNAL_URL"]
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "DATABASE_APP_URL",
+        "JWT_ACCESS_SECRET",
+        "API_PORT",
+        "API_INTERNAL_URL"
+      ]
     }
   }
 }

@@ -1,14 +1,41 @@
 import { z } from 'zod';
 
+const booleanFromEnv = z
+  .enum(['true', 'false'])
+  .transform((v) => v === 'true')
+  .optional();
+
 /**
  * Variables d'environnement de l'API, validées au démarrage :
  * une configuration incomplète arrête le processus immédiatement.
  */
-export const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  API_PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
-  DATABASE_APP_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-});
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    API_PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
+    DATABASE_APP_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+
+    /** Secret de signature des jetons d'accès (au moins 32 caractères aléatoires). */
+    JWT_ACCESS_SECRET: z.string().min(32, { error: 'Au moins 32 caractères requis.' }),
+    ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(60).default(15),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
+    PASSWORD_RESET_TTL_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(5)
+      .max(24 * 60)
+      .default(60),
+    /** Tentatives de connexion autorisées par minute et par adresse IP. */
+    LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
+    /** Requêtes autorisées par minute et par adresse IP, toutes routes confondues. */
+    GLOBAL_RATE_LIMIT: z.coerce.number().int().min(1).default(300),
+    /** Cookies `Secure` : activé par défaut en production. */
+    COOKIE_SECURE: booleanFromEnv,
+  })
+  .transform((env) => ({
+    ...env,
+    COOKIE_SECURE: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
+  }));
 
 export type Env = z.infer<typeof envSchema>;
 
@@ -19,6 +46,11 @@ export function validateEnv(raw: Record<string, unknown>): Env {
       .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
       .join('\n');
     throw new Error(`Configuration invalide :\n${issues}`);
+  }
+  if (result.data.NODE_ENV === 'production' && !result.data.COOKIE_SECURE) {
+    throw new Error(
+      'Configuration invalide : COOKIE_SECURE ne peut pas être désactivé en production.',
+    );
   }
   return result.data;
 }

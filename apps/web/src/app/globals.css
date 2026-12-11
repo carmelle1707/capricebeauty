@@ -1,10 +1,45 @@
 @import 'tailwindcss';
 
 /*
- * Les jetons du design system (couleurs, typographies, espacements) issus des
- * maquettes Caprice Beauty seront définis ici en phase 2, dans un bloc @theme.
+ * Jetons PROVISOIRES (phase 1) : palette crème / chocolat / or et duo serif + sans
+ * des maquettes, juste ce qu'il faut pour les écrans de connexion et les espaces.
+ * Ils seront calibrés précisément sur les maquettes en phase 2 (site public).
  */
+@theme {
+  --font-display: var(--font-cormorant), 'Times New Roman', serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  --color-cream: #f7f1e8;
+  --color-sand: #efe5d6;
+  --color-line: #ddd0bd;
+  --color-ink: #2a1c15;
+  --color-cocoa: #5c4133;
+  --color-muted: #7a6455;
+  --color-gold: #a9844a;
+  --color-danger: #a3352b;
+  --color-success: #3f6b45;
+}
 
 :root {
   color-scheme: light;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

@@ -20,7 +20,7 @@ describe('Health (intégration, base réelle)', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    await app?.close();
   });
 
   it('GET /api/v1/health répond ok', async () => {

@@ -24,9 +24,10 @@ Conception détaillée : [`docs/`](docs/README.md).
 
 ## Démarrage
 
-Copier `apps/api/.env.example` vers `apps/api/.env` et `apps/web/.env.example` vers `apps/web/.env`.
+Copier `apps/api/.env.example` vers `apps/api/.env` et `apps/web/.env.example` vers `apps/web/.env`,
+puis renseigner `JWT_ACCESS_SECRET` (commande de génération dans le fichier d'exemple).
 Pour les tests, copier aussi `apps/api/.env` vers `apps/api/.env.test` en remplaçant la base
-`caprice` par `caprice_test`.
+`caprice` par `caprice_test`, avec un autre secret et `LOGIN_RATE_LIMIT=1000`.
 
 ```bash
 pnpm install
@@ -50,3 +51,21 @@ sur cette base avant de lancer les tests :
 ```bash
 pnpm --filter @caprice/api db:deploy:test
 ```
+
+## Comptes
+
+Les comptes **direction** et **administration technique** ne se créent pas depuis l'interface :
+ils se créent sur le serveur, avec la CLI de l'API (après `pnpm build`). Un mot de passe
+temporaire s'affiche une seule fois et doit être changé à la première connexion.
+
+```bash
+pnpm --filter @caprice/api cli create-owner --email patronne@exemple.ci --name "Prénom Nom"
+pnpm --filter @caprice/api cli create-super-admin --email admin@exemple.ci --name "Prénom Nom"
+pnpm --filter @caprice/api cli reset-password --email patronne@exemple.ci
+pnpm --filter @caprice/api cli enable --email patronne@exemple.ci
+```
+
+Les comptes **réception** sont créés par la direction (`POST /api/v1/users`). L'API renvoie un
+jeton à usage unique ; la personne choisit son mot de passe via le lien
+`/connexion/activer#jeton=<jeton>` (le jeton reste dans le fragment de l'adresse, jamais envoyé au
+serveur web).

@@ -12,6 +12,7 @@ WhatsApp, réservations, prestations, produits, commandes et paiements.
 | 05 | [Endpoints API](05-api.md) | routes REST par module |
 | 06 | [Plan de tests](06-plan-de-tests.md) | unitaires, intégration, bout en bout, sécurité, performance |
 | 07 | [Dépendances et risques](07-dependances-risques.md) | versions vérifiées, 14 risques et leurs parades |
+| 08 | [Direction artistique](08-direction-artistique.md) + [maquettes](maquettes/) | choix entre variantes, palette relevée, plan de la phase 2 |
 
 ## Questions ouvertes (à trancher par le salon)
 
@@ -30,5 +31,7 @@ Certaines changent toutefois les règles métier et doivent être connues avant 
 | Fiscalité | Le salon facture-t-il la TVA ? Faut-il des factures numérotées en plus des tickets ? | 4 |
 | Personnel | Combien d'employées ? Le planning se fait-il par employée, ou aussi par poste ou fauteuil ? | 3 |
 | Comptes | Combien de réceptionnistes ? La patronne veut-elle la double authentification ? | 1 |
-| Contenus | Tarifs, horaires, adresse, numéros, réseaux sociaux, photos réelles | 2 |
+| Contenus | Tarifs, horaires, adresse, numéros, réseaux sociaux, photos réelles (vidéos annoncées) | 2 |
+| Chiffres | « 1000+ clientes », taille de l'équipe (page Le salon) : chiffres réels ? | 2 |
+| Logo | Le salon a-t-il un logo officiel (fichier vectoriel) ? | 2 |
 | Données personnelles | Déclaration ARTCI faite ou à faire ? | 7 |

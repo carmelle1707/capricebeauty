@@ -1,0 +1,116 @@
+# 08 — Direction artistique et plan de la phase 2 (site public)
+
+Les maquettes fournies par le salon sont la référence. Ce document ne les réinterprète pas : il
+consigne les choix faits entre leurs variantes, les valeurs relevées dessus, et les écarts imposés
+par les règles du projet (aucune donnée inventée, accessibilité).
+
+## 1. Sources
+
+| Fichier | Contenu | Rôle |
+|---|---|---|
+| [01-planche-six-pages.png](maquettes/01-planche-six-pages.png) | Accueil, Prestations, Galerie, Le salon, Réservation, Contact | référence des **pages intérieures** |
+| [02-accueil-variante-salon.png](maquettes/02-accueil-variante-salon.png) | accueil desktop et mobile, photo de l'intérieur du salon | **référence de l'accueil** (choix du salon, 12/12/2026) |
+| [03-accueil-variante-portrait.png](maquettes/03-accueil-variante-portrait.png) | accueil desktop et mobile, portrait d'une cliente | référence des **expertises sur mobile** (vignettes rondes) et de la bande de réassurance |
+
+Le cadre « Démarrer le projet avec Claude Code » en bas de la planche (commandes `create-next-app`,
+arborescence proposée) ne fait pas partie du design : le projet a déjà son architecture (docs 02).
+
+## 2. Décisions
+
+| Sujet | Décision | Origine |
+|---|---|---|
+| Haut de l'accueil | photo pleine largeur de l'intérieur du salon, texte à gauche sur un fondu crème | choix du salon (variante 02) |
+| Diaporama | les 3 tirets sous les boutons (desktop et mobile) indiquent 3 vues : elles seront alimentées par les vidéos du salon | variante 02 |
+| Expertises sur mobile | 4 vignettes rondes côte à côte | choix du salon (variante 03) |
+| Images en attendant les vidéos | emplacements neutres aux couleurs du site, marqués « photo à venir » | choix du salon |
+| En-tête | celui de la variante 02 sur tout le site : logotype sur une ligne, bouton « Réserver » cerclé | cohérence avec l'accueil choisi |
+| Barre du haut | adresse et état d'ouverture du jour à gauche ; réseaux sociaux à droite **s'ils sont renseignés**, sinon les expertises comme sur la variante 02 | proposition : l'état d'ouverture vient des horaires saisis |
+| Réassurance (4 engagements) | reprise sous les expertises | variante 03 |
+| Pied de page | absent des maquettes : à dessiner dans la même famille (fond brun, logotype, coordonnées, horaires, réseaux) | à valider à l'étape 2a |
+
+Les photos des maquettes sont des illustrations : elles ne représentent ni le salon ni ses
+clientes et ne seront jamais utilisées sur le site.
+
+## 3. Palette relevée
+
+Relevés au pixel sur les maquettes (aplats moyennés), puis ajustés quand le contraste WCAG l'exige.
+
+| Jeton | Valeur | Relevé | Usage |
+|---|---|---|---|
+| `cream` | `#fbf2eb` | `#fbf3eb`, `#f9f1eb` | fond des pages |
+| `cream-header` | `#f9f0ea` | `#f7eee9`, `#fcf1eb` | fond de l'en-tête |
+| `sand` | `#efe2d6` | indicateur inactif `#ebdacc` | fonds secondaires, emplacements d'image |
+| `ink` | `#2b1a12` | titres (lecture visuelle, l'anticrénelage fausse le relevé) | titres, texte principal |
+| `espresso` | `#3a2518` | bouton principal `#3a2518`, `#3b2618` | bouton principal, pied de page |
+| `bark` | `#86624b` | barre du haut 02 : `#967158` | barre du haut — **assombrie** : texte blanc à 4,4:1 sur la valeur relevée, 5,4:1 ici |
+| `cocoa` | `#5c4133` | — | texte secondaire (8,4:1) |
+| `muted` | `#7a6455` | sous-titres `#67443c` | texte discret (5,0:1) |
+| `gold` | `#a87a3e` | « cheveux. » `#966119`→`#a87a3e`, bouton or `#b3883e` | **grands textes seulement** (3,4:1, suffisant au-delà de 24 px) |
+| `gold-deep` | `#8a5f2a` | — | petits textes dorés (surtitres, liens) : 5,1:1 |
+| `gold-line` | `#b48e57` | filets `#b48e57`, indicateur actif `#ae833b` | filets, arcs, indicateurs (décor, sans contrainte de contraste) |
+
+## 4. Typographie
+
+- **Affichage** : serif à fort contraste, romain pour les titres, italique doré pour le mot mis en
+  valeur (« *cheveux.* »). Cormorant Garamond (déjà chargé) est le candidat ; il sera comparé à la
+  maquette en rendu réel à l'étape 2a avant d'être confirmé.
+- **Texte** : sans-serif humaniste (Manrope, déjà chargé).
+- **Logotype** : « CAPRICE BEAUTY » en capitales serif, « BEAUTY » plus clair, souligné d'un trait
+  doré calligraphique. Il sera redessiné en SVG (pas de texte vectorisé approximatif) ; si le salon a
+  un logo officiel, il le remplace.
+- Hiérarchie de l'accueil desktop (maquette à 1 080 px de large) : titre principal ≈ 64 px sur trois
+  lignes, titres de section ≈ 38 px avec filets latéraux, libellés de cartes ≈ 26 px en serif.
+
+## 5. Accueil, section par section
+
+| Section | Desktop | Mobile | Données |
+|---|---|---|---|
+| Barre du haut | brune, 1 ligne | 1 ligne, condensée | adresse, horaires du jour, réseaux : **Paramètres** |
+| En-tête | logotype, 5 liens (soulignement du lien actif), « Réserver » cerclé avec icône WhatsApp | logotype + menu (panneau plein écran) | — |
+| Hero | photo du salon à droite et en fond, fondu crème à gauche, titre sur 3 lignes, phrase d'accroche, 2 boutons, 3 tirets, arc doré en bas à gauche | photo en haut, texte centré dessous, un seul bouton « Réserver » pleine largeur | accroche : **Paramètres** (phrase d'accroche) ou texte des maquettes |
+| Nos expertises | titre centré entre deux filets, 4 cartes photo (coins arrondis, libellé serif + flèche) | 4 vignettes rondes + libellé | catégories des maquettes ; photos : vidéos du salon |
+| Citation | « Un moment pour vous. Une beauté qui vous ressemble. » en italique, entre filets | idem, sur 2 lignes | texte des maquettes |
+| Réassurance | 4 engagements avec icône fine et séparateurs verticaux | grille 2 × 2 | texte des maquettes |
+| Galerie (aperçu), Le salon, Appel à la réservation | non dessinés sur l'accueil : composés à partir des pages Galerie, Le salon et du bandeau « Envie d'une prestation ? » de la planche | — | — |
+| Pied de page | à dessiner (section 2) | — | **Paramètres** |
+
+## 6. Ce qui ne sera pas inventé
+
+Les maquettes contiennent des informations qui doivent venir du salon, pas du code :
+
+- **Adresse « Cocody Angré CHU », horaires « 08h – 19h », « Dim : sur demande »** : affichés depuis les
+  Paramètres. Tant qu'ils ne sont pas saisis, l'élément n'apparaît pas.
+- **« 1000+ clientes satisfaites », « 1 équipe dévouée », « 4+ expertises »** (page Le salon) : non
+  affichés tant que le salon ne fournit pas de chiffres réels ; le nombre d'expertises sera compté
+  depuis le catalogue.
+- **Carte Google Maps** (page Contact) : lien vers le `googleMapsUrl` des Paramètres. Une carte
+  intégrée charge des traceurs tiers : elle ne s'affichera qu'après consentement, ou pas du tout.
+- **Réseaux sociaux** (TikTok, Instagram, Facebook) : icônes affichées seulement pour les liens saisis.
+- **Réservation** (page 05) : le parcours en 4 étapes se termine par un récapitulatif et l'ouverture
+  de WhatsApp. L'étape « Confirmation » ne confirme **aucun** rendez-vous : elle confirme l'envoi de la
+  demande, que le salon validera. Cette page relève de la phase 3 (demandes enregistrées en base).
+
+## 7. Mouvement et 3D
+
+- **GSAP** : entrée du titre ligne par ligne (masque vertical, 0,9 s, décalage 0,12 s), fondu enchaîné
+  lent entre les vues du diaporama avec léger zoom, apparition des sections au défilement (une fois,
+  sans rejouer). Aucune animation ne bloque la lecture ni l'action ; `prefers-reduced-motion` coupe tout.
+- **3D subtile** : l'arc doré de la maquette (en bas à gauche du hero) devient un ruban doré en 3D,
+  fin, qui ondule lentement et réagit à peine au pointeur. Chargé après l'affichage de la page
+  (`next/dynamic`, `ssr: false`), jamais sur un appareil faible, en mode économie de données ou avec
+  `prefers-reduced-motion` : l'arc SVG statique le remplace. La photo reste l'élément principal (LCP).
+
+## 8. Plan de la phase 2
+
+Chaque étape est livrée, vérifiée (types, lint, build, rendu desktop et mobile) et présentée avant la
+suivante. L'accueil doit être validé avant les autres pages.
+
+| Étape | Contenu |
+|---|---|
+| 2a | jetons de design définitifs, typographies, logotype SVG, barre du haut, en-tête, menu mobile, pied de page, lecture des Paramètres publics côté serveur |
+| 2b | hero (photo, diaporama, GSAP), sans la 3D |
+| 2c | expertises, citation, réassurance, aperçu galerie, le salon, appel à la réservation |
+| 2d | ruban 3D et ses garde-fous de performance |
+| 2e | recette de l'accueil : Lighthouse mobile ≥ 90 (performance et accessibilité), liens, clavier, tailles d'écran |
+| 2f | après validation : Prestations, Galerie (filtres, vidéos), Le salon, Contact |
+| médias | dès réception des vidéos : extraction d'images fixes et de courtes boucles, compression (AVIF/WebP, MP4 H.264 muet), remplacement des emplacements |

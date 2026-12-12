@@ -37,8 +37,121 @@ export function Field({ label, error, hint, className, ...input }: FieldProps) {
   );
 }
 
+type TextAreaFieldProps = Omit<ComponentProps<'textarea'>, 'id'> & {
+  label: string;
+  error?: string;
+  hint?: ReactNode;
+};
+
+export function TextAreaField({ label, error, hint, className, ...textarea }: TextAreaFieldProps) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
+        {label}
+      </label>
+      <textarea
+        id={id}
+        rows={3}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
+        className="mt-1.5 block w-full rounded-[3px] border border-line bg-white/70 px-3 py-2.5 text-[15px] text-ink transition-colors hover:border-cocoa/40 focus:border-ink focus:outline-none aria-invalid:border-danger"
+        {...textarea}
+      />
+      {hint && !error ? (
+        <p id={hintId} className="mt-1.5 text-[13px] leading-snug text-muted">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} className="mt-1.5 text-[13px] leading-snug text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+type SelectFieldProps = Omit<ComponentProps<'select'>, 'id'> & {
+  label: string;
+  error?: string;
+  hint?: ReactNode;
+};
+
+export function SelectField({
+  label,
+  error,
+  hint,
+  className,
+  children,
+  ...select
+}: SelectFieldProps) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
+        {label}
+      </label>
+      <select
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
+        className="mt-1.5 block h-11 w-full rounded-[3px] border border-line bg-white/70 px-3 text-[15px] text-ink hover:border-cocoa/40 focus:border-ink focus:outline-none aria-invalid:border-danger"
+        {...select}
+      >
+        {children}
+      </select>
+      {hint && !error ? (
+        <p id={hintId} className="mt-1.5 text-[13px] leading-snug text-muted">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} className="mt-1.5 text-[13px] leading-snug text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+type CheckboxFieldProps = Omit<ComponentProps<'input'>, 'id' | 'type'> & {
+  label: string;
+  hint?: ReactNode;
+};
+
+export function CheckboxField({ label, hint, className, ...input }: CheckboxFieldProps) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  return (
+    <div className={`flex gap-3 ${className ?? ''}`}>
+      <input
+        id={id}
+        type="checkbox"
+        aria-describedby={hintId}
+        className="mt-0.5 size-5 shrink-0 accent-ink"
+        {...input}
+      />
+      <div>
+        <label htmlFor={id} className="text-sm font-medium text-ink">
+          {label}
+        </label>
+        {hint ? (
+          <p id={hintId} className="mt-0.5 text-[13px] leading-snug text-muted">
+            {hint}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'primary' | 'quiet';
+  variant?: 'primary' | 'quiet' | 'danger' | 'danger-quiet';
   pending?: boolean;
 };
 
@@ -50,10 +163,13 @@ export function Button({
   className = '',
   ...props
 }: ButtonProps) {
-  const styles =
-    variant === 'primary'
-      ? 'h-11 bg-ink px-5 text-cream hover:bg-cocoa disabled:bg-cocoa/60'
-      : 'h-9 px-3 text-cocoa underline-offset-4 hover:text-ink hover:underline disabled:text-muted';
+  const styles = {
+    primary: 'h-11 bg-ink px-5 text-cream hover:bg-cocoa disabled:bg-cocoa/60',
+    danger: 'h-11 bg-danger px-5 text-cream hover:bg-danger/90 disabled:bg-danger/60',
+    quiet:
+      'h-9 px-3 text-cocoa underline-offset-4 hover:text-ink hover:underline disabled:text-muted',
+    'danger-quiet': 'h-9 px-3 text-danger underline-offset-4 hover:underline disabled:text-muted',
+  }[variant];
   return (
     <button
       disabled={disabled || pending}

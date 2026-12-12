@@ -80,7 +80,7 @@ export class AuthService {
     private readonly audit: AuditService,
     config: ConfigService<Env, true>,
   ) {
-    this.resetTtlMs = config.get('PASSWORD_RESET_TTL_MINUTES', { infer: true }) * 60_000;
+    this.resetTtlMs = config.get('PASSWORD_LINK_TTL_HOURS', { infer: true }) * 3_600_000;
   }
 
   async login(

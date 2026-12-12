@@ -80,3 +80,17 @@ structurants, et le fichier `pnpm-lock.yaml` sera commité.
   dépassait 10 s : `hookTimeout` est porté à 60 s.
 - **Jetons de design provisoires** (crème, chocolat, or ; Cormorant Garamond + Manrope via `next/font`)
   pour les écrans de connexion et les espaces. Ils seront calibrés précisément sur les maquettes en phase 2.
+
+### Complément : écrans Équipe et Paramètres
+
+- **Lien d'activation valable 24 h** (`PASSWORD_LINK_TTL_HOURS`, 1 à 72 h) au lieu de 60 minutes :
+  il est transmis par WhatsApp et la personne ne l'ouvre pas forcément tout de suite. Il reste à usage
+  unique et invalide les liens précédents.
+- **Règle d'accès aux comptes partagée** (`canManageUser` dans `packages/types`) : l'API l'applique,
+  le site s'en sert pour n'afficher que les actions que l'API acceptera.
+- **Fenêtres modales natives** (`<dialog>`) : focus piégé et arrière-plan inerte assurés par le
+  navigateur, sans dépendance. Leur fermeture n'écoute que l'action de l'utilisatrice (Échap, clic sur
+  le fond) : écouter l'événement `close` effaçait le lien d'activation au passage d'une fenêtre à
+  l'autre (bug trouvé en test navigateur et corrigé).
+- **Paramètres enregistrés par section** : chaque section n'envoie que ses champs, validés par le schéma
+  partagé, et produit sa propre entrée avant/après dans le journal.

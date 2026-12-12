@@ -9,6 +9,39 @@ export const ROLE_HOME: Readonly<Record<Role, string>> = {
 
 export const ACCOUNT_PATH = '/compte';
 
+export interface SpaceSection {
+  href: string;
+  label: string;
+  description: string;
+}
+
+/**
+ * Rubriques disponibles dans chaque espace (hors accueil et « Mon compte »).
+ * N'y figurent que des écrans réellement utilisables.
+ */
+export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
+  OWNER: [
+    {
+      href: '/direction/equipe',
+      label: 'Équipe',
+      description: 'Comptes de la réception, liens d’activation',
+    },
+    {
+      href: '/direction/parametres',
+      label: 'Paramètres',
+      description: 'Coordonnées, horaires, fermetures et règles du salon',
+    },
+  ],
+  RECEPTIONIST: [],
+  SUPER_ADMIN: [
+    {
+      href: '/admin/equipe',
+      label: 'Comptes',
+      description: 'Comptes de la réception, désactivation en cas d’incident',
+    },
+  ],
+};
+
 /** Préfixes de l'espace de gestion, protégés par `proxy.ts`. */
 export const PROTECTED_PREFIXES = ['/direction', '/reception', '/admin', ACCOUNT_PATH] as const;
 

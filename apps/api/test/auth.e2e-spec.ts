@@ -279,6 +279,10 @@ describe('Authentification (intégration, base réelle)', () => {
         })
         .expect(201);
       const { passwordSetup } = created.body as { passwordSetup: PasswordResetIssued };
+      // Lien transmis par WhatsApp : valable 24 h par défaut.
+      const validityHours = (new Date(passwordSetup.expiresAt).getTime() - Date.now()) / 3_600_000;
+      expect(validityHours).toBeGreaterThan(23.9);
+      expect(validityHours).toBeLessThanOrEqual(24);
 
       // Avant activation : aucun mot de passe connu ne permet de se connecter.
       expect((await new TestClient(app).login('nouvelle@test.caprice')).status).toBe(401);

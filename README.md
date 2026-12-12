@@ -65,7 +65,14 @@ pnpm --filter @caprice/api cli reset-password --email patronne@exemple.ci
 pnpm --filter @caprice/api cli enable --email patronne@exemple.ci
 ```
 
-Les comptes **réception** sont créés par la direction (`POST /api/v1/users`). L'API renvoie un
-jeton à usage unique ; la personne choisit son mot de passe via le lien
-`/connexion/activer#jeton=<jeton>` (le jeton reste dans le fragment de l'adresse, jamais envoyé au
-serveur web).
+Les comptes **réception** sont créés par la direction depuis l'écran **Équipe**
+(`/direction/equipe`). L'écran affiche une seule fois un lien d'activation
+`/connexion/activer#jeton=<jeton>`, à copier ou à envoyer par WhatsApp (message prérempli,
+rien n'est envoyé automatiquement). Le jeton reste dans le fragment de l'adresse, jamais envoyé au
+serveur web ; il fonctionne une fois, pendant 24 h (`PASSWORD_LINK_TTL_HOURS`). Le même écran
+réinitialise un mot de passe, déconnecte les appareils, désactive ou réactive un compte (avec
+motif, conservé dans le journal).
+
+Les **paramètres du salon** (coordonnées, réseaux sociaux, horaires, fermetures exceptionnelles,
+règles de rendez-vous, de livraison et de caisse) se saisissent dans `/direction/parametres`.
+Aucune valeur n'est préremplie : un champ vide n'apparaît nulle part sur le site.

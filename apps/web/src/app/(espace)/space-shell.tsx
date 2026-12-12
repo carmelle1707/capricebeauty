@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
 import { Button, FormMessage } from '@/components/ui/form';
-import { ACCOUNT_PATH, ROLE_HOME } from '@/lib/navigation';
+import { ACCOUNT_PATH, ROLE_HOME, SPACE_SECTIONS } from '@/lib/navigation';
 import { useSession } from '@/lib/session';
 
 /**
@@ -20,6 +20,7 @@ export function SpaceShell({ children }: { children: ReactNode }) {
 
   const user = state.status === 'authenticated' ? state.user : null;
   const home = user ? ROLE_HOME[user.role] : null;
+  const sections = user ? SPACE_SECTIONS[user.role] : [];
   const onAccount = pathname === ACCOUNT_PATH || pathname.startsWith(`${ACCOUNT_PATH}/`);
   const allowed =
     !!user && (onAccount ? true : !user.mustChangePassword && pathname.startsWith(home!));
@@ -78,6 +79,27 @@ export function SpaceShell({ children }: { children: ReactNode }) {
             </Button>
           </nav>
         </div>
+        {sections.length > 0 && !user.mustChangePassword ? (
+          <nav aria-label="Rubriques" className="mx-auto max-w-6xl overflow-x-auto px-5 sm:px-8">
+            <ul className="-mb-px flex gap-6">
+              {[{ href: home!, label: 'Accueil' }, ...sections].map((item) => {
+                const current =
+                  item.href === home ? pathname === home : pathname.startsWith(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={current ? 'page' : undefined}
+                      className="block border-b-2 border-transparent py-3 text-sm whitespace-nowrap text-cocoa transition-colors hover:text-ink aria-[current=page]:border-gold aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null}
       </header>
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">{children}</main>
     </div>

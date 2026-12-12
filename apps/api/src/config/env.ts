@@ -19,12 +19,11 @@ export const envSchema = z
     JWT_ACCESS_SECRET: z.string().min(32, { error: 'Au moins 32 caractères requis.' }),
     ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(60).default(15),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
-    PASSWORD_RESET_TTL_MINUTES: z.coerce
-      .number()
-      .int()
-      .min(5)
-      .max(24 * 60)
-      .default(60),
+    /**
+     * Validité des liens de mot de passe émis par un responsable (activation d'un compte,
+     * réinitialisation). Transmis par WhatsApp, ils doivent rester utilisables dans la journée.
+     */
+    PASSWORD_LINK_TTL_HOURS: z.coerce.number().int().min(1).max(72).default(24),
     /** Tentatives de connexion autorisées par minute et par adresse IP. */
     LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
     /** Requêtes autorisées par minute et par adresse IP, toutes routes confondues. */

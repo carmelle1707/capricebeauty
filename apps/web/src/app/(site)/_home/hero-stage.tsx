@@ -1,15 +1,11 @@
 'use client';
 
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MediaPlaceholder } from '@/components/media-placeholder';
+import { loadScrollTrigger, onFirstGesture } from '@/lib/gsap-lazy';
 import { HeroRibbon } from './hero-ribbon';
 import type { HeroSlide } from './hero-slides';
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const SLIDE_DURATION_MS = 6500;
 
@@ -17,77 +13,63 @@ const SLIDE_DURATION_MS = 6500;
  * Scène du Hero : la photo (ou le diaporama) à droite, fondue dans le crème à gauche sur
  * ordinateur et vers le bas sur mobile, le texte par-dessus.
  *
- * GSAP pilote ce qui dépend du temps et du défilement : le fondu enchaîné entre les vues,
- * leur lente mise au point, et un léger décalage de la photo au défilement. Tout est coupé
- * quand l'utilisateur demande moins d'animations.
+ * Le fondu enchaîné entre les vues et leur lente mise au point sont de simples transitions
+ * CSS. Seul le léger décalage de la photo au défilement utilise GSAP, chargé au premier
+ * geste de la visiteuse. Tout est coupé quand l'utilisateur demande moins d'animations.
  */
 export function HeroStage({ slides, children }: { slides: HeroSlide[]; children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
+  const [awake, setAwake] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [stopped, setStopped] = useState(false);
   const count = slides.length;
 
+  // Le diaporama ne démarre qu'au premier signe de présence (souris, toucher, défilement,
+  // clavier) : rien ne change sous les yeux pendant que la page se charge.
+  useEffect(() => {
+    if (count < 2 || awake) return;
+    return onFirstGesture(() => setAwake(true));
+  }, [count, awake]);
+
   // Défilement automatique : en pause au survol ou au clavier dans le Hero, arrêté dès que
   // la visiteuse choisit une vue, jamais avec « moins d'animations ».
   useEffect(() => {
-    if (count < 2 || hovered || stopped) return;
+    if (count < 2 || !awake || hovered || stopped) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => {
       if (!document.hidden) setIndex((i) => (i + 1) % count);
     }, SLIDE_DURATION_MS);
     return () => window.clearInterval(id);
-  }, [count, hovered, stopped]);
-
-  // Fondu enchaîné et mise au point de la vue active.
-  useGSAP(
-    () => {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      gsap.utils.toArray<HTMLElement>('[data-slide]').forEach((slide, i) => {
-        const active = i === index;
-        gsap.to(slide, {
-          autoAlpha: active ? 1 : 0,
-          duration: reduce ? 0 : 1.4,
-          ease: 'power2.inOut',
-          overwrite: 'auto',
-        });
-        if (active && !reduce) {
-          gsap.fromTo(
-            slide.firstElementChild,
-            { scale: 1.06 },
-            {
-              scale: 1,
-              duration: SLIDE_DURATION_MS / 1000 + 2,
-              ease: 'power1.out',
-              overwrite: 'auto',
-            },
-          );
-        }
-      });
-    },
-    { scope: root, dependencies: [index] },
-  );
+  }, [count, awake, hovered, stopped]);
 
   // Parallaxe discrète de la photo au défilement (ordinateur uniquement).
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', () => {
+  useEffect(() => {
+    const query = '(prefers-reduced-motion: no-preference) and (min-width: 1024px)';
+    if (!window.matchMedia(query).matches) return;
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    const cancelSchedule = onFirstGesture(async () => {
+      const { gsap } = await loadScrollTrigger();
+      const section = root.current;
+      if (cancelled || !section) return;
+      const ctx = gsap.context(() => {
         gsap.to('[data-hero-media]', {
           yPercent: 8,
           ease: 'none',
-          scrollTrigger: {
-            trigger: root.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          },
+          scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
         });
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+      }, section);
+      cleanup = () => ctx.revert();
+    });
+
+    return () => {
+      cancelled = true;
+      cancelSchedule();
+      cleanup?.();
+    };
+  }, []);
 
   return (
     <section
@@ -99,7 +81,10 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
       onFocusCapture={() => setHovered(true)}
       onBlurCapture={() => setHovered(false)}
     >
-      <div className="relative aspect-[16/10] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[80%]">
+      {/* Sur ordinateur, la photo occupe la moitié droite et non 80 % comme sur la maquette :
+          les photos actuelles viennent de vidéos verticales de 325 px de large. À élargir
+          (lg:w-[80%]) quand de vraies photos en haute définition seront disponibles. */}
+      <div className="relative aspect-[16/10] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[50%]">
         <div className="absolute inset-0 overflow-hidden">
           <div data-hero-media className="absolute inset-x-0 -top-[10%] h-[110%]">
             {slides.map((slide, i) => (
@@ -107,17 +92,29 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
                 key={i}
                 data-slide
                 aria-hidden={i !== index}
-                className={`absolute inset-0 ${i === 0 ? '' : 'invisible opacity-0'}`}
+                className={`absolute inset-0 transition-[opacity,visibility] duration-[1400ms] ease-in-out motion-reduce:transition-none ${
+                  i === index ? 'visible opacity-100' : 'invisible opacity-0'
+                }`}
               >
-                <div className="absolute inset-0">
+                {/* Mise au point lente de la vue qui arrive ; la vue qui part garde son
+                    cadrage jusqu'à la fin du fondu, puis revient à 106 % sans transition. */}
+                <div
+                  className={`absolute inset-0 transition-transform motion-reduce:scale-100 motion-reduce:transition-none ${
+                    i === index
+                      ? 'scale-100 duration-[8500ms] ease-out'
+                      : 'scale-[1.06] delay-[1400ms] duration-0'
+                  }`}
+                >
                   {slide.kind === 'image' ? (
                     <Image
                       src={slide.image}
                       alt={slide.alt}
                       fill
-                      priority={i === 0}
-                      sizes="(min-width: 1024px) 80vw, 100vw"
-                      className="object-cover"
+                      // Première vue = LCP : chargée tout de suite, en priorité haute.
+                      fetchPriority={i === 0 ? 'high' : 'auto'}
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      sizes="(min-width: 1024px) 50vw, 100vw"
+                      className="object-cover object-[50%_45%]"
                     />
                   ) : (
                     <MediaPlaceholder
@@ -134,7 +131,7 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
         {/* Fondu vers le crème : vers le bas sur mobile, vers la gauche sur ordinateur. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 -bottom-[2px] bg-linear-to-b from-transparent from-50% to-cream to-96% lg:bg-linear-to-r lg:from-cream lg:from-0% lg:via-cream/60 lg:via-30% lg:to-transparent lg:to-62%"
+          className="pointer-events-none absolute inset-x-0 top-0 -bottom-[2px] lg:-left-[2px] bg-linear-to-b from-transparent from-50% to-cream to-96% lg:bg-linear-to-r lg:from-cream lg:from-0% lg:via-cream/40 lg:via-18% lg:to-transparent lg:to-40%"
         />
       </div>
 

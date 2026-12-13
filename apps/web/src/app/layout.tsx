@@ -8,6 +8,10 @@ const cormorant = Cormorant_Garamond({
   style: ['normal', 'italic'],
   variable: '--font-cormorant',
   display: 'swap',
+  // Pas de préchargement : ses deux fichiers (romain et italique, ~76 Ko) passeraient avant
+  // la photo du Hero. La police des titres arrive juste après, avec un repli aux mêmes
+  // métriques calculé par next/font, donc sans décalage de mise en page.
+  preload: false,
 });
 
 const manrope = Manrope({

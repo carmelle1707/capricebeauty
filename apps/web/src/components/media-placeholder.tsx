@@ -28,7 +28,7 @@ export function MediaPlaceholder({
       ) : null}
       <span aria-hidden="true" className="relative px-4 text-center">
         <span className="block font-display text-lg text-cocoa italic">{label}</span>
-        <span className="mt-1 block text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+        <span className="mt-1 block text-[11px] font-semibold tracking-[0.16em] text-cocoa uppercase">
           Photo à venir
         </span>
       </span>

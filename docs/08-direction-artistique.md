@@ -201,3 +201,53 @@ appel à la réservation. Tous les textes viennent des maquettes.
   erreur de chargement ou une perte du contexte WebGL ramène l'arc SVG.
 - **Coût** : environ 240 Ko compressés de JavaScript (three + React Three Fiber), téléchargés après
   l'affichage et jamais sur mobile. Aucun calcul quand le Hero est hors de l'écran.
+
+## 13. Ã‰tape 2e rÃ©alisÃ©e : photos, coordonnÃ©es et contrÃ´le qualitÃ© de l'accueil
+
+### Photos
+
+- **Source** : quatre vidÃ©os fournies par le salon, toutes des enregistrements d'Ã©cran TikTok
+  (384 Ã— 848 ou 576 Ã— 1248 pixels). Les images sont choisies image par image (la plus nette d'un plan),
+  recadrÃ©es sans l'interface TikTok et enregistrÃ©es dans `apps/web/src/assets/medias/`. Elles sont
+  dÃ©clarÃ©es dans `apps/web/src/content/medias.ts` (clÃ©, fichier, texte alternatif) : pour remplacer une
+  photo, il suffit de remplacer le fichier en gardant la clÃ©.
+- **Uniquement des plans de dos ou de mains, sans visage.** Les plans montrant un visage ont Ã©tÃ© Ã©cartÃ©s.
+  L'accord des clientes (et des parents pour les enfants) reste nÃ©cessaire avant la mise en ligne.
+- **Utilisation** : Hero (onglerie, puis pÃ©dicure en deuxiÃ¨me vue), expertises Tresses afro, Onglerie et
+  Coiffure enfants, aperÃ§u de la galerie (trois rÃ©alisations), prÃ©sentation du salon (coin d'attente).
+  **Perruques n'a toujours pas de photo** : son emplacement Â« Photo Ã  venir Â» reste en place.
+- **Hero sur ordinateur : la photo occupe 50 % de la largeur au lieu des 80 % de la maquette.** Les
+  sources ne font que 325 pixels de large ; Ã©tirÃ©es sur 80 % d'un Ã©cran, elles Ã©taient floues. Avec de
+  vraies photos en haute dÃ©finition, il suffira de rÃ©tablir `lg:w-[80%]` dans `_home/hero-stage.tsx`.
+
+### CoordonnÃ©es
+
+Le numÃ©ro WhatsApp, le numÃ©ro d'appel, le quartier et le compte TikTok viennent du profil TikTok du
+salon. Ils ne sont pas Ã©crits dans le code : ils ont Ã©tÃ© saisis dans les ParamÃ¨tres de la base de
+dÃ©veloppement, et la direction devra les saisir de la mÃªme faÃ§on en production. Les horaires ne sont
+toujours pas connus : aucun n'est affichÃ©.
+
+### Performances (Lighthouse 12, mode production, mÃ©diane de trois mesures)
+
+| Version     | Performance | AccessibilitÃ© | Bonnes pratiques | SEO  |
+| ----------- | ----------- | ------------- | ---------------- | ---- |
+| Mobile      | 93          | 100           | 100              | 63\* |
+| Ordinateur  | 99          | 100           | 100              | 63\* |
+
+\* Le seul point SEO en Ã©chec est voulu : la page est marquÃ©e `noindex` jusqu'Ã  la mise en production.
+
+La premiÃ¨re mesure sur mobile donnait **54**. Ce qui a changÃ© :
+
+- **GSAP n'est plus dans le JavaScript initial.** Il ne sert qu'aux effets liÃ©s au dÃ©filement ; il est
+  tÃ©lÃ©chargÃ© au premier geste de la visiteuse (dÃ©filement, souris, toucher, clavier) par
+  `src/lib/gsap-lazy.ts`. Le paquet `@gsap/react`, devenu inutile, a Ã©tÃ© retirÃ©.
+- **Le fondu du diaporama est en CSS** (opacitÃ© et lente mise au point), sans JavaScript d'animation.
+- **Le diaporama dÃ©marre au premier geste**, pas pendant le chargement : rien ne change sous les yeux de
+  la visiteuse tant que la page se charge.
+- **La police des titres n'est plus prÃ©chargÃ©e** : ses deux fichiers (~76 Ko) passaient avant la photo
+  du Hero. Elle arrive juste aprÃ¨s, avec un repli aux mÃªmes proportions ; une seule mesure sur trois a
+  relevÃ© un lÃ©ger dÃ©calage (CLS 0,04, sous le seuil de 0,1).
+- **La photo du Hero est demandÃ©e en prioritÃ© haute.**
+
+Les mesures varient fortement sur la machine de dÃ©veloppement (de 53 Ã  93 sur mobile pour le mÃªme
+code), car Docker, l'API et le serveur web tournent en mÃªme temps. Ã€ refaire sur l'hÃ©bergement rÃ©el.

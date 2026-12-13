@@ -12,7 +12,6 @@
   "dependencies": {
     "@caprice/types": "workspace:*",
     "@caprice/validation": "workspace:*",
-    "@gsap/react": "2.1.2",
     "@react-three/fiber": "9.8.2",
     "gsap": "3.15.1",
     "next": "16.5.1",

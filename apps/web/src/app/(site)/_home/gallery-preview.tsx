@@ -1,21 +1,33 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRightIcon } from '@/components/brand/icons';
-import { MediaPlaceholder } from '@/components/media-placeholder';
+import { MEDIAS } from '@/content/medias';
 import { Container, Eyebrow } from './section-title';
 
 /**
- * Aperçu de la galerie (composé d'après la page Galerie de la planche). Aucune réalisation
- * photographiée n'est encore disponible : chaque case est un emplacement nommé par
- * catégorie, à remplacer par les photos du salon.
+ * Aperçu de la galerie (composé d'après la page Galerie de la planche) : trois réalisations
+ * en format portrait, le format des vidéos d'origine, pour ne pas trop les agrandir.
+ * Aucune n'est reprise ailleurs sur l'accueil.
  */
 const ITEMS = [
   {
-    label: 'Tresses afro',
-    className: 'col-span-2 aspect-[16/10] lg:col-span-1 lg:row-span-2 lg:aspect-auto',
+    media: MEDIAS.tressesChignon,
+    category: 'Tresses afro',
+    className: 'col-span-2 aspect-square sm:aspect-[4/3] lg:col-span-1 lg:aspect-[4/5]',
+    position: 'object-[50%_65%]',
   },
-  { label: 'Perruques', className: 'aspect-square lg:aspect-auto' },
-  { label: 'Onglerie', className: 'aspect-square lg:aspect-auto' },
-  { label: 'Coiffure enfants', className: 'col-span-2 aspect-[2/1] lg:aspect-auto' },
+  {
+    media: MEDIAS.onglesFrench,
+    category: 'Onglerie',
+    className: 'aspect-[4/5]',
+    position: 'object-center',
+  },
+  {
+    media: MEDIAS.tressesEtoile,
+    category: 'Tresses afro',
+    className: 'aspect-[4/5]',
+    position: 'object-[50%_35%]',
+  },
 ];
 
 export function GalleryPreview() {
@@ -44,10 +56,21 @@ export function GalleryPreview() {
           </Link>
         </div>
 
-        <ul className="mt-10 grid grid-cols-2 gap-3 lg:mt-12 lg:h-[560px] lg:grid-cols-[1.25fr_1fr_1fr] lg:grid-rows-2 lg:gap-4">
+        <ul className="mt-10 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-3 lg:gap-5">
           {ITEMS.map((item) => (
-            <li key={item.label} data-reveal className={item.className}>
-              <MediaPlaceholder label={item.label} className="h-full w-full rounded-[14px]" />
+            <li key={item.media.alt} data-reveal className={item.className}>
+              <figure className="relative h-full w-full overflow-hidden rounded-[14px] bg-sand">
+                <Image
+                  src={item.media.src}
+                  alt={item.media.alt}
+                  fill
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
+                  className={`object-cover ${item.position}`}
+                />
+                <figcaption className="absolute bottom-3 left-3 rounded-full bg-cream/90 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase">
+                  {item.category}
+                </figcaption>
+              </figure>
             </li>
           ))}
         </ul>

@@ -61,7 +61,7 @@ export function Expertises() {
                     />
                   </>
                 ) : (
-                  <span className="absolute top-5 left-5 text-[10.5px] font-semibold tracking-[0.16em] text-muted uppercase">
+                  <span className="absolute top-5 left-5 text-[10.5px] font-semibold tracking-[0.16em] text-cocoa uppercase">
                     Photo à venir
                   </span>
                 )}

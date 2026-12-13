@@ -1,28 +1,32 @@
 'use client';
 
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useRef, type ReactNode } from 'react';
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+import { useEffect, useRef, type ReactNode } from 'react';
+import { loadScrollTrigger, onFirstGesture } from '@/lib/gsap-lazy';
 
 /**
  * Apparition des éléments `[data-reveal]` au défilement, une seule fois, par petits groupes.
  *
- * Seuls les éléments encore sous l'écran au chargement sont masqués puis révélés : ce qui
- * est déjà visible ne clignote jamais. Sans JavaScript ou avec « moins d'animations », tout
- * reste simplement affiché.
+ * GSAP est chargé au premier geste (défilement, souris, toucher, clavier). Seuls les
+ * éléments encore sous l'écran à ce moment-là sont masqués puis révélés : ce qui est déjà
+ * visible ne clignote jamais. Sans JavaScript ou avec « moins d'animations », tout reste
+ * simplement affiché.
  */
 export function ScrollReveal({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    const cancelSchedule = onFirstGesture(async () => {
+      const { gsap, ScrollTrigger } = await loadScrollTrigger();
+      const scope = root.current;
+      if (cancelled || !scope) return;
+
+      const ctx = gsap.context(() => {
         const below = gsap.utils
-          .toArray<HTMLElement>('[data-reveal]')
+          .toArray<HTMLElement>('[data-reveal]', scope)
           .filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
         if (below.length === 0) return;
 
@@ -40,11 +44,16 @@ export function ScrollReveal({ children }: { children: ReactNode }) {
               overwrite: true,
             }),
         });
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+      }, scope);
+      cleanup = () => ctx.revert();
+    });
+
+    return () => {
+      cancelled = true;
+      cancelSchedule();
+      cleanup?.();
+    };
+  }, []);
 
   return <div ref={root}>{children}</div>;
 }

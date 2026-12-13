@@ -1,6 +1,7 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRightIcon, CheckBoxIcon } from '@/components/brand/icons';
-import { MediaPlaceholder } from '@/components/media-placeholder';
+import { MEDIAS } from '@/content/medias';
 import { pillClasses } from '../_components/booking-button';
 import { Container, Eyebrow } from './section-title';
 
@@ -45,11 +46,17 @@ export function SalonIntro({ salonName }: { salonName: string }) {
           </Link>
         </div>
 
-        <div data-reveal>
-          <MediaPlaceholder
-            label="Intérieur du salon"
-            className="aspect-[4/3] w-full rounded-[14px] lg:aspect-[5/4]"
-          />
+        {/* Portrait et largeur limitée : la photo vient d'une vidéo verticale en basse définition. */}
+        <div data-reveal className="lg:flex lg:justify-end">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-sand sm:aspect-[16/10] lg:aspect-[4/5] lg:max-w-[440px]">
+            <Image
+              src={MEDIAS.salonCoin.src}
+              alt={MEDIAS.salonCoin.alt}
+              fill
+              sizes="(min-width: 1024px) 440px, 100vw"
+              className="object-cover object-[50%_60%]"
+            />
+          </div>
         </div>
       </Container>
     </section>

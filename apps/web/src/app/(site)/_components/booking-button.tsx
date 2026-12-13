@@ -6,6 +6,10 @@ const variants = {
   outline: 'border border-ink/80 text-ink hover:bg-ink hover:text-cream',
   /** Plein, comme les boutons principaux du Hero. */
   solid: 'bg-espresso text-cream hover:bg-ink',
+  /** Doré, comme « Réserver » dans l'en-tête de la planche 04 (texte blanc : contraste 5,3). */
+  gold: 'bg-gold-deep text-white hover:bg-espresso',
+  /** Clair, comme « Réserver sur WhatsApp » dans le Hero de la planche 04. */
+  soft: 'border border-line bg-white/70 text-ink hover:border-gold-line hover:bg-white',
   /** Sur fond brun (pied de page). */
   light: 'border border-cream/60 text-cream hover:bg-cream hover:text-espresso',
 } as const;

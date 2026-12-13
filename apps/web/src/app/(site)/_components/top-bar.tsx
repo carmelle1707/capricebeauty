@@ -1,7 +1,7 @@
 import type { PublicSettingsDto } from '@caprice/types';
 import { PinIcon, SparkleIcon } from '@/components/brand/icons';
 import { EXPERTISES } from '@/content/expertises';
-import { configuredSocials, shortLocation } from '@/lib/site';
+import { configuredSocials, fullLocation, shortLocation } from '@/lib/site';
 import { OpeningStatus } from './opening-status';
 
 /**
@@ -11,6 +11,7 @@ import { OpeningStatus } from './opening-status';
  */
 export function TopBar({ settings }: { settings: PublicSettingsDto | null }) {
   const location = shortLocation(settings);
+  const address = fullLocation(settings);
   const socials = configuredSocials(settings);
 
   return (
@@ -18,16 +19,16 @@ export function TopBar({ settings }: { settings: PublicSettingsDto | null }) {
       <div className="mx-auto flex h-9 max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-14">
         <p className="flex min-w-0 items-center gap-2">
           <PinIcon className="shrink-0 text-[15px]" />
-          {/* Sur mobile, le quartier suffit ; sans quartier renseigné, on garde le libellé. */}
-          <span className={location ? 'hidden sm:inline' : undefined}>Salon de beauté</span>
-          {location ? (
+          {/* Planche 04 : l'adresse complète ; sur mobile, le quartier suffit. Sans adresse
+              renseignée, on garde le libellé. */}
+          {address ? (
             <>
-              <span aria-hidden="true" className="hidden opacity-60 sm:inline">
-                |
-              </span>
-              <span className="truncate">{location}</span>
+              <span className="hidden truncate sm:inline">{address}</span>
+              <span className="truncate sm:hidden">{location}</span>
             </>
-          ) : null}
+          ) : (
+            <span>Salon de beauté</span>
+          )}
           {settings ? (
             <OpeningStatus
               hours={settings.openingHours}

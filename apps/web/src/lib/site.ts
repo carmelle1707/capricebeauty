@@ -5,6 +5,7 @@ import { toWhatsAppNumber } from '@caprice/validation';
 export const SITE_NAV = [
   { href: '/', label: 'Accueil' },
   { href: '/prestations', label: 'Prestations' },
+  { href: '/produits', label: 'Produits' },
   { href: '/galerie', label: 'Galerie' },
   { href: '/le-salon', label: 'Le salon' },
   { href: '/contact', label: 'Contact' },
@@ -52,9 +53,15 @@ export function bookingLink(settings: PublicSettingsDto | null) {
   return { href: '/contact', external: false } as const;
 }
 
-/** Quartier (ou à défaut la ville) affiché dans la barre du haut. */
+/** Quartier (ou à défaut la ville) : barre du haut sur mobile, menu mobile. */
 export function shortLocation(settings: PublicSettingsDto | null): string | null {
   return settings?.district ?? settings?.city ?? null;
+}
+
+/** Adresse complète sur une ligne (« Angré CHU, Cocody, Abidjan »), parties renseignées seules. */
+export function fullLocation(settings: PublicSettingsDto | null): string | null {
+  const parts = [settings?.addressLine, settings?.district, settings?.city].filter(Boolean);
+  return parts.length > 0 ? parts.join(', ') : null;
 }
 
 export const WEEKDAY_NAMES = [

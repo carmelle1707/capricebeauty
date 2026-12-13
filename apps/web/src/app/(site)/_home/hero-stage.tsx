@@ -81,10 +81,10 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
       onFocusCapture={() => setHovered(true)}
       onBlurCapture={() => setHovered(false)}
     >
-      {/* Sur ordinateur, la photo occupe la moitié droite et non 80 % comme sur la maquette :
-          les photos actuelles viennent de vidéos verticales de 325 px de large. À élargir
-          (lg:w-[80%]) quand de vraies photos en haute définition seront disponibles. */}
-      <div className="relative aspect-[16/10] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[50%]">
+      {/* Planche 04 : le portrait occupe un peu moins de la moitié droite et se fond dans le
+          crème. Les photos actuelles viennent de vidéos verticales de 325 px de large : ne pas
+          élargir davantage sans photo en haute définition. */}
+      <div className="relative aspect-[16/10] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[46%]">
         <div className="absolute inset-0 overflow-hidden">
           <div data-hero-media className="absolute inset-x-0 -top-[10%] h-[110%]">
             {slides.map((slide, i) => (
@@ -113,8 +113,8 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
                       // Première vue = LCP : chargée tout de suite, en priorité haute.
                       fetchPriority={i === 0 ? 'high' : 'auto'}
                       loading={i === 0 ? 'eager' : 'lazy'}
-                      sizes="(min-width: 1024px) 50vw, 100vw"
-                      className="object-cover object-[50%_45%]"
+                      sizes="(min-width: 1024px) 46vw, 100vw"
+                      className="object-cover object-[50%_6%] lg:object-[50%_22%]"
                     />
                   ) : (
                     <MediaPlaceholder

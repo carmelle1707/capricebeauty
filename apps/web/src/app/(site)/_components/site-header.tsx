@@ -17,7 +17,7 @@ export function SiteHeader({ settings }: { settings: PublicSettingsDto | null })
         </Link>
         <SiteNav />
         <div className="hidden lg:block">
-          <BookingButton {...booking} />
+          <BookingButton {...booking} variant="gold" />
         </div>
         <MobileMenu booking={booking} location={shortLocation(settings)} />
       </div>

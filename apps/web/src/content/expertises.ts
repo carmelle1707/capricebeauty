@@ -20,7 +20,8 @@ export const EXPERTISES: Expertise[] = [
     slug: 'tresses-afro',
     name: 'Tresses afro',
     shortName: 'Tresses afro',
-    image: MEDIAS.tressesLongues,
+    // Pas tressesLongues : c'est déjà la photo du Hero.
+    image: MEDIAS.tressesEtoile,
   },
   { slug: 'perruques', name: 'Perruques', shortName: 'Perruques', image: null },
   { slug: 'onglerie', name: 'Onglerie', shortName: 'Onglerie', image: MEDIAS.onglesAmande },

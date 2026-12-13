@@ -10,10 +10,10 @@ import { Container, RuledTitle } from './section-title';
  */
 export function Expertises() {
   return (
-    <section aria-labelledby="expertises-titre" className="pt-6 pb-12 lg:pt-10 lg:pb-16">
+    <section aria-labelledby="expertises-titre" className="pt-12 pb-12 lg:pt-16 lg:pb-16">
       <Container>
         <div data-reveal>
-          <RuledTitle id="expertises-titre">Nos expertises</RuledTitle>
+          <RuledTitle id="expertises-titre">Nos expertises beauté</RuledTitle>
         </div>
 
         {/* Mobile : vignettes rondes */}
@@ -77,26 +77,6 @@ export function Expertises() {
             </li>
           ))}
         </ul>
-      </Container>
-    </section>
-  );
-}
-
-/** Citation de la maquette, entre deux filets. */
-export function Quote() {
-  return (
-    <section aria-label="Notre promesse" className="pb-14 lg:pb-20">
-      <Container>
-        <figure data-reveal className="flex items-center justify-center gap-3 sm:gap-8">
-          <span aria-hidden="true" className="h-px w-6 shrink-0 bg-gold-line/70 sm:w-20 lg:w-24" />
-          <blockquote className="text-center font-display text-[1.2rem] leading-snug text-cocoa italic sm:text-[1.4rem] lg:text-[1.9rem]">
-            <p>
-              Un moment pour vous.
-              <br className="sm:hidden" /> Une beauté qui vous ressemble.
-            </p>
-          </blockquote>
-          <span aria-hidden="true" className="h-px w-6 shrink-0 bg-gold-line/70 sm:w-20 lg:w-24" />
-        </figure>
       </Container>
     </section>
   );

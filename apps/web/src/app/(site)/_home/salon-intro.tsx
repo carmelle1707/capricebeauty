@@ -1,61 +1,49 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRightIcon, CheckBoxIcon } from '@/components/brand/icons';
+import { ArrowRightIcon } from '@/components/brand/icons';
 import { MEDIAS } from '@/content/medias';
-import { pillClasses } from '../_components/booking-button';
-import { Container, Eyebrow } from './section-title';
+import { Container } from './section-title';
 
 /**
- * Présentation du salon (texte de la page « Le salon » de la planche). Les chiffres de la
- * maquette (« 1000+ clientes satisfaites »…) ne sont pas affichés tant que le salon ne les a
- * pas fournis.
+ * « Un salon pensé pour votre bien-être » (planche 04) : bandeau sable, photo de l'intérieur
+ * à gauche, texte à droite. Textes de la planche ; aucun chiffre inventé.
  */
-const POINTS = [
-  'Une équipe passionnée',
-  'Un cadre soigné et confortable',
-  'Des prestations de qualité',
-];
-
-export function SalonIntro({ salonName }: { salonName: string }) {
+export function SalonIntro() {
   return (
-    <section aria-labelledby="salon-titre" className="bg-cream-header py-16 lg:py-24">
-      <Container className="grid items-center gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
-        <div data-reveal>
-          <Eyebrow>À propos</Eyebrow>
-          <h2
-            id="salon-titre"
-            className="mt-3 font-display text-[2.1rem] leading-tight font-medium text-ink lg:text-[2.75rem]"
-          >
-            {salonName}
-          </h2>
-          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-cocoa lg:text-base">
-            Bien plus qu’un salon, {salonName} est un espace dédié à la mise en valeur de votre
-            beauté, dans un cadre chaleureux, moderne et professionnel.
-          </p>
-          <ul className="mt-7 space-y-3.5">
-            {POINTS.map((point) => (
-              <li key={point} className="flex items-center gap-3 text-[15px] text-ink">
-                <CheckBoxIcon className="shrink-0 text-[22px] text-gold-deep" />
-                {point}
-              </li>
-            ))}
-          </ul>
-          <Link href="/le-salon" className={`group mt-9 ${pillClasses('solid', 'md')}`}>
-            Découvrir le salon
-            <ArrowRightIcon className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-        </div>
-
-        {/* Portrait et largeur limitée : la photo vient d'une vidéo verticale en basse définition. */}
-        <div data-reveal className="lg:flex lg:justify-end">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-sand sm:aspect-[16/10] lg:aspect-[4/5] lg:max-w-[440px]">
+    <section aria-labelledby="salon-titre" className="pb-14 lg:pb-20">
+      <Container>
+        <div
+          data-reveal
+          className="grid overflow-hidden rounded-[18px] bg-sand sm:grid-cols-[0.9fr_1.1fr] lg:grid-cols-[1fr_1.15fr]"
+        >
+          <div className="relative aspect-[16/10] sm:aspect-auto sm:min-h-[260px] lg:min-h-[300px]">
             <Image
-              src={MEDIAS.salonCoin.src}
-              alt={MEDIAS.salonCoin.alt}
+              src={MEDIAS.salonOnglerie.src}
+              alt={MEDIAS.salonOnglerie.alt}
               fill
-              sizes="(min-width: 1024px) 440px, 100vw"
-              className="object-cover object-[50%_60%]"
+              sizes="(min-width: 640px) 45vw, 100vw"
+              className="object-cover object-[50%_40%]"
             />
+          </div>
+          <div className="flex flex-col justify-center px-6 py-8 sm:px-10 lg:px-14 lg:py-12">
+            <h2
+              id="salon-titre"
+              className="font-display text-[1.9rem] leading-[1.08] font-medium text-ink lg:text-[2.5rem]"
+            >
+              Un salon pensé
+              <br />
+              pour votre bien-être.
+            </h2>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-cocoa lg:text-base">
+              Un cadre moderne, chaleureux et décoré avec soin pour une expérience beauté unique.
+            </p>
+            <Link
+              href="/le-salon"
+              className="group mt-6 inline-flex items-center gap-2 self-start text-[15px] font-medium text-ink underline-offset-4 hover:underline"
+            >
+              Découvrir le salon
+              <ArrowRightIcon className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
           </div>
         </div>
       </Container>

@@ -5,10 +5,14 @@ import { BookingButton, pillClasses } from '../_components/booking-button';
 import { HERO_SLIDES } from './hero-slides';
 import { HeroStage } from './hero-stage';
 
-/** Hero de l'accueil (maquette, variante 02). Le texte est rendu côté serveur. */
+/** Hero de l'accueil (planche 04). Le texte est rendu côté serveur. */
 export function Hero({ booking }: { booking: { href: string; external: boolean } }) {
+  const bookingLabel = booking.external ? 'Réserver sur WhatsApp' : 'Prendre rendez-vous';
   return (
     <HeroStage slides={HERO_SLIDES}>
+      <p className="mb-4 hidden animate-fade-up text-[12px] font-semibold tracking-[0.22em] text-gold-deep uppercase lg:mb-6 lg:block">
+        Salon de beauté
+      </p>
       <h1 className="font-display text-[2.6rem] leading-[0.98] font-medium tracking-[-0.01em] text-ink sm:text-6xl lg:text-[clamp(4.5rem,6.3vw,6.4rem)] lg:leading-[0.92]">
         <Line className="block" delay="0.1s">
           Investissez
@@ -27,16 +31,22 @@ export function Hero({ booking }: { booking: { href: string; external: boolean }
         jusque dans les moindres détails.
       </p>
 
-      <div className="mt-10 hidden animate-fade-up flex-wrap gap-4 [animation-delay:0.7s] lg:flex">
-        <Link href="/prestations" className={`group ${pillClasses('solid', 'lg')}`}>
+      <div className="mt-10 hidden animate-fade-up gap-3 [animation-delay:0.7s] lg:flex">
+        <Link href="/prestations" className={`group ${pillClasses('solid', 'md')}`}>
           Découvrir nos prestations
           <ArrowRightIcon className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
-        <BookingButton {...booking} size="lg" label="Prendre rendez-vous" />
+        <BookingButton {...booking} variant="soft" size="md" label={bookingLabel} />
       </div>
 
       <div className="mt-6 animate-fade-up [animation-delay:0.7s] lg:hidden">
-        <BookingButton {...booking} variant="solid" size="lg" className="w-full max-w-[19rem]" />
+        <BookingButton
+          {...booking}
+          variant="solid"
+          size="lg"
+          label={bookingLabel}
+          className="w-full max-w-[19rem]"
+        />
       </div>
     </HeroStage>
   );

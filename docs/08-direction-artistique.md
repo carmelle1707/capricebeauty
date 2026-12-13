@@ -251,3 +251,30 @@ La premiÃ¨re mesure sur mobile donnait **54**. Ce qui a changÃ© :
 
 Les mesures varient fortement sur la machine de dÃ©veloppement (de 53 Ã  93 sur mobile pour le mÃªme
 code), car Docker, l'API et le serveur web tournent en mÃªme temps. Ã€ refaire sur l'hÃ©bergement rÃ©el.
+
+## 14. Planche 04 : nouvelle rÃ©fÃ©rence (13 dÃ©cembre 2026)
+
+La planche `docs/maquettes/04-planche-plateforme.jpg` couvre tout le projet : les six pages
+publiques (Accueil, Prestations, Galerie, **Produits**, Le salon, Contact / RÃ©servation), la
+connexion, l'espace rÃ©ception et le tableau de bord de la direction. **Elle remplace les maquettes
+01 Ã  03** quand elles divergent ; ce que la planche ne montre pas (bas de l'accueil, versions
+mobiles) reprend les maquettes prÃ©cÃ©dentes.
+
+Les chiffres, tarifs, durÃ©es, produits, prÃ©noms et statistiques de la planche sont des exemples
+de mise en page : **rien n'en est recopiÃ©**. Tout vient des ParamÃ¨tres et des donnÃ©es saisies par le
+salon.
+
+### Accueil alignÃ© sur la planche
+
+- Menu : **Produits** ajoutÃ© entre Prestations et Galerie (page en prÃ©paration).
+- En-tÃªte : bouton Â« RÃ©server Â» **dorÃ©** (texte blanc sur `gold-deep`, contraste 5,3).
+- Barre du haut : l'adresse complÃ¨te (Â« AngrÃ© CHU, Cocody, Abidjan Â») ; le quartier seul sur mobile.
+- Hero : surtitre Â« Salon de beautÃ© Â», boutons Â« DÃ©couvrir nos prestations Â» et Â« RÃ©server sur
+  WhatsApp Â» cÃ´te Ã  cÃ´te, **portrait de cliente en tresses** Ã  droite (46 % de la largeur, Ã  cause de la
+  dÃ©finition des photos). Une seule vue : le diaporama reste prÃªt si une seconde photo est ajoutÃ©e
+  dans `_home/hero-slides.ts`.
+- **RÃ©assurance juste sous le Hero**, avec les quatre libellÃ©s de la planche.
+- Â« Nos expertises beautÃ© Â», puis **Â« Un salon pensÃ© pour votre bien-Ãªtre Â»** (bandeau sable, photo
+  de l'intÃ©rieur Ã  gauche). La citation des maquettes prÃ©cÃ©dentes est retirÃ©e.
+- Une mÃªme photo n'apparaÃ®t pas deux fois dans le haut de page : la carte Tresses afro et l'aperÃ§u
+  de la galerie ont Ã©tÃ© rÃ©attribuÃ©s.

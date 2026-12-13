@@ -23,10 +23,10 @@ const ITEMS = [
     position: 'object-center',
   },
   {
-    media: MEDIAS.tressesEtoile,
-    category: 'Tresses afro',
+    media: MEDIAS.enfantPerles,
+    category: 'Enfants',
     className: 'aspect-[4/5]',
-    position: 'object-[50%_35%]',
+    position: 'object-[50%_40%]',
   },
 ];
 

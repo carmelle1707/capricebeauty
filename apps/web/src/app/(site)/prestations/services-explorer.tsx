@@ -2,12 +2,13 @@
 
 import type { PublicServiceCategoryDto, PublicServiceDto } from '@caprice/types';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
 import { ClockIcon, TagIcon } from '@/components/brand/icons';
 import { MediaPlaceholder } from '@/components/media-placeholder';
 import type { Media } from '@/content/medias';
 import { formatDuration, formatServicePrice, summarizeCategory } from '@/lib/service-format';
+import { ALL_FILTER, useHashFilter } from '@/lib/use-hash-filter';
 import { BookingButton } from '../_components/booking-button';
+import { FilterChips } from '../_components/filter-chips';
 
 type Booking = { href: string; external: boolean };
 
@@ -18,31 +19,14 @@ export interface FamilyView extends Omit<PublicServiceCategoryDto, 'services'> {
   services: (PublicServiceDto & { booking: Booking })[];
 }
 
-const ALL = 'toutes';
+const ALL = ALL_FILTER;
 
 /**
  * Filtres et cartes de la page Prestations. Le filtre suit l'ancre de l'adresse
  * (`/prestations#onglerie`) : les cartes de l'accueil mènent directement à la bonne famille.
  */
 export function ServicesExplorer({ families }: { families: FamilyView[] }) {
-  const [active, setActive] = useState<string>(ALL);
-
-  useEffect(() => {
-    const fromHash = () => {
-      const slug = decodeURIComponent(window.location.hash.slice(1));
-      setActive(families.some((f) => f.slug === slug) ? slug : ALL);
-    };
-    // L'ancre n'existe que dans le navigateur : lecture après le premier rendu.
-    fromHash();
-    window.addEventListener('hashchange', fromHash);
-    return () => window.removeEventListener('hashchange', fromHash);
-  }, [families]);
-
-  function select(slug: string) {
-    setActive(slug);
-    const url = slug === ALL ? window.location.pathname : `#${slug}`;
-    window.history.replaceState(null, '', url);
-  }
+  const { active, select } = useHashFilter(families.map((f) => f.slug));
 
   const shown = active === ALL ? families : families.filter((f) => f.slug === active);
   const detailed = shown.filter((f) => f.services.length > 0);
@@ -50,30 +34,12 @@ export function ServicesExplorer({ families }: { families: FamilyView[] }) {
 
   return (
     <>
-      <div
-        role="group"
-        aria-label="Filtrer par famille"
-        className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 lg:mt-10"
-      >
-        {[{ slug: ALL, shortName: 'Toutes' }, ...families].map((f) => {
-          const pressed = active === f.slug;
-          return (
-            <button
-              key={f.slug}
-              type="button"
-              aria-pressed={pressed}
-              onClick={() => select(f.slug)}
-              className={`h-10 shrink-0 rounded-full border px-5 text-[14px] font-medium transition-colors duration-200 ${
-                pressed
-                  ? 'border-espresso bg-espresso text-cream'
-                  : 'border-line bg-white/60 text-ink hover:border-gold-line hover:bg-white'
-              }`}
-            >
-              {f.shortName}
-            </button>
-          );
-        })}
-      </div>
+      <FilterChips
+        label="Filtrer par famille"
+        options={families.map((f) => ({ slug: f.slug, label: f.shortName }))}
+        active={active}
+        onSelect={select}
+      />
       <p className="sr-only" aria-live="polite">
         {active === ALL
           ? `${families.length} familles affichées`

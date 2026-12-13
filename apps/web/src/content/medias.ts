@@ -8,6 +8,7 @@ import salonPedicure from '@/assets/medias/salon-pedicure.jpg';
 import tressesEtoile from '@/assets/medias/tresses-afro.png';
 import tressesChignon from '@/assets/medias/tresses-chignon.jpg';
 import tressesLongues from '@/assets/medias/tresses-longues.jpg';
+import vanillesDos from '@/assets/medias/vanilles-dos.jpg';
 
 /**
  * Photos du site, toutes extraites des vidéos du salon (enregistrements d'écran TikTok,
@@ -46,6 +47,10 @@ export const MEDIAS = {
   tressesEtoile: {
     src: tressesEtoile,
     alt: 'Nattes collées en étoile terminées par une queue de cheval bouclée, vues de dos',
+  },
+  vanillesDos: {
+    src: vanillesDos,
+    alt: 'Vanilles (twists) serrées, vues de dos et de profil',
   },
   enfantPerles: {
     src: enfantPerles,

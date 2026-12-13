@@ -305,3 +305,24 @@ modification de tarif garde l'avant et l'aprÃ¨s dans le journal d'audit.
 
 **Ã‰cart Ã  connaÃ®tre** : la planche Ã©crit les montants Â« 5 000 F Â» ; le site Ã©crit Â« 5 000 FCFA Â», plus
 explicite pour une devise imposÃ©e par le cahier des charges.
+
+## 16. Page Galerie (13 dÃ©cembre 2026)
+
+**Planche 04** : titre Â« Galerie beautÃ© Â», phrase d'accroche, filtres en pastilles (les mÃªmes que
+Prestations), grille de rÃ©alisations.
+
+- **Grille maÃ§onnÃ©e** : chaque photo garde son format (deux colonnes sur mobile, trois sur
+  ordinateur), au lieu de cases toutes identiques qui recadreraient les coiffures.
+- **Agrandissement** au clic : famille, numÃ©ro, description ; Â« PrÃ©cÃ©dente Â» / Â« Suivante Â», flÃ¨ches
+  du clavier, Ã‰chap pour fermer, retour sur la photo d'origine. Hauteur limitÃ©e, car les images
+  viennent de vidÃ©os et deviennent floues si on les agrandit trop.
+- **Filtre dans l'adresse** : `/galerie#onglerie` ouvre la page dÃ©jÃ  filtrÃ©e ; une famille sans photo
+  (Perruques pour l'instant) affiche Â« Photos Ã  venir Â» et renvoie vers ses prestations.
+- **Appel final** : Â« Une coiffure vous plaÃ®t ? Â», bouton WhatsApp.
+- Pastilles et filtre par ancre sont dÃ©sormais **partagÃ©s** avec la page Prestations
+  (`_components/filter-chips.tsx`, `lib/use-hash-filter.ts`).
+
+**Photos** : les sept rÃ©alisations tirÃ©es des vidÃ©os, dont une nouvelle (vanilles, de dos). Elles sont
+listÃ©es dans `src/content/gallery.ts`. Les photos de l'intÃ©rieur du salon n'y figurent pas : elles
+iront sur la page Â« Le salon Â». L'ajout de photos depuis l'espace de gestion demandera un stockage de
+fichiers ; il est prÃ©vu plus tard.

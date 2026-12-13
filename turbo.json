@@ -5,7 +5,7 @@
   "globalEnv": ["NODE_ENV"],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "typecheck"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
       "passThroughEnv": ["API_INTERNAL_URL"]
     },
@@ -24,6 +24,7 @@
         "JWT_ACCESS_SECRET",
         "LOGIN_RATE_LIMIT",
         "GLOBAL_RATE_LIMIT",
+        "PUBLIC_FORM_RATE_LIMIT",
         "CI"
       ]
     },

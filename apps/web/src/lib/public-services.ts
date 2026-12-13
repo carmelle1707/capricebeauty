@@ -1,5 +1,6 @@
 import type { PublicServiceCategoryDto } from '@caprice/types';
 import { cacheLife, cacheTag } from 'next/cache';
+import { RETRY_SOON } from './cache-profiles';
 
 const apiInternalUrl = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
@@ -11,9 +12,10 @@ export async function getPublicServices(): Promise<PublicServiceCategoryDto[] | 
   'use cache';
   cacheTag('public-services');
   const catalog = await fetchCatalog();
-  // Un échec ne reste en cache que quelques secondes : le vrai catalogue revient dès que l'API répond.
+  // Un échec n'est gardé qu'une trentaine de secondes : le vrai catalogue revient dès que l'API
+  // répond. (Le profil « seconds » rendrait la page impossible à précalculer sans API.)
   if (catalog) cacheLife('minutes');
-  else cacheLife('seconds');
+  else cacheLife(RETRY_SOON);
   return catalog;
 }
 

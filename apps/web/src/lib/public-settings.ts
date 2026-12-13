@@ -1,5 +1,6 @@
 import type { PublicSettingsDto } from '@caprice/types';
 import { cacheLife, cacheTag } from 'next/cache';
+import { RETRY_SOON } from './cache-profiles';
 
 const apiInternalUrl = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
@@ -14,9 +15,10 @@ export async function getPublicSettings(): Promise<PublicSettingsDto | null> {
   'use cache';
   cacheTag('public-settings');
   const settings = await fetchSettings();
-  // Un échec ne reste en cache que quelques secondes : les coordonnées reviennent dès que l'API répond.
+  // Un échec n'est gardé qu'une trentaine de secondes : les coordonnées reviennent dès que l'API
+  // répond (voir cache-profiles.ts).
   if (settings) cacheLife('minutes');
-  else cacheLife('seconds');
+  else cacheLife(RETRY_SOON);
   return settings;
 }
 

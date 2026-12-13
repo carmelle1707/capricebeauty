@@ -326,3 +326,18 @@ Prestations), grille de rÃ©alisations.
 listÃ©es dans `src/content/gallery.ts`. Les photos de l'intÃ©rieur du salon n'y figurent pas : elles
 iront sur la page Â« Le salon Â». L'ajout de photos depuis l'espace de gestion demandera un stockage de
 fichiers ; il est prÃ©vu plus tard.
+
+## 17. Page Le salon (13 dÃ©cembre 2026)
+
+**Planche 04** : titre Â« Le salon Â» et sa phrase, photo du lieu, Â« Notre univers Â» avec ses trois
+valeurs (Confort, HygiÃ¨ne, Professionnalisme), Â« Notre Ã©quipe Â». Textes repris de la planche.
+
+- **Trois photos au lieu d'une grande** : la planche montre une photo panoramique ; nos images de
+  l'intÃ©rieur viennent des vidÃ©os (portrait, basse dÃ©finition) et seraient floues agrandies. Elles
+  sont donc prÃ©sentÃ©es cÃ´te Ã  cÃ´te, Ã  leur taille rÃ©elle, avec leur lÃ©gende (onglerie, pÃ©dicure, coin
+  dÃ©tente). Sur mobile : la premiÃ¨re en largeur, les deux autres dessous.
+- **Notre Ã©quipe** : emplacement Â« Photo Ã  venir Â» tant qu'il n'y a pas de photo de l'Ã©quipe (avec
+  son accord). Aucun prÃ©nom ni chiffre.
+- **Ajout** : Â« Venez nous rendre visite Â» avec l'adresse saisie dans les paramÃ¨tres, le bouton de
+  rÃ©servation et Â« ItinÃ©raire Â» si un lien Google Maps est renseignÃ©.
+- Mobile : Â« Profession-nalisme Â» se coupe proprement dans sa petite carte.

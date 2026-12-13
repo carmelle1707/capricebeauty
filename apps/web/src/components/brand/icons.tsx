@@ -118,6 +118,29 @@ export function ShieldCheckIcon(props: IconProps) {
   );
 }
 
+/** Le salon : « Confort » (fauteuil). */
+export function ArmchairIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 11V7.5A2.5 2.5 0 0 1 8.5 5h7A2.5 2.5 0 0 1 18 7.5V11" />
+      <path d="M4 11.5a2 2 0 1 1 4 0V14h8v-2.5a2 2 0 1 1 4 0V17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5.5Z" />
+      <path d="M6.5 18v1.5M17.5 18v1.5" />
+    </Icon>
+  );
+}
+
+/** Le salon : « Professionnalisme » (équipe). */
+export function TeamIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="8" r="3" />
+      <path d="M6.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
+      <path d="M17.2 6.2a2.4 2.4 0 1 1 1.3 4.4M20.8 17.5c-.3-1.8-1.2-3-2.6-3.6" />
+      <path d="M6.8 6.2a2.4 2.4 0 1 0-1.3 4.4M3.2 17.5c.3-1.8 1.2-3 2.6-3.6" />
+    </Icon>
+  );
+}
+
 /** Réassurance : « Cadre agréable ». */
 export function LeafIcon(props: IconProps) {
   return (

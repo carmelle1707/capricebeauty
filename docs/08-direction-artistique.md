@@ -185,3 +185,19 @@ appel à la réservation. Tous les textes viennent des maquettes.
 - **Apparitions au défilement** (GSAP ScrollTrigger) : une seule fois, par petits groupes. Seuls les
   éléments encore sous l'écran au chargement sont masqués puis révélés : rien de visible ne clignote.
   Coupées avec « moins d'animations ».
+
+## 12. Étape 2d réalisée : le ruban doré en 3D
+
+- **Rendu** : deux rubans (le ruban épais au dégradé doré et le filet fin) qui reprennent exactement
+  les tracés de l'arc SVG, dans le même repère 420 × 260. Le ruban se vrille lentement, ce qui fait
+  jouer la lumière sur sa face, et ne se déplace que de quelques pixels ; le pointeur accentue à peine
+  la vrille. Caméra orthographique, pas de tone mapping (`flat`) pour garder les couleurs de la
+  palette. Fichiers : `_home/hero-ribbon.tsx` (décision et repli) et `_home/ribbon-scene.tsx` (scène).
+- **Garde-fous** : la scène n'est téléchargée et lancée que sur un écran d'au moins 1024 px, sans
+  « moins d'animations », sans mode économie de données, avec au moins 4 Go de mémoire et 4 cœurs
+  quand le navigateur l'indique, et avec WebGL 2. Elle attend la fin du tracé de l'arc (2,6 s), le
+  chargement complet de la page puis un moment de repos du navigateur.
+- **Passage de l'arc au ruban** : fondu, seulement après le premier rendu réussi de la scène. Une
+  erreur de chargement ou une perte du contexte WebGL ramène l'arc SVG.
+- **Coût** : environ 240 Ko compressés de JavaScript (three + React Three Fiber), téléchargés après
+  l'affichage et jamais sur mobile. Aucun calcul quand le Hero est hors de l'écran.

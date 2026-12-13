@@ -15,7 +15,7 @@ structurants, et le fichier `pnpm-lock.yaml` sera commité.
 | Web | react / react-dom | **19.3.x** | ⚠️ `@react-three/fiber` 9.8 exige < 19.4 |
 | Web | tailwindcss | 4.3.x | configuration CSS-first |
 | Web | gsap / @gsap/react | 3.15.1 / 2.1.2 | |
-| Web | three / @react-three/fiber / drei | 0.187.0 / 9.8.2 / 10.7.9 | |
+| Web | three / @react-three/fiber | 0.187.0 / 9.8.2 | Installés à l'étape 2d (versions exactes). drei n'est **pas** installé : inutile pour le ruban du Hero |
 | Web | @tanstack/react-query | 5.108.x | |
 | Web | react-hook-form / @hookform/resolvers | 7.93.x / 7.0.x | |
 | API | @nestjs/core, common, platform-express, testing | **12.6.3** | Express 5 |

@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MediaPlaceholder } from '@/components/media-placeholder';
+import { HeroRibbon } from './hero-ribbon';
 import type { HeroSlide } from './hero-slides';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -137,7 +138,7 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
         />
       </div>
 
-      <GoldArc />
+      <HeroRibbon />
 
       <div className="relative mx-auto max-w-[1320px] px-5 pb-12 sm:px-8 lg:flex lg:min-h-[clamp(540px,44vw,660px)] lg:items-center lg:px-14 lg:py-20">
         <div className="relative -mt-12 text-center sm:-mt-20 lg:mt-0 lg:max-w-[560px] lg:text-left">
@@ -169,47 +170,5 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
         </div>
       </div>
     </section>
-  );
-}
-
-/**
- * Arc doré du coin inférieur gauche (maquette). Il sera remplacé à l'étape 2d par le
- * ruban 3D, et restera la version de repli quand la 3D n'est pas chargée.
- */
-function GoldArc() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 420 260"
-      fill="none"
-      className="pointer-events-none absolute bottom-0 left-0 hidden w-[12%] max-w-[210px] lg:block"
-    >
-      <defs>
-        <linearGradient id="hero-gold" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#8a5f2a" />
-          <stop offset="0.45" stopColor="#d9b77d" />
-          <stop offset="0.7" stopColor="#b48e57" />
-          <stop offset="1" stopColor="#e8d2a6" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M-10 262C40 150 150 96 300 92"
-        pathLength={1}
-        strokeDasharray={1}
-        stroke="url(#hero-gold)"
-        strokeWidth={20}
-        strokeLinecap="round"
-        className="animate-draw [animation-delay:0.35s]"
-      />
-      <path
-        d="M-10 214C60 120 190 72 420 78"
-        pathLength={1}
-        strokeDasharray={1}
-        stroke="#b48e57"
-        strokeOpacity={0.55}
-        strokeWidth={2.4}
-        className="animate-draw [animation-delay:0.6s]"
-      />
-    </svg>
   );
 }

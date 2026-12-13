@@ -57,8 +57,8 @@ function statusOf(user: UserSummary): { label: string; tone: string } {
   if (!user.isActive) return { label: 'Désactivé', tone: 'text-danger' };
   if (user.mustChangePassword) {
     return user.lastLoginAt
-      ? { label: 'Mot de passe à changer', tone: 'text-gold' }
-      : { label: 'En attente d’activation', tone: 'text-gold' };
+      ? { label: 'Mot de passe à changer', tone: 'text-gold-deep' }
+      : { label: 'En attente d’activation', tone: 'text-gold-deep' };
   }
   return { label: 'Actif', tone: 'text-success' };
 }

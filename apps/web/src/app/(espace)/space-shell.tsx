@@ -60,7 +60,7 @@ export function SpaceShell({ children }: { children: ReactNode }) {
             >
               Caprice Beauty
             </Link>
-            <span className="hidden text-xs font-semibold tracking-[0.12em] text-gold uppercase sm:inline">
+            <span className="hidden text-xs font-semibold tracking-[0.12em] text-gold-deep uppercase sm:inline">
               {ROLE_LABELS[user.role]}
             </span>
           </div>

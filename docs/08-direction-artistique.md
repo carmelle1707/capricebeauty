@@ -114,3 +114,29 @@ suivante. L'accueil doit être validé avant les autres pages.
 | 2e | recette de l'accueil : Lighthouse mobile ≥ 90 (performance et accessibilité), liens, clavier, tailles d'écran |
 | 2f | après validation : Prestations, Galerie (filtres, vidéos), Le salon, Contact |
 | médias | dès réception des vidéos : extraction d'images fixes et de courtes boucles, compression (AVIF/WebP, MP4 H.264 muet), remplacement des emplacements |
+
+## 9. Étape 2a réalisée
+
+- **Jetons** : la palette de la section 3 est dans `apps/web/src/app/globals.css`. Les petits textes
+  dorés de l'espace de gestion passent à `gold-deep` (contraste suffisant).
+- **Logotype** (`components/brand/logotype.tsx`) : vrai texte en Cormorant Garamond, paraphe doré en
+  SVG. À remplacer par le logo officiel s'il existe.
+- **Pictogrammes** (`components/brand/icons.tsx`) : dessinés à la main, en trait fin ; aucune
+  bibliothèque d'icônes ajoutée. Les réseaux sociaux sont cités en toutes lettres plutôt qu'en logos.
+- **Barre du haut** : « Salon de beauté », quartier (ou ville) et état d'ouverture du jour, calculé dans
+  le navigateur à la minute près, dans le fuseau du salon (`packages/validation/src/opening-status.ts`,
+  testé). Rien n'est affiché si les horaires du jour ne sont pas renseignés.
+- **En-tête** : collant au défilement ; « Réserver » ouvre WhatsApp avec un message prérempli quand le
+  numéro est renseigné, sinon mène à Contact.
+- **Menu mobile** : panneau plein écran sur `<dialog>` natif (focus, Échap, défilement bloqué).
+- **Pied de page** (proposition, à valider) : fond espresso, logotype clair, liens du site, coordonnées,
+  horaires de la semaine et réseaux. Chaque bloc n'apparaît que si l'information est renseignée. Lien
+  discret « Espace équipe » vers la connexion.
+- **Paramètres publics** : lus côté serveur avec cache (`lib/public-settings.ts`). Une modification faite
+  dans les Paramètres apparaît sur le site en une minute environ. Si l'API ne répond pas, le site
+  s'affiche sans les informations du salon.
+- **Pages Prestations, Galerie, Le salon, Contact** : présentes pour que la navigation fonctionne, elles
+  indiquent simplement « Cette page est en préparation » jusqu'à l'étape 2f.
+- **Image extraite de la vidéo** : `apps/web/src/assets/medias/tresses-afro.png`, 224 × 420 pixels,
+  recadrée sous les incrustations TikTok. Utilisable seulement en petite vignette (expertise « Tresses
+  afro », étape 2c) ; à remplacer par une vraie photo dès que possible.

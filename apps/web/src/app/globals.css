@@ -1,23 +1,38 @@
 @import 'tailwindcss';
 
 /*
- * Jetons PROVISOIRES (phase 1) : palette crème / chocolat / or et duo serif + sans
- * des maquettes, juste ce qu'il faut pour les écrans de connexion et les espaces.
- * Ils seront calibrés précisément sur les maquettes en phase 2 (site public).
+ * Jetons de design de Caprice Beauty, relevés sur les maquettes (docs/08-direction-artistique.md).
+ * Les valeurs ajustées pour le contraste WCAG sont signalées.
  */
 @theme {
   --font-display: var(--font-cormorant), 'Times New Roman', serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
 
-  --color-cream: #f7f1e8;
-  --color-sand: #efe5d6;
-  --color-line: #ddd0bd;
-  --color-ink: #2a1c15;
+  /* Fonds */
+  --color-cream: #fbf2eb;
+  --color-cream-header: #f9f0ea;
+  --color-sand: #efe2d6;
+  --color-line: #e3d3c4;
+
+  /* Bruns */
+  --color-ink: #2b1a12;
+  --color-espresso: #3a2518;
   --color-cocoa: #5c4133;
   --color-muted: #7a6455;
-  --color-gold: #a9844a;
+  /* Barre du haut : #967158 sur la maquette, assombri pour un texte blanc à 5,4:1. */
+  --color-bark: #86624b;
+
+  /* Or : `gold` pour les grands textes (3,4:1), `gold-deep` pour les petits (5,1:1),
+     `gold-line` pour les filets et ornements. */
+  --color-gold: #a87a3e;
+  --color-gold-deep: #8a5f2a;
+  --color-gold-line: #b48e57;
+
+  /* États (espace de gestion) */
   --color-danger: #a3352b;
   --color-success: #3f6b45;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
@@ -30,8 +45,13 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Une fenêtre modale ouverte (menu mobile, dialogues) bloque le défilement de la page. */
+html:has(dialog[open]:modal) {
+  overflow: hidden;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-gold-deep);
   outline-offset: 2px;
 }
 

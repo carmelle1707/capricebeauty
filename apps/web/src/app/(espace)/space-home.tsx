@@ -26,7 +26,7 @@ export function SpaceHome({ role }: { role: Role }) {
 
   return (
     <div className="max-w-2xl">
-      <p className="text-xs font-semibold tracking-[0.14em] text-gold uppercase">
+      <p className="text-xs font-semibold tracking-[0.14em] text-gold-deep uppercase">
         {ROLE_LABELS[role]}
       </p>
       <h1 className="mt-3 font-display text-[2.4rem] leading-tight text-ink sm:text-5xl">

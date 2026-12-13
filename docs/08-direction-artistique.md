@@ -278,3 +278,30 @@ salon.
   de l'intÃ©rieur Ã  gauche). La citation des maquettes prÃ©cÃ©dentes est retirÃ©e.
 - Une mÃªme photo n'apparaÃ®t pas deux fois dans le haut de page : la carte Tresses afro et l'aperÃ§u
   de la galerie ont Ã©tÃ© rÃ©attribuÃ©s.
+
+## 15. Page Prestations et catalogue (13 dÃ©cembre 2026)
+
+**Page publique** (planche 04) : titre Â« Nos prestations Â» et sa phrase, filtres en pastilles
+(Toutes, Tresses afro, Perruques, Onglerie, Enfants), puis une carte par famille : photo, nom,
+description, Â« Ã€ partir deâ€¦ Â» (plus petit tarif saisi), Ã©tendue des durÃ©es et bouton Â« RÃ©server Â».
+Sous les cartes, **le dÃ©tail des tarifs**, prestation par prestation, chacune avec son propre lien de
+rÃ©servation.
+
+- Deux colonnes de cartes sur mobile, comme la planche ; quatre sur ordinateur.
+- Une famille choisie s'affiche avec sa carte Ã  gauche et ses tarifs Ã  droite. Le filtre suit
+  l'ancre de l'adresse : `/prestations#onglerie` (les cartes de l'accueil y mÃ¨nent).
+- Â« RÃ©server Â» ouvre WhatsApp avec un message qui **nomme la prestation** (Â« â€¦ pour : Pose de gel
+  (Onglerie) Â»), ou la page Contact si le numÃ©ro n'est pas renseignÃ©.
+- Tarif selon son mode : prix fixe, Â« Ã€ partir de Â», fourchette, Â« Sur devis Â».
+- **Rien n'est inventÃ©** : sans prestation saisie, la carte indique Â« Tarifs sur demande, selon votre
+  projet Â» et n'affiche ni prix ni durÃ©e. Les exemples de la planche (5 000 F, 1 h â€“ 4 hâ€¦) ne sont pas
+  repris.
+- Si l'API ne rÃ©pond pas, les quatre familles restent prÃ©sentÃ©es, sans tarif.
+
+**Gestion** : rubrique **Prestations** dans l'espace de la direction (crÃ©ation et modification des
+familles et prestations) et, en lecture seule, dans celui de la rÃ©ception. Les quatre familles des
+maquettes sont crÃ©Ã©es par une migration, sans description ni tarif ; tout est modifiable. Une
+modification de tarif garde l'avant et l'aprÃ¨s dans le journal d'audit.
+
+**Ã‰cart Ã  connaÃ®tre** : la planche Ã©crit les montants Â« 5 000 F Â» ; le site Ã©crit Â« 5 000 FCFA Â», plus
+explicite pour une devise imposÃ©e par le cahier des charges.

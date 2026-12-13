@@ -53,6 +53,20 @@ export function bookingLink(settings: PublicSettingsDto | null) {
   return { href: '/contact', external: false } as const;
 }
 
+/** « Réserver » pour une prestation précise : le message WhatsApp la nomme déjà. */
+export function bookingLinkFor(settings: PublicSettingsDto | null, subject: string) {
+  if (settings?.whatsappE164) {
+    return {
+      href: whatsappHref(
+        settings.whatsappE164,
+        `Bonjour ${settings.salonName}, je souhaite prendre rendez-vous pour : ${subject}.`,
+      ),
+      external: true,
+    } as const;
+  }
+  return { href: '/contact', external: false } as const;
+}
+
 /** Quartier (ou à défaut la ville) : barre du haut sur mobile, menu mobile. */
 export function shortLocation(settings: PublicSettingsDto | null): string | null {
   return settings?.district ?? settings?.city ?? null;

@@ -12,9 +12,15 @@ const apiInternalUrl = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
  */
 export async function getPublicSettings(): Promise<PublicSettingsDto | null> {
   'use cache';
-  cacheLife('minutes');
   cacheTag('public-settings');
+  const settings = await fetchSettings();
+  // Un échec ne reste en cache que quelques secondes : les coordonnées reviennent dès que l'API répond.
+  if (settings) cacheLife('minutes');
+  else cacheLife('seconds');
+  return settings;
+}
 
+async function fetchSettings(): Promise<PublicSettingsDto | null> {
   try {
     const res = await fetch(`${apiInternalUrl}/api/v1/public/settings`, {
       signal: AbortSignal.timeout(3000),

@@ -41,6 +41,15 @@ export async function resetDb(db: PrismaClient): Promise<void> {
   await db.$executeRawUnsafe(
     `UPDATE opening_hours SET "isClosed" = false, "isOnRequest" = false, "openMinute" = NULL, "closeMinute" = NULL`,
   );
+  // Catalogue : les quatre familles posées par la migration, sans aucune prestation.
+  await db.$executeRawUnsafe('TRUNCATE TABLE service_categories RESTART IDENTITY CASCADE');
+  await db.$executeRawUnsafe(
+    `INSERT INTO service_categories ("id", "name", "slug", "position", "updatedAt") VALUES
+      (gen_random_uuid(), 'Tresses afro', 'tresses-afro', 10, now()),
+      (gen_random_uuid(), 'Perruques', 'perruques', 20, now()),
+      (gen_random_uuid(), 'Onglerie', 'onglerie', 30, now()),
+      (gen_random_uuid(), 'Coiffure enfants', 'coiffure-enfants', 40, now())`,
+  );
 }
 
 let counter = 0;

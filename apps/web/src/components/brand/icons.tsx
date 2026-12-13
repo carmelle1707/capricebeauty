@@ -77,6 +77,26 @@ export function ArrowUpRightIcon(props: IconProps) {
   );
 }
 
+/** Carte de prestation : tarif (étiquette). */
+export function TagIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 12.3V4.8c0-.7.6-1.3 1.3-1.3h7.5l8.2 8.2a1.3 1.3 0 0 1 0 1.8l-7.3 7.3a1.3 1.3 0 0 1-1.8 0L3.5 12.3Z" />
+      <circle cx="8.3" cy="8.3" r="1.4" />
+    </Icon>
+  );
+}
+
+/** Carte de prestation : durée. */
+export function ClockIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </Icon>
+  );
+}
+
 /** Réassurance : « Qualité & soin ». */
 export function CalendarIcon(props: IconProps) {
   return (

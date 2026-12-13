@@ -18,7 +18,7 @@ Une documentation OpenAPI est générée depuis les schémas Zod et servie sur `
 | Méthode | Route | Rôle |
 |---|---|---|
 | GET | `/public/settings` | nom, coordonnées, horaires, réseaux sociaux, numéro WhatsApp |
-| GET | `/public/service-categories` · `/public/services` · `/public/services/:slug` | catalogue publié |
+| GET | `/public/services` | catalogue publié : familles visibles et leurs prestations visibles (✅ réalisé) |
 | GET | `/public/gallery?category=` | galerie publiée, filtrable |
 | GET | `/public/product-categories` · `/public/products` · `/public/products/:slug` | boutique (stock exposé seulement comme « disponible » ou « épuisé ») |
 | POST | `/public/cart/quote` | recalcule un panier (prix et disponibilité serveur) |
@@ -73,8 +73,14 @@ Une documentation OpenAPI est générée depuis les schémas Zod et servie sur `
 
 | Méthode | Route |
 |---|---|
-| CRUD | `/service-categories` · `/services` · `/services/:id/variants` |
-| PATCH | `/services/reorder` |
+| GET | `/services/catalog` : catalogue complet, prestations masquées et archivées comprises (`services:read`) ✅ |
+| POST · PUT | `/service-categories` · `/service-categories/:id` (`services:manage`, journalisé) ✅ |
+| POST · PUT | `/services` · `/services/:id` : remplacement complet, le tarif est revalidé d'un bloc (`services:manage`, journalisé) ✅ |
+| CRUD | `/services/:id/variants` (à venir) |
+
+Pas de suppression : une famille ou une prestation se **masque** du site ou s'**archive**, pour
+garder l'historique des rendez-vous et des ventes qui la citent. L'ordre d'affichage se règle par
+le champ `position`.
 
 ## Rendez-vous et visites
 

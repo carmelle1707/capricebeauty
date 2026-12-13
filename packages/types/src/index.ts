@@ -7,3 +7,4 @@ export * from './services.js';
 export * from './audit.js';
 export * from './api.js';
 export * from './health.js';
+export * from './booking.js';

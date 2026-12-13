@@ -22,6 +22,11 @@ export interface SpaceSection {
 export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
   OWNER: [
     {
+      href: '/direction/demandes',
+      label: 'Demandes',
+      description: 'Demandes de rendez-vous reçues du site',
+    },
+    {
       href: '/direction/prestations',
       label: 'Prestations',
       description: 'Familles, tarifs et durées affichés sur le site',
@@ -38,6 +43,11 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
     },
   ],
   RECEPTIONIST: [
+    {
+      href: '/reception/demandes',
+      label: 'Demandes',
+      description: 'Demandes de rendez-vous du site, à rappeler',
+    },
     {
       href: '/reception/prestations',
       label: 'Prestations',

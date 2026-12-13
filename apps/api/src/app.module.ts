@@ -8,6 +8,7 @@ import { PermissionsGuard } from './common/guards/permissions.guard.js';
 import { type Env, validateEnv } from './config/env.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { BookingRequestsModule } from './modules/booking-requests/booking-requests.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ServicesModule } from './modules/services/services.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
@@ -29,6 +30,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     UsersModule,
     SettingsModule,
     ServicesModule,
+    BookingRequestsModule,
     HealthModule,
   ],
   providers: [

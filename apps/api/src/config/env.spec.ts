@@ -17,6 +17,7 @@ describe('validateEnv', () => {
       PASSWORD_LINK_TTL_HOURS: 24,
       LOGIN_RATE_LIMIT: 10,
       GLOBAL_RATE_LIMIT: 300,
+      PUBLIC_FORM_RATE_LIMIT: 5,
       COOKIE_SECURE: false,
     });
   });

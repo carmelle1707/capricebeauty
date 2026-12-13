@@ -22,7 +22,7 @@ Une documentation OpenAPI est générée depuis les schémas Zod et servie sur `
 | GET | `/public/gallery?category=` | galerie publiée, filtrable |
 | GET | `/public/product-categories` · `/public/products` · `/public/products/:slug` | boutique (stock exposé seulement comme « disponible » ou « épuisé ») |
 | POST | `/public/cart/quote` | recalcule un panier (prix et disponibilité serveur) |
-| POST | `/public/booking-requests` | crée cliente (ou réutilise) + `Appointment REQUESTED` → renvoie `{ reference, whatsappUrl }` |
+| POST | `/public/booking-requests` | crée cliente (ou réutilise) + `Appointment REQUESTED` → renvoie `{ reference, whatsappUrl }` (✅ réalisé ; liste réception : `GET /booking-requests`, `appointments:read`) |
 | POST | `/public/orders` | crée `Order PENDING` → renvoie `{ reference, whatsappUrl }` |
 | POST | `/public/contact-requests` | crée `ContactRequest` → renvoie `{ whatsappUrl }` |
 

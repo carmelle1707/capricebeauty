@@ -471,6 +471,7 @@ model Appointment {
   channel            Channel
   requestedDate      DateTime?         @db.Date /// souhait brut de la cliente
   requestedTimeNote  String? /// ex. "plutôt le matin"
+  requestedLabel     String? /// demande publique sans prestation précise : famille ou « à préciser »
   startAt            DateTime?         @db.Timestamptz(3) /// null tant que non planifié
   endAt              DateTime?         @db.Timestamptz(3)
   customerNote       String?

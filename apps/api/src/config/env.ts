@@ -28,6 +28,7 @@ export const envSchema = z
     LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
     /** Requêtes autorisées par minute et par adresse IP, toutes routes confondues. */
     GLOBAL_RATE_LIMIT: z.coerce.number().int().min(1).default(300),
+    PUBLIC_FORM_RATE_LIMIT: z.coerce.number().int().min(1).default(5),
     /** Cookies `Secure` : activé par défaut en production. */
     COOKIE_SECURE: booleanFromEnv,
   })

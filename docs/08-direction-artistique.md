@@ -341,3 +341,34 @@ valeurs (Confort, HygiÃ¨ne, Professionnalisme), Â« Notre Ã©quipe Â». Tex
 - **Ajout** : Â« Venez nous rendre visite Â» avec l'adresse saisie dans les paramÃ¨tres, le bouton de
   rÃ©servation et Â« ItinÃ©raire Â» si un lien Google Maps est renseignÃ©.
 - Mobile : Â« Profession-nalisme Â» se coupe proprement dans sa petite carte.
+
+## 18. Contact et demande de rendez-vous (13 dÃ©cembre 2026)
+
+**Page Contact (planche 04)** : Â« Contactez-nous Â» et sa phrase, liste WhatsApp (rÃ©ponse rapide),
+TÃ©lÃ©phone (nous appeler), Adresse et Horaires, chacune n'apparaissant que si l'information est
+saisie dans les ParamÃ¨tres. Ã€ cÃ´tÃ©, une carte Â« Ouvrir le plan Â» qui ouvre Google Maps (lien saisi, ou
+recherche de l'adresse) : pas de carte intÃ©grÃ©e, qui chargerait un service tiers Ã  chaque visite.
+
+**Prendre rendez-vous** (le bouton de la planche devient un formulaire sur la mÃªme page) :
+prÃ©nom, nom facultatif, tÃ©lÃ©phone, prestation (familles et prestations saisies, ou Â« je ne sais pas
+encore Â»), date souhaitÃ©e, moment de la journÃ©e, message.
+
+- **Aucune disponibilitÃ© affichÃ©e, aucun crÃ©neau promis.** La demande est enregistrÃ©e au statut
+  Â« demandÃ© Â», sans heure ; l'Ã©cran de confirmation le dit : Â« Ce n'est pas encore un rendez-vous
+  confirmÃ© Â». Une rÃ©fÃ©rence est donnÃ©e (RDV-2026-00001), puis le bouton Â« Envoyer sur WhatsApp Â»
+  ouvre la conversation avec le salon, rÃ©capitulatif prÃ©rempli. Sans numÃ©ro WhatsApp saisi, pas de
+  bouton.
+- **Fiche cliente sans doublon** : retrouvÃ©e par son numÃ©ro (normalisÃ© +225â€¦), crÃ©Ã©e sinon ; un
+  formulaire public ne modifie jamais une fiche existante, et la rÃ©ponse est la mÃªme dans les deux
+  cas (rien ne rÃ©vÃ¨le qu'un numÃ©ro est connu).
+- **Protections** : jeton CSRF, champ piÃ¨ge anti-robots, 5 envois par quart d'heure et par adresse
+  IP (`PUBLIC_FORM_RATE_LIMIT`), date entre aujourd'hui (fuseau du salon) et six mois.
+- **Traces** : journal d'audit (action publique, sans auteur), notification pour la rÃ©ception, lien
+  WhatsApp conservÃ©.
+
+**Espaces de gestion** : rubrique Â« Demandes Â» (rÃ©ception et direction) : qui a demandÃ© quoi,
+quand, avec appel ou rÃ©ponse WhatsApp en un geste. La confirmation d'un crÃ©neau se fera dans le
+planning de l'espace rÃ©ception.
+
+**ModÃ¨le de donnÃ©es** : colonne `appointments.requestedLabel` pour une demande portant sur une
+famille sans prestation prÃ©cise (le catalogue peut Ãªtre vide).

@@ -118,6 +118,15 @@ export function ShieldCheckIcon(props: IconProps) {
   );
 }
 
+/** Contact : téléphone. */
+export function PhoneIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6.6 3.5h2.6l1.4 4-2 1.3a11.5 11.5 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.1 2A16.5 16.5 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1Z" />
+    </Icon>
+  );
+}
+
 /** Le salon : « Confort » (fauteuil). */
 export function ArmchairIcon(props: IconProps) {
   return (

@@ -14,9 +14,6 @@ export function isActivePath(pathname: string, href: string): boolean {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Les quatre expertises présentées sur les maquettes. */
-export const EXPERTISES = ['Tresses afro', 'Perruques', 'Onglerie', 'Coiffure enfants'] as const;
-
 export const SOCIAL_LABELS: Record<keyof SocialLinks, string> = {
   instagram: 'Instagram',
   tiktok: 'TikTok',

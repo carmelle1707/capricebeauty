@@ -162,3 +162,26 @@ suivante. L'accueil doit être validé avant les autres pages.
 - **Arc doré** : version SVG statique dessinée au chargement ; elle restera le repli du ruban 3D (2d).
 - **Textes** : ceux de la maquette (« Investissez dans vos cheveux. », « L'art de révéler votre beauté,
   jusque dans les moindres détails. »).
+
+## 11. Étape 2c réalisée : les sections de l'accueil
+
+Ordre : Hero, Nos expertises, citation, réassurance, aperçu de la galerie, présentation du salon,
+appel à la réservation. Tous les textes viennent des maquettes.
+
+- **Nos expertises** : cartes photo arrondies avec libellé en serif et flèche (ordinateur : 4 colonnes,
+  tablette : 2 × 2), vignettes rondes sur mobile. Les données sont dans
+  `apps/web/src/content/expertises.ts`. Seule « Tresses afro » a une image (extraite de la vidéo, basse
+  définition : un peu floue sur tablette et ordinateur) ; les trois autres affichent « Photo à venir ».
+- **Citation** : « Un moment pour vous. Une beauté qui vous ressemble. » entre deux filets.
+- **Réassurance** : les 4 engagements de la variante 03, pictogrammes faits main, séparateurs verticaux
+  sur ordinateur, grille 2 × 2 sur mobile.
+- **Aperçu de la galerie** (« Nos réalisations · Galerie beauté ») : une grande case et trois petites,
+  toutes en emplacements nommés par catégorie tant qu'aucune réalisation n'est photographiée.
+- **Le salon** : texte et trois points de la page « Le salon » de la planche, nom du salon lu dans les
+  Paramètres. Les chiffres de la maquette (« 1000+ clientes »…) ne sont **pas** affichés.
+- **Appel à la réservation** (« Envie d'une prestation ? ») : composé **sans photo** plutôt que de
+  répéter un troisième emplacement « Intérieur du salon » ; filets dorés en rappel de l'arc du Hero.
+  Sans numéro WhatsApp renseigné, le texte et le bouton deviennent « Nous contacter ».
+- **Apparitions au défilement** (GSAP ScrollTrigger) : une seule fois, par petits groupes. Seuls les
+  éléments encore sous l'écran au chargement sont masqués puis révélés : rien de visible ne clignote.
+  Coupées avec « moins d'animations ».

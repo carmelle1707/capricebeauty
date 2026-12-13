@@ -21,7 +21,10 @@ export function MediaPlaceholder({
       className={`relative flex items-center justify-center overflow-hidden bg-sand ${className}`}
     >
       {framed ? (
-        <span aria-hidden="true" className="absolute inset-3 border border-gold-line/35" />
+        <span
+          aria-hidden="true"
+          className="absolute inset-3 rounded-[inherit] border border-gold-line/35"
+        />
       ) : null}
       <span aria-hidden="true" className="relative px-4 text-center">
         <span className="block font-display text-lg text-cocoa italic">{label}</span>

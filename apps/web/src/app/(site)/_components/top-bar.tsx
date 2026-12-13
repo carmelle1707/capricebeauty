@@ -1,6 +1,7 @@
 import type { PublicSettingsDto } from '@caprice/types';
 import { PinIcon, SparkleIcon } from '@/components/brand/icons';
-import { configuredSocials, EXPERTISES, shortLocation } from '@/lib/site';
+import { EXPERTISES } from '@/content/expertises';
+import { configuredSocials, shortLocation } from '@/lib/site';
 import { OpeningStatus } from './opening-status';
 
 /**
@@ -55,7 +56,7 @@ export function TopBar({ settings }: { settings: PublicSettingsDto | null }) {
         ) : (
           <p className="hidden items-center gap-3 md:flex">
             <SparkleIcon className="text-[13px]" />
-            {EXPERTISES.map((name, i) => (
+            {EXPERTISES.map(({ name }, i) => (
               <span key={name} className="flex items-center gap-3">
                 {i > 0 ? (
                   <span aria-hidden="true" className="opacity-60">

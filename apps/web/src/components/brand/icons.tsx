@@ -69,6 +69,65 @@ export function CloseIcon(props: IconProps) {
   );
 }
 
+export function ArrowUpRightIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M7 17 17 7M8.5 7H17v8.5" />
+    </Icon>
+  );
+}
+
+/** Réassurance : « Qualité & soin ». */
+export function CalendarIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+      <path d="M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 16.5h.01M12 16.5h.01" strokeWidth={2} />
+    </Icon>
+  );
+}
+
+/** Réassurance : « Équipe professionnelle ». */
+export function ShieldCheckIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z" />
+      <path d="m8.8 12.2 2.3 2.3 4.3-4.6" />
+    </Icon>
+  );
+}
+
+/** Réassurance : « Cadre agréable ». */
+export function LeafIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 19c0-8 5.5-13.5 15-14-.4 9.6-6 15-14 15" />
+      <path d="M4 20c3-4 6.5-7.5 11-10" />
+    </Icon>
+  );
+}
+
+/** Réassurance : « Résultat durable ». */
+export function DiamondIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6.5 4h11L21 9l-9 11L3 9l3.5-5Z" />
+      <path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" />
+    </Icon>
+  );
+}
+
+/** Case cochée de la maquette « Le salon ». */
+export function CheckBoxIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" />
+      <path d="m7.8 12.3 2.9 2.9 5.6-6" />
+    </Icon>
+  );
+}
+
 /** Bulle de discussion WhatsApp, en trait, avec le combiné plein. */
 export function WhatsAppIcon(props: IconProps) {
   return (

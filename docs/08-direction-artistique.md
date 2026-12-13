@@ -140,3 +140,25 @@ suivante. L'accueil doit être validé avant les autres pages.
 - **Image extraite de la vidéo** : `apps/web/src/assets/medias/tresses-afro.png`, 224 × 420 pixels,
   recadrée sous les incrustations TikTok. Utilisable seulement en petite vignette (expertise « Tresses
   afro », étape 2c) ; à remplacer par une vraie photo dès que possible.
+
+## 10. Étape 2b réalisée : le Hero
+
+- **Composition** (variante 02) : sur ordinateur, la photo occupe les 80 % de droite et se fond dans le
+  crème vers la gauche, le texte est posé par-dessus ; sur mobile, la photo est en haut et se fond vers
+  le bas, le texte est centré dessous avec un seul bouton « Réserver ».
+- **Photo** : un emplacement « Intérieur du salon · Photo à venir » tant qu'aucune photo n'existe. Les
+  vues se déclarent dans `apps/web/src/app/(site)/_home/hero-slides.ts` ; la première est chargée en
+  priorité (`next/image`, AVIF/WebP).
+- **Diaporama** : il n'apparaît qu'à partir de deux vues. Fondu enchaîné toutes les 6,5 s avec une lente
+  mise au point ; en pause au survol ou au clavier, arrêté dès qu'on choisit une vue, désactivé avec
+  « moins d'animations ». Repères cliquables et annoncés aux lecteurs d'écran.
+- **Mouvement** :
+  - l'entrée du titre (lignes révélées derrière un masque), du texte, des boutons et le tracé de l'arc
+    sont en **CSS** : ils démarrent au premier affichage, sans attendre le JavaScript, donc sans
+    clignotement ni retard du plus grand élément affiché (LCP) ;
+  - **GSAP** (avec ScrollTrigger) pilote ce qui dépend du temps et du défilement : le diaporama et un
+    léger décalage de la photo au défilement (ordinateur uniquement) ;
+  - avec `prefers-reduced-motion`, tout s'affiche immédiatement, sans mouvement.
+- **Arc doré** : version SVG statique dessinée au chargement ; elle restera le repli du ruban 3D (2d).
+- **Textes** : ceux de la maquette (« Investissez dans vos cheveux. », « L'art de révéler votre beauté,
+  jusque dans les moindres détails. »).

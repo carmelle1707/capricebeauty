@@ -81,7 +81,7 @@ export function MobileMenu({
         </nav>
 
         <div className="shrink-0 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8">
-          <BookingButton {...booking} variant="solid" className="w-full" />
+          <BookingButton {...booking} variant="solid" size="lg" className="w-full" />
           {location ? <p className="mt-4 text-center text-sm text-muted">{location}</p> : null}
         </div>
       </dialog>

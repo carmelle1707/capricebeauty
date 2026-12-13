@@ -48,12 +48,13 @@ export function SiteFooter({ settings }: { settings: PublicSettingsDto | null })
                 {settings.tagline}
               </p>
             ) : null}
-            <BookingButton
-              {...bookingLink(settings)}
-              variant="light"
-              label="Prendre rendez-vous"
-              className="mt-8"
-            />
+            <div className="mt-8">
+              <BookingButton
+                {...bookingLink(settings)}
+                variant="light"
+                label="Prendre rendez-vous"
+              />
+            </div>
           </div>
 
           <FooterColumn title="Le site">

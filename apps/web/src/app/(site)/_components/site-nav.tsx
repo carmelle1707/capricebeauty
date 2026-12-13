@@ -9,7 +9,7 @@ export function SiteNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Navigation principale" className="hidden lg:block">
-      <ul className="flex items-center gap-10 xl:gap-12">
+      <ul className="flex items-center gap-7 whitespace-nowrap xl:gap-11">
         {SITE_NAV.map((item) => (
           <li key={item.href}>
             <Link

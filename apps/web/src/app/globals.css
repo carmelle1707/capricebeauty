@@ -33,6 +33,32 @@
   --color-success: #3f6b45;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*
+   * Entrée du Hero en CSS : elle démarre dès le premier affichage, sans attendre le
+   * JavaScript, donc sans clignotement ni retard du plus grand élément affiché (LCP).
+   */
+  --animate-rise: rise 1.1s var(--ease-out-soft) both;
+  --animate-fade-up: fade-up 0.9s var(--ease-out-soft) both;
+  --animate-draw: draw 2s var(--ease-out-soft) both;
+
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  /* Tracés SVG avec pathLength="1" et stroke-dasharray="1". */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
 }
 
 :root {
@@ -61,5 +87,6 @@ html:has(dialog[open]:modal) {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
   }
 }

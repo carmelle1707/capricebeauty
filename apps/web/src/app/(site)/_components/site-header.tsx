@@ -13,7 +13,7 @@ export function SiteHeader({ settings }: { settings: PublicSettingsDto | null })
     <header className="sticky top-0 z-40 border-b border-line/70 bg-cream-header">
       <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-8 px-5 sm:h-20 sm:px-8 lg:h-24 lg:px-14">
         <Link href="/" aria-label="Caprice Beauty, accueil" className="shrink-0">
-          <Logotype className="text-[21px] sm:text-[27px] lg:text-[31px]" />
+          <Logotype className="text-[21px] sm:text-[27px] xl:text-[31px]" />
         </Link>
         <SiteNav />
         <div className="hidden lg:block">

@@ -1,0 +1,14 @@
+# Netlify : site public et espaces de gestion (Next.js). Guide : docs/09-mise-en-ligne.md
+# Réglages du site sur Netlify : « Base directory » vide, « Package directory » = apps/web.
+# Les chemins ci-dessous partent de la racine du dépôt (le « Base directory »).
+
+[build]
+  command = "npx --yes pnpm@10.34.9 turbo run build --filter=@caprice/web"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # À renseigner dans Netlify (Site configuration → Environment variables), pas ici :
+  #   API_INTERNAL_URL = adresse de l'API sur Render (ex. https://caprice-api.onrender.com)
+  #   SITE_URL         = adresse publique du site
+  #   SITE_INDEXABLE   = true le jour où le site peut apparaître dans Google

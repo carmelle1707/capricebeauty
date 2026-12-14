@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import { SITE_INDEXABLE, SITE_URL } from '@/lib/deployment';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({
@@ -23,7 +24,9 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: { default: 'Caprice Beauty', template: '%s · Caprice Beauty' },
   description: 'Salon de beauté Caprice Beauty.',
-  robots: { index: false, follow: false }, // retiré à la mise en production
+  ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
+  // Fermé aux moteurs de recherche tant que SITE_INDEXABLE=true n'est pas posé à la mise en ligne.
+  ...(SITE_INDEXABLE ? {} : { robots: { index: false, follow: false } }),
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

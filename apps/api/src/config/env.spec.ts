@@ -19,7 +19,13 @@ describe('validateEnv', () => {
       GLOBAL_RATE_LIMIT: 300,
       PUBLIC_FORM_RATE_LIMIT: 5,
       COOKIE_SECURE: false,
+      TRUST_PROXY_HOPS: 1,
     });
+  });
+
+  it('lit le nombre de relais de confiance et refuse une valeur aberrante', () => {
+    expect(validateEnv({ ...BASE, TRUST_PROXY_HOPS: '2' }).TRUST_PROXY_HOPS).toBe(2);
+    expect(() => validateEnv({ ...BASE, TRUST_PROXY_HOPS: '-1' })).toThrow(/TRUST_PROXY_HOPS/);
   });
 
   it('refuse de démarrer sans URL de base de données', () => {

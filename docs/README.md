@@ -13,6 +13,7 @@ WhatsApp, réservations, prestations, produits, commandes et paiements.
 | 06 | [Plan de tests](06-plan-de-tests.md) | unitaires, intégration, bout en bout, sécurité, performance |
 | 07 | [Dépendances et risques](07-dependances-risques.md) | versions vérifiées, 14 risques et leurs parades |
 | 08 | [Direction artistique](08-direction-artistique.md) + [maquettes](maquettes/) | choix entre variantes, palette relevée, plan de la phase 2 |
+| 09 | [Mise en ligne gratuite](09-mise-en-ligne.md) | Netlify + Render + Neon, pas à pas, limites du gratuit, sauvegardes |
 
 ## Questions ouvertes (à trancher par le salon)
 

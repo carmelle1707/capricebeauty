@@ -31,6 +31,12 @@ export const envSchema = z
     PUBLIC_FORM_RATE_LIMIT: z.coerce.number().int().min(1).default(5),
     /** Cookies `Secure` : activé par défaut en production. */
     COOKIE_SECURE: booleanFromEnv,
+    /**
+     * Nombre de relais de confiance devant l'API, pour retrouver l'adresse IP réelle de la
+     * visiteuse (limitation de débit, journal) : 1 en local (le relais Next.js), 2 quand le
+     * site et l'API sont chez deux hébergeurs (relais du site + répartiteur de l'hébergeur).
+     */
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   })
   .transform((env) => ({
     ...env,

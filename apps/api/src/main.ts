@@ -9,11 +9,12 @@ import type { Env } from './config/env.js';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  // Derrière le proxy Next.js / l'hébergeur : nécessaire pour l'IP réelle (limitation de débit, audit).
-  app.set('trust proxy', 1);
+  const config = app.get(ConfigService<Env, true>);
+  // Derrière le relais Next.js et l'hébergeur : nécessaire pour l'IP réelle (limitation de débit, audit).
+  app.set('trust proxy', config.get('TRUST_PROXY_HOPS', { infer: true }));
   configureApp(app);
 
-  const port = app.get(ConfigService<Env, true>).get('API_PORT', { infer: true });
+  const port = config.get('API_PORT', { infer: true });
   await app.listen(port);
   Logger.log(`API prête sur http://localhost:${port}/${API_PREFIX}`, 'Bootstrap');
 }

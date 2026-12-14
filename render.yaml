@@ -1,0 +1,49 @@
+# Render Blueprint : API NestJS de Caprice Beauty (offre gratuite).
+# Guide pas à pas : docs/09-mise-en-ligne.md
+#
+# L'offre gratuite met l'API en veille après 15 minutes sans requête ; le premier appel suivant
+# la réveille en une minute environ. Passer `plan: starter` supprime la veille sans rien changer
+# d'autre.
+services:
+  - type: web
+    name: caprice-api
+    runtime: node
+    plan: free
+    region: frankfurt # au plus près de la base Neon (Francfort) et d'Abidjan
+    branch: main
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/**
+        - pnpm-lock.yaml
+        - package.json
+        - render.yaml
+    # Les dépendances de développement sont nécessaires au build (Nest CLI, Prisma) :
+    # NODE_ENV=production ne s'applique qu'au démarrage.
+    buildCommand: >-
+      NODE_ENV=development npx --yes pnpm@10.34.9 install --frozen-lockfile &&
+      npx --yes pnpm@10.34.9 turbo run build --filter=@caprice/api
+    # Migrations appliquées à chaque démarrage (l'offre gratuite n'a pas d'étape de pré-déploiement) ;
+    # sans migration en attente, elles ne font rien.
+    startCommand: >-
+      cd apps/api && node node_modules/prisma/build/index.js migrate deploy && node dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      - key: API_PORT
+        value: '10000'
+      # Relais du site (Netlify) + répartiteur de Render : voir docs/09, « Vérifier l'adresse IP ».
+      - key: TRUST_PROXY_HOPS
+        value: '2'
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      # Connexions Neon, à coller dans le tableau de bord Render (jamais dans le dépôt) :
+      # DATABASE_URL = rôle propriétaire (migrations), DATABASE_APP_URL = rôle caprice_app.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_APP_URL
+        sync: false

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { OverviewDto } from '@caprice/types';
 import { addDays, salonClock, salonDayBounds } from '@caprice/validation';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { totalsOf } from '../cash/cash-dto.js';
 
 export const OVERVIEW_PERIODS = [7, 30, 90] as const;
 
@@ -19,7 +20,7 @@ export class OverviewService {
     const end = salonDayBounds(to, timeZone).end;
     const inPeriod = { gte: start, lt: end };
 
-    const [planned, newCustomers, bookingRequests, orders, products] = await Promise.all([
+    const [planned, newCustomers, bookingRequests, orders, products, payments] = await Promise.all([
       this.prisma.appointment.findMany({
         where: { startAt: inPeriod, status: { not: 'REQUESTED' } },
         select: {
@@ -42,10 +43,29 @@ export class OverviewService {
         select: { id: true, name: true, stockQuantity: true, lowStockThreshold: true },
         orderBy: { name: 'asc' },
       }),
+      this.prisma.payment.findMany({
+        where: { paidAt: inPeriod, status: 'VALID' },
+        select: {
+          kind: true,
+          status: true,
+          amount: true,
+          paidAt: true,
+          method: { select: { id: true, label: true, type: true } },
+        },
+      }),
     ]);
 
     const perDay = new Map<string, number>();
-    for (let d = from; d <= to; d = addDays(d, 1)) perDay.set(d, 0);
+    const collectedPerDay = new Map<string, number>();
+    for (let d = from; d <= to; d = addDays(d, 1)) {
+      perDay.set(d, 0);
+      collectedPerDay.set(d, 0);
+    }
+    for (const p of payments) {
+      const day = salonClock(p.paidAt, timeZone).date;
+      const signed = p.kind === 'REFUND' ? -p.amount : p.amount;
+      collectedPerDay.set(day, (collectedPerDay.get(day) ?? 0) + signed);
+    }
     const received = new Set<string>();
     const services = new Map<string, number>();
     const counts = { completed: 0, cancelled: 0, noShow: 0, scheduled: planned.length };
@@ -73,7 +93,12 @@ export class OverviewService {
       newCustomers,
       bookingRequests,
       orders: { count: orders._count._all, amount: orders._sum.total ?? 0 },
-      perDay: [...perDay].map(([date, completed]) => ({ date, completed })),
+      revenue: totalsOf(payments),
+      perDay: [...perDay].map(([date, completed]) => ({
+        date,
+        completed,
+        collected: collectedPerDay.get(date) ?? 0,
+      })),
       topServices: [...services]
         .map(([label, count]) => ({ label, count }))
         .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'fr'))

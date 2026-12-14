@@ -41,15 +41,44 @@ function Figure({ value, label, hint }: { value: string; label: string; hint?: s
   );
 }
 
-/** Colonnes « terminés par jour » : une seule série, or du salon, valeur au survol. */
+type Metric = 'collected' | 'completed';
+const METRICS: Record<Metric, { label: string; column: string; format: (n: number) => string }> = {
+  collected: { label: 'Encaissé net par jour', column: 'Net encaissé', format: formatFcfa },
+  completed: { label: 'Rendez-vous terminés par jour', column: 'Terminés', format: String },
+};
+
+/**
+ * Colonnes par jour : une seule série à la fois (encaissé ou terminés), jamais deux échelles.
+ * Or du salon, valeur au survol, tableau pour les lecteurs d'écran.
+ */
 function DailyColumns({ data }: { data: OverviewDto }) {
-  const max = Math.max(1, ...data.perDay.map((d) => d.completed));
+  const [metric, setMetric] = useState<Metric>('collected');
+  const { label, column, format } = METRICS[metric];
+  const value = (d: OverviewDto['perDay'][number]) => Math.max(0, d[metric]);
+  const max = Math.max(1, ...data.perDay.map(value));
   const every = data.days <= 7 ? 1 : data.days <= 30 ? 5 : 15;
   return (
     <figure>
-      <figcaption className="text-[14px] font-medium text-ink">
-        Rendez-vous terminés par jour
-      </figcaption>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <figcaption className="text-[14px] font-medium text-ink">{label}</figcaption>
+        <div
+          role="group"
+          aria-label="Donnée affichée"
+          className="flex rounded-[8px] bg-sand/70 p-0.5"
+        >
+          {(['collected', 'completed'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={metric === m}
+              onClick={() => setMetric(m)}
+              className="rounded-[6px] px-2.5 py-1 text-[12px] font-medium text-cocoa aria-pressed:bg-white aria-pressed:text-ink"
+            >
+              {m === 'collected' ? 'Encaissé' : 'Terminés'}
+            </button>
+          ))}
+        </div>
+      </div>
       <div
         className="mt-4 flex h-40 items-end gap-[2px] border-b border-line lg:h-56"
         aria-hidden="true"
@@ -58,11 +87,11 @@ function DailyColumns({ data }: { data: OverviewDto }) {
           <div key={d.date} className="group relative flex h-full flex-1 items-end">
             <div
               className="w-full rounded-t-[4px] bg-gold-deep/85 transition-colors group-hover:bg-gold-deep"
-              style={{ height: d.completed ? `${(d.completed / max) * 100}%` : 0 }}
+              style={{ height: value(d) ? `${(value(d) / max) * 100}%` : 0 }}
             />
-            {d.completed === 0 ? <div className="h-px w-full bg-line" /> : null}
+            {value(d) === 0 ? <div className="h-px w-full bg-line" /> : null}
             <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-[6px] bg-espresso px-2 py-1 text-[12px] whitespace-nowrap text-cream group-hover:block">
-              {longDay(d.date)} : {d.completed}
+              {longDay(d.date)} : {format(d[metric])}
             </span>
           </div>
         ))}
@@ -75,18 +104,18 @@ function DailyColumns({ data }: { data: OverviewDto }) {
         ))}
       </div>
       <table className="sr-only">
-        <caption>Rendez-vous terminés par jour</caption>
+        <caption>{label}</caption>
         <thead>
           <tr>
             <th>Jour</th>
-            <th>Terminés</th>
+            <th>{column}</th>
           </tr>
         </thead>
         <tbody>
           {data.perDay.map((d) => (
             <tr key={d.date}>
               <td>{longDay(d.date)}</td>
-              <td>{d.completed}</td>
+              <td>{format(d[metric])}</td>
             </tr>
           ))}
         </tbody>
@@ -94,10 +123,9 @@ function DailyColumns({ data }: { data: OverviewDto }) {
     </figure>
   );
 }
-
 /**
  * Synthèse de la patronne (planche 04, tableau de bord) sur 7, 30 ou 90 jours. Le chiffre
- * d'affaires encaissé n'est pas affiché : il viendra de la caisse, pas d'une estimation.
+ * d'affaires est l'argent réellement encaissé moins l'argent rendu, jamais le montant des commandes.
  */
 export function OverviewSection() {
   const [days, setDays] = useState<7 | 30 | 90>(7);
@@ -140,6 +168,21 @@ export function OverviewSection() {
       {data ? (
         <div className="mt-6 space-y-6">
           <div className="grid grid-cols-2 gap-x-4 gap-y-6 rounded-[16px] border border-line/80 bg-white/70 px-5 py-6 sm:px-6 lg:grid-cols-4">
+            <div className="col-span-2 border-l border-gold-line pl-4">
+              <p className="font-display text-[1.9rem] leading-none font-semibold text-ink tabular-nums">
+                {formatFcfa(data.revenue.net)}
+              </p>
+              <p className="mt-1.5 text-[13px] text-cocoa">Chiffre d’affaires encaissé (net)</p>
+              <p className="mt-0.5 text-[12px] text-muted">
+                {formatFcfa(data.revenue.received)} reçus
+                {data.revenue.refunded > 0
+                  ? ` · ${formatFcfa(data.revenue.refunded)} remboursés`
+                  : ''}
+                {data.revenue.byMethod.length > 0
+                  ? ` · ${data.revenue.byMethod.map((m) => `${m.label} ${formatFcfa(m.net)}`).join(' · ')}`
+                  : ''}
+              </p>
+            </div>
             <Figure value={String(data.appointments.completed)} label="Prestations terminées" />
             <Figure value={String(data.customersReceived)} label="Clientes reçues" />
             <Figure
@@ -156,13 +199,6 @@ export function OverviewSection() {
             />
             <Figure value={String(data.bookingRequests)} label="Demandes reçues du site" />
             <Figure value={String(data.newCustomers)} label="Nouvelles clientes" />
-            <div className="col-span-2 border-l border-line/80 pl-4">
-              <p className="text-[14px] font-medium text-ink">Chiffre d’affaires encaissé</p>
-              <p className="mt-1 text-[13px] leading-snug text-muted">
-                Disponible avec la caisse (encaissements, acomptes, remboursements). Le montant des
-                commandes n’est pas de l’argent encaissé.
-              </p>
-            </div>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">

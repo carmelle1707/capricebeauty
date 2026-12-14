@@ -5,11 +5,11 @@ _État au 14 décembre 2026. Tout ce qui est listé comme « fait » est poussé
 
 ## 1. En une phrase
 
-Le **site public est complet** (7 pages fidèles à la planche 04, animations GSAP, ruban 3D), les
+Le **site public est complet** (7 pages fidèles à la planche 04, animations GSAP, ruban 3D) et les
 **espaces de gestion fonctionnent** pour la patronne et la réception (connexion, rendez-vous,
-demandes, commandes, prestations, produits et stock, personnel, paramètres, tableau de bord), mais
-**la caisse (encaissements, acomptes, remboursements) n'est pas encore construite** : c'est le
-principal manque avant une mise en service.
+demandes, commandes, **caisse**, prestations, produits et stock, personnel, paramètres, tableau de
+bord avec le **chiffre d'affaires réellement encaissé**). Avant une mise en service, il manque
+surtout la clôture de caisse, les fiches clientes et la mise en ligne.
 
 ## 2. Ce qui est fait
 
@@ -36,15 +36,16 @@ Revérifié ce soir : le ruban 3D s'affiche bien.
 
 | Rubrique | Patronne | Réception | Ce qu'elle fait |
 |---|---|---|---|
-| Accueil / Tableau de bord | ✅ | ✅ | « Bonjour, … », activité du jour, rendez-vous du jour |
-| Synthèse « Activité du salon » | ✅ | — | 7/30/90 jours : prestations terminées, clientes reçues, commandes, annulations, prestations les plus réalisées, stock à réapprovisionner |
-| Rendez-vous | ✅ | ✅ | Planning par jour, nouveau rendez-vous (téléphone, sur place…), arrivée → en cours → terminé, absente, annulation avec motif |
+| Accueil / Tableau de bord | ✅ | ✅ | « Bonjour, … », activité du jour, encaissé aujourd'hui, rendez-vous du jour |
+| Synthèse « Activité du salon » | ✅ | — | 7/30/90 jours : chiffre d'affaires encaissé (reçu, remboursé, net, par moyen), encaissé par jour, prestations terminées, clientes reçues, commandes, annulations, prestations les plus réalisées, stock à réapprovisionner |
+| Caisse | ✅ | ✅ | Tickets (prestations, produits, remise), encaissements partiels, acomptes, remboursements (patronne), annulations avec motif, totaux du jour par moyen de paiement |
+| Rendez-vous | ✅ | ✅ | Acompte et passage en caisse depuis le planning ; planning par jour, nouveau rendez-vous (téléphone, sur place…), arrivée → en cours → terminé, absente, annulation avec motif |
 | Demandes | ✅ | ✅ | Demandes du site : planifier le créneau convenu, refuser avec motif, appeler, répondre sur WhatsApp |
 | Commandes | ✅ | ✅ | Commandes reçues du site |
 | Prestations | ✅ (modifier) | ✅ (consulter) | Familles, tarifs, durées, visibilité sur le site |
 | Produits & stock | ✅ | ✅ | Catalogue, prix d'achat (patronne seule), entrées, pertes, inventaires |
 | Personnel | ✅ | — | Comptes de la réception, liens d'activation, désactivation |
-| Paramètres | ✅ | — | Coordonnées, WhatsApp, réseaux, horaires, fermetures, livraison |
+| Paramètres | ✅ | — | Coordonnées, WhatsApp, réseaux, horaires, fermetures, livraison, moyens de paiement, règles de caisse (remise maximale de la réception, annulations) |
 
 **Sécurité** : mots de passe chiffrés (argon2id), sessions renouvelées, protection CSRF, blocage
 après échecs, droits vérifiés côté serveur pour chaque action, journal d'audit non modifiable
@@ -52,17 +53,16 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 
 ### Qualité
 
-- **Tests automatiques** : 115 sur les règles de validation, 96 sur l'API (dont des tests sur une
-  vraie base PostgreSQL : droits par rôle, parcours des rendez-vous, stock, commandes…).
+- **Tests automatiques** : 120 sur les règles de validation, 101 sur l'API (dont des tests sur une
+  vraie base PostgreSQL : droits par rôle, parcours des rendez-vous, stock, commandes, caisse…).
 - **CI GitHub** verte à chaque étape poussée.
 - Chaque écran vérifié dans le navigateur sur ordinateur (1440 px) et mobile (375 px), données de
   test supprimées ensuite.
 
 ## 3. Ce qui reste à faire (par ordre d'importance)
 
-1. **Caisse** — encaissements (espèces, mobile money…), acomptes, paiements partiels,
-   remboursements, ticket. C'est elle qui donnera le **chiffre d'affaires encaissé** du tableau de
-   bord ; aucun montant n'est estimé en attendant.
+1. **Clôture de caisse** — en fin de journée, comparer l'argent compté à l'attendu par moyen de
+   paiement et noter l'écart ; ensuite, plus aucune annulation sur la journée close.
 2. **Fiches clientes** — liste, recherche, historique des visites, fusion des doublons. Les fiches
    existent déjà en base (créées par les demandes, commandes et rendez-vous) mais n'ont pas encore
    d'écran.
@@ -84,6 +84,9 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 - **Tarifs et prestations** : à saisir par la patronne dans « Prestations » ; le site n'affiche
   aucun prix inventé.
 - **Produits** : à saisir dans « Produits & stock ».
+- **Moyens de paiement acceptés** (espèces, Wave, Orange Money, MTN, carte…) : à saisir dans
+  Paramètres, sinon la caisse ne peut rien encaisser. Et, si besoin, la remise maximale permise à
+  la réception (par défaut, les remises sont réservées à la patronne).
 - **Photos** : aucune photo de perruque ; les images actuelles viennent de captures de vidéos
   TikTok (basse définition). De vraies photos amélioreraient nettement le rendu.
 - **Accord des personnes** visibles (clientes, enfants via leurs parents, équipe) avant la mise en
@@ -98,7 +101,6 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
   le code : il faudra les ressaisir dans Paramètres en production.
 - Écarts assumés avec la planche : « Adresse e-mail » au lieu de « Email ou identifiant » ;
   « Mot de passe oublié » explique la démarche au lieu d'envoyer un e-mail (pas d'envoi d'e-mails) ;
-  carte « Encaissements » remplacée par « Demandes à rappeler » tant que la caisse n'existe pas ;
   rubriques Planning/Clientes/Rapports absentes du menu tant que leurs écrans n'existent pas.
 
 ## 6. Historique des étapes poussées
@@ -119,3 +121,4 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `93562a7` | Menu latéral des espaces, accueil du jour, photo de l'équipe |
 | `e2e9e12` | Rendez-vous : planning, planification des demandes, parcours |
 | `0271d9e` | Tableau de bord de la patronne |
+| (ce commit) | Caisse : tickets, encaissements, acomptes, remboursements, chiffre d'affaires |

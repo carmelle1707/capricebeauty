@@ -3,9 +3,10 @@
 import { APPOINTMENT_STATUS_LABELS, type Role, type TodayDto } from '@caprice/types';
 import Link from 'next/link';
 import type { ComponentType, SVGProps } from 'react';
-import { BagIcon, CalendarIcon, InboxIcon, TeamIcon } from '@/components/brand/icons';
+import { BagIcon, CalendarIcon, CashIcon, InboxIcon, TeamIcon } from '@/components/brand/icons';
 import { FormMessage } from '@/components/ui/form';
 import { formatPhone } from '@/lib/format';
+import { formatFcfa } from '@/lib/service-format';
 import { ROLE_HOME } from '@/lib/navigation';
 import { useSession } from '@/lib/session';
 import { useApiResource } from '@/lib/use-api-resource';
@@ -37,7 +38,7 @@ function Stat({
   href,
 }: {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
-  value: number;
+  value: number | string;
   label: string;
   href?: string;
 }) {
@@ -47,7 +48,9 @@ function Stat({
         <Icon />
       </span>
       <span>
-        <span className="block font-display text-[2rem] leading-none font-semibold text-ink tabular-nums">
+        <span
+          className={`block font-display leading-none font-semibold text-ink tabular-nums ${typeof value === 'string' ? 'text-[1.55rem]' : 'text-[2rem]'}`}
+        >
           {value}
         </span>
         <span className="mt-1 block text-[13px] text-cocoa">{label}</span>
@@ -67,8 +70,7 @@ function Stat({
 
 /**
  * Accueil de l'espace (planche 04, « Bonjour, Awa ») : l'activité du jour, comptée à partir
- * des enregistrements. Les encaissements apparaîtront avec la caisse ; d'ici là, la quatrième
- * carte montre les demandes du site à rappeler.
+ * des enregistrements. Le net encaissé vient de la caisse (argent reçu moins argent rendu).
  */
 export function TodayView({ role }: { role: Role }) {
   const { state } = useSession();
@@ -110,7 +112,7 @@ export function TodayView({ role }: { role: Role }) {
 
       {data ? (
         <>
-          <ul className="mt-8 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-5">
             <li>
               <Stat icon={TeamIcon} value={data.counts.customersReceived} label="Clientes reçues" />
             </li>
@@ -127,7 +129,17 @@ export function TodayView({ role }: { role: Role }) {
                 />
               </li>
             ) : null}
-            <li>
+            {data.counts.collected !== null ? (
+              <li>
+                <Stat
+                  icon={CashIcon}
+                  value={formatFcfa(data.counts.collected)}
+                  label="Encaissé aujourd’hui"
+                  href={`${base}/caisse`}
+                />
+              </li>
+            ) : null}
+            <li className="col-span-2 md:col-span-1">
               <Stat
                 icon={InboxIcon}
                 value={data.counts.pendingRequests}

@@ -16,7 +16,10 @@ export class ReportsController {
   @Get('today')
   @RequirePermissions('reports:today', 'appointments:read')
   today(@CurrentUser() user: AuthUser): Promise<TodayDto> {
-    return this.todayService.today(hasPermission(user.role, 'orders:read'));
+    return this.todayService.today({
+      orders: hasPermission(user.role, 'orders:read'),
+      cash: hasPermission(user.role, 'payments:create'),
+    });
   }
 
   /** Synthèse de la période pour la patronne : `?days=7|30|90` (7 par défaut). */

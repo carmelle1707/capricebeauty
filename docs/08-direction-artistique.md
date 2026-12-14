@@ -455,3 +455,28 @@ d'affaires encaissé est annoncé comme « disponible avec la caisse » : aucun 
 
 **Photo de l'équipe** (page Le salon) : tirée de la vidéo fournie, deux membres de l'équipe de dos
 nouant leur tablier rose ; aucun visage visible, interface TikTok écartée au recadrage.
+
+## 22. Caisse (14 décembre 2026)
+
+La planche 04 ne montre pas d'écran de caisse : celui-ci reprend le langage des espaces de gestion
+(fond crème, cartes blanches à bord fin, chiffres en Cormorant, actions brun espresso) sans rien y
+ajouter de décoratif. C'est un écran de comptoir, utilisé vite et souvent.
+
+- **Une journée à la fois**, comme le planning : veille, lendemain, calendrier. En tête, un seul
+  grand chiffre, le **net encaissé** (reçu moins rendu), puis le détail par moyen de paiement.
+- **Deux listes séparées** : les tickets (ce qui est vendu, avec son statut « À payer », « Payé en
+  partie », « Payé », « Remboursé ») et les mouvements d'argent (encaissements, acomptes,
+  remboursements). Une vente n'est pas de l'argent reçu : l'écran ne mélange jamais les deux.
+- **Rien ne s'efface** : une saisie annulée reste à sa place, barrée, avec son motif en rouge.
+  Un remboursement s'affiche avec un signe moins et en rouge.
+- **Ticket** : prestations au prix réellement facturé (prérempli avec le tarif du catalogue),
+  produits au prix du catalogue avec le stock disponible, remise, acomptes déduits, puis
+  encaissement immédiat (total proposé, montant inférieur = paiement partiel) ou plus tard.
+- **Depuis le planning**, chaque rendez-vous propose « Acompte » avant la prestation et
+  « Encaisser » une fois la cliente arrivée ; la ligne affiche ensuite l'acompte et le ticket.
+- **Moyens de paiement** : aucun n'est prédéfini ; la direction les saisit dans Paramètres
+  (espèces, Wave, Orange Money…). Tant qu'il n'y en a pas, la caisse le dit et renvoie vers
+  Paramètres.
+- **Tableau de bord** : la carte « Encaissé aujourd'hui » rejoint l'accueil du jour (planche 04) ;
+  la synthèse affiche le chiffre d'affaires encaissé en tête, et le graphique par jour bascule
+  entre « Encaissé » et « Terminés » (une seule série et une seule échelle à la fois).

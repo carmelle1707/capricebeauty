@@ -53,7 +53,7 @@ export async function findOrCreateCustomerByPhone(
 /** Numéro lisible et sans trou : RDV-2026-00001, CMD-2026-00001 (compteur verrouillé par la transaction). */
 export async function nextDocumentNumber(
   tx: Tx,
-  key: 'RDV' | 'CMD',
+  key: 'RDV' | 'CMD' | 'VTE' | 'PAY',
   year: number,
 ): Promise<string> {
   const [row] = await tx.$queryRaw<{ lastValue: number }[]>`

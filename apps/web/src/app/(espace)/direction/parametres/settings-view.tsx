@@ -12,6 +12,7 @@ import { formatDateTime, formatPhone } from '@/lib/format';
 import { useApiResource } from '@/lib/use-api-resource';
 import { ClosuresEditor } from './closures-editor';
 import { OpeningHoursEditor } from './opening-hours-editor';
+import { PaymentMethodsEditor } from './payment-methods-editor';
 import { SettingsSection, SOCIAL_NETWORKS } from './settings-section';
 
 const SECTIONS = [
@@ -21,6 +22,7 @@ const SECTIONS = [
   ['fermetures', 'Fermetures'],
   ['rendez-vous', 'Rendez-vous'],
   ['livraison', 'Livraison'],
+  ['moyens-paiement', 'Moyens de paiement'],
   ['caisse', 'Règles de caisse'],
 ] as const;
 
@@ -280,6 +282,8 @@ export function SettingsView() {
             )}
           </SettingsSection>
 
+          <PaymentMethodsEditor />
+
           <SettingsSection
             id="caisse"
             title="Règles de caisse"
@@ -308,7 +312,7 @@ export function SettingsView() {
                   label="La réception peut annuler ses propres saisies du jour"
                   name="receptionistCanVoidSameDay"
                   defaultChecked={s.receptionistCanVoidSameDay}
-                  hint="Uniquement avant la clôture de caisse, avec un motif enregistré."
+                  hint="Le jour même uniquement, avec un motif enregistré. Les remboursements restent réservés à la direction."
                 />
                 <TextAreaField
                   label="Mention en bas des reçus"

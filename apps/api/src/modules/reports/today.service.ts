@@ -15,14 +15,14 @@ export class TodayService {
    * Activité du jour, dans le fuseau du salon. Tout est compté à partir des enregistrements :
    * aucun chiffre n'est estimé.
    */
-  async today(withOrders: boolean): Promise<TodayDto> {
+  async today(access: { orders: boolean; cash: boolean }): Promise<TodayDto> {
     const settings = await this.prisma.salonSettings.findUnique({ where: { id: 1 } });
     const timeZone = settings?.timezone ?? 'Africa/Abidjan';
     const date = salonClock(new Date(), timeZone).date;
     const { start, end } = salonDayBounds(date, timeZone);
     const inDay = { startAt: { gte: start, lt: end } };
 
-    const [rows, received, pendingRequests, pendingOrders] = await Promise.all([
+    const [rows, received, pendingRequests, pendingOrders, payments] = await Promise.all([
       this.prisma.appointment.findMany({
         where: { ...inDay, status: { notIn: ['REQUESTED', 'CANCELLED'] } },
         include: APPOINTMENT_INCLUDE,
@@ -35,7 +35,13 @@ export class TodayService {
         select: { customerId: true },
       }),
       this.prisma.appointment.count({ where: { status: 'REQUESTED' } }),
-      withOrders ? this.prisma.order.count({ where: { status: 'PENDING' } }) : null,
+      access.orders ? this.prisma.order.count({ where: { status: 'PENDING' } }) : null,
+      access.cash
+        ? this.prisma.payment.findMany({
+            where: { paidAt: { gte: start, lt: end }, status: 'VALID' },
+            select: { kind: true, amount: true },
+          })
+        : null,
     ]);
 
     return {
@@ -46,6 +52,9 @@ export class TodayService {
         customersReceived: received.length,
         pendingRequests,
         pendingOrders,
+        collected: payments
+          ? payments.reduce((sum, p) => sum + (p.kind === 'REFUND' ? -p.amount : p.amount), 0)
+          : null,
       },
       appointments: rows.map(toAppointmentDto),
     };

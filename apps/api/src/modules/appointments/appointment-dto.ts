@@ -5,12 +5,25 @@ import type { Prisma } from '../../generated/prisma/client.js';
 export const APPOINTMENT_INCLUDE = {
   customer: { select: { id: true, firstName: true, lastName: true, phoneE164: true } },
   employee: { select: { displayName: true } },
-  items: { orderBy: { position: 'asc' }, select: { serviceNameSnapshot: true } },
+  items: {
+    orderBy: { position: 'asc' },
+    select: { serviceId: true, serviceNameSnapshot: true, priceSnapshot: true },
+  },
+  sale: { select: { id: true, number: true, settlementStatus: true, status: true } },
+  payments: {
+    where: { status: 'VALID', kind: { in: ['DEPOSIT', 'REFUND'] } },
+    select: { kind: true, amount: true, refundOf: { select: { kind: true } } },
+  },
 } satisfies Prisma.AppointmentInclude;
 
 type AppointmentRow = Prisma.AppointmentGetPayload<{ include: typeof APPOINTMENT_INCLUDE }>;
 
 export function toAppointmentDto(row: AppointmentRow): TodayAppointmentDto {
+  // Acomptes valides, moins ce qui en a été remboursé.
+  const depositPaid = row.payments.reduce((sum, p) => {
+    if (p.kind === 'DEPOSIT') return sum + p.amount;
+    return p.refundOf?.kind === 'DEPOSIT' ? sum - p.amount : sum;
+  }, 0);
   return {
     id: row.id,
     reference: row.number,
@@ -21,5 +34,15 @@ export function toAppointmentDto(row: AppointmentRow): TodayAppointmentDto {
     subject:
       row.items.map((i) => i.serviceNameSnapshot).join(', ') || row.requestedLabel || 'À préciser',
     employee: row.employee?.displayName ?? null,
+    services: row.items.map((i) => ({
+      id: i.serviceId,
+      name: i.serviceNameSnapshot,
+      price: i.priceSnapshot,
+    })),
+    depositPaid,
+    sale:
+      row.sale && row.sale.status !== 'VOIDED'
+        ? { id: row.sale.id, number: row.sale.number, settlementStatus: row.sale.settlementStatus }
+        : null,
   };
 }

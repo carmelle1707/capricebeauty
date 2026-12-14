@@ -1,7 +1,8 @@
 import type { AppointmentStatus } from './appointments.js';
+import type { AppointmentMoneyDto, CashTotals } from './cash.js';
 
 /** Rendez-vous planifié du jour, tel qu'il s'affiche à la réception. */
-export interface TodayAppointmentDto {
+export interface TodayAppointmentDto extends AppointmentMoneyDto {
   id: string;
   reference: string;
   /** ISO, null si le créneau n'a pas d'heure (ne devrait pas arriver pour un RDV planifié). */
@@ -11,6 +12,8 @@ export interface TodayAppointmentDto {
   customer: { id: string; firstName: string; lastName: string | null; phoneE164: string | null };
   /** Prestation(s), ou famille / « à préciser ». */
   subject: string;
+  /** Prestations du catalogue choisies, avec leur prix indicatif figé (passage en caisse). */
+  services: { id: string; name: string; price: number | null }[];
   /** Employée affectée, si elle l'est. */
   employee: string | null;
 }
@@ -29,13 +32,15 @@ export interface TodayDto {
     pendingRequests: number;
     /** Commandes du site en attente ; null sans droit de lecture des commandes. */
     pendingOrders: number | null;
+    /** Net encaissé aujourd'hui (encaissements + acomptes - remboursements) ; null sans accès caisse. */
+    collected: number | null;
   };
   appointments: TodayAppointmentDto[];
 }
 
 /**
  * Synthèse d'une période pour la patronne. Uniquement des enregistrements : le chiffre
- * d'affaires encaissé n'apparaîtra qu'avec la caisse (paiements), jamais estimé.
+ * d'affaires est l'argent réellement encaissé (caisse), jamais une estimation.
  */
 export interface OverviewDto {
   /** Bornes incluses, AAAA-MM-JJ, fuseau du salon. */
@@ -57,8 +62,10 @@ export interface OverviewDto {
     /** Montant des commandes reçues (non annulées), en FCFA : ce n'est pas de l'argent encaissé. */
     amount: number;
   };
-  /** Rendez-vous terminés par jour, du plus ancien au plus récent. */
-  perDay: { date: string; completed: number }[];
+  /** Argent encaissé sur la période (paiements annulés exclus). */
+  revenue: CashTotals;
+  /** Par jour, du plus ancien au plus récent : rendez-vous terminés et net encaissé. */
+  perDay: { date: string; completed: number; collected: number }[];
   /** Prestations les plus réalisées (rendez-vous terminés). */
   topServices: { label: string; count: number }[];
   /** Produits suivis en stock arrivés au seuil d'alerte. */

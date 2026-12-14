@@ -12,12 +12,15 @@ export function Dialog({
   description,
   onClose,
   children,
+  wide = false,
 }: {
   open: boolean;
   title: string;
   description?: ReactNode;
   onClose: () => void;
   children: ReactNode;
+  /** Fenêtre plus large (ticket de caisse). */
+  wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -42,7 +45,7 @@ export function Dialog({
       onClick={(event) => {
         if (event.target === ref.current) onClose(); // clic sur le fond
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[4px] border border-line bg-cream p-0 text-ink backdrop:bg-ink/40"
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-2xl' : 'max-w-lg'} rounded-[4px] border border-line bg-cream p-0 text-ink backdrop:bg-ink/40`}
     >
       {open ? (
         <div className="p-6 sm:p-8">

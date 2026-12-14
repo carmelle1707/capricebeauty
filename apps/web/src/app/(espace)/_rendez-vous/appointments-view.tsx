@@ -3,14 +3,19 @@
 import {
   APPOINTMENT_STATUS_LABELS,
   type DayAppointmentsDto,
+  SETTLEMENT_LABELS,
   type TodayAppointmentDto,
 } from '@caprice/types';
 import { addDays } from '@caprice/validation';
 import { useState } from 'react';
 import { FormMessage } from '@/components/ui/form';
 import { formatPhone } from '@/lib/format';
+import { formatFcfa } from '@/lib/service-format';
+import { useSession } from '@/lib/session';
 import { useApiResource } from '@/lib/use-api-resource';
 import { STATUS_TONE } from '../_accueil/status-tone';
+import { usePaymentMethods } from '../_caisse/payment-dialogs';
+import { MoneyActions } from './money-actions';
 import { NewAppointment } from './new-appointment';
 import { StatusActions } from './status-actions';
 
@@ -45,6 +50,10 @@ export function AppointmentsView() {
   );
   const data = day.data;
   const current = date ?? data?.date ?? null;
+  const methods = usePaymentMethods();
+  const { state } = useSession();
+  const owner = state.status === 'authenticated' && state.user.role === 'OWNER';
+  const [notice, setNotice] = useState<string | null>(null);
 
   function replace(updated: TodayAppointmentDto) {
     if (!data) return;
@@ -123,7 +132,8 @@ export function AppointmentsView() {
         </nav>
       ) : null}
 
-      <div className="mt-6">
+      <div className="mt-6 space-y-4">
+        {notice ? <FormMessage tone="success">{notice}</FormMessage> : null}
         {day.error ? <FormMessage>{day.error}</FormMessage> : null}
         {!data && !day.error ? (
           <p className="text-sm text-muted" aria-busy="true">
@@ -166,6 +176,15 @@ export function AppointmentsView() {
                     {a.employee ? ` · ${a.employee}` : ''}
                     <span className="text-muted"> · {a.reference}</span>
                   </p>
+                  {a.depositPaid > 0 || a.sale ? (
+                    <p className="text-[13px] text-cocoa">
+                      {a.depositPaid > 0 ? `Acompte ${formatFcfa(a.depositPaid)}` : ''}
+                      {a.depositPaid > 0 && a.sale ? ' · ' : ''}
+                      {a.sale
+                        ? `Ticket ${a.sale.number} · ${SETTLEMENT_LABELS[a.sale.settlementStatus]}`
+                        : ''}
+                    </p>
+                  ) : null}
                   {a.customer.phoneE164 ? (
                     <a
                       href={`tel:${a.customer.phoneE164}`}
@@ -175,7 +194,18 @@ export function AppointmentsView() {
                     </a>
                   ) : null}
                 </div>
-                <StatusActions appointment={a} onChanged={replace} />
+                <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-1">
+                  <StatusActions appointment={a} onChanged={replace} />
+                  <MoneyActions
+                    appointment={a}
+                    methods={methods.active}
+                    owner={owner}
+                    onChanged={(message) => {
+                      setNotice(message);
+                      void day.reload();
+                    }}
+                  />
+                </div>
               </li>
             );
           })}

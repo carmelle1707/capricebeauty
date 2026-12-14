@@ -108,30 +108,23 @@ Cible initiale (à reprendre avec le module Personnel et la caisse) :
 | POST | `/appointments/:id/reschedule` |
 | POST | `/appointments/:id/check-in` (visite) · `/start` · `/complete` |
 | POST | `/appointments/:id/cancel` `{ reason }` · `/no-show` |
-| POST | `/appointments/:id/checkout` → crée la `Sale` brouillon et rattache les acomptes |
+| — | Passage en caisse d'un rendez-vous : `POST /sales` avec `appointmentId` (voir Caisse) |
 
-## Ventes (caisse)
+## Caisse : tickets et paiements
 
-| Méthode | Route |
-|---|---|
-| GET | `/sales?from=&to=&status=` |
-| POST | `/sales` |
-| GET | `/sales/:id` |
-| POST/PATCH/DELETE | `/sales/:id/items` (uniquement en `DRAFT`) |
-| POST | `/sales/:id/finalize` (fige les montants, décrémente le stock des produits) |
-| POST | `/sales/:id/void` `{ reason }` |
+Implémenté. Un ticket est enregistré directement finalisé : les montants sont figés, le stock des produits suivis est décrémenté. Rien ne se modifie : une erreur s'annule avec un motif (le jour même pour la réception, selon les « Règles de caisse »), les remboursements sont réservés à la direction. Le chiffre d'affaires est l'argent reçu (encaissements et acomptes) moins l'argent rendu ; un ticket non payé n'en fait pas partie.
 
-## Paiements
-
-| Méthode | Route |
-|---|---|
-| GET | `/payments?from=&to=&methodId=&kind=` |
-| POST | `/payments` `{ kind, amount, methodId, saleId?/orderId?/appointmentId?, externalReference? }` |
-| POST | `/payments/:id/void` `{ reason }` |
-| POST | `/payments/:id/refunds` `{ amount, methodId, reason }` (`422 REFUND_EXCEEDS_PAID`) |
-| GET/POST | `/cash-closures` · GET `/cash-closures/preview?date=` (attendu par moyen de paiement) |
-| CRUD | `/payment-methods` |
-
+| Méthode | Route | |
+|---|---|---|
+| GET | `/payment-methods` | ✅ `payments:create` : moyens saisis par la direction (aucun n'est prédéfini) |
+| POST · PUT | `/payment-methods` · `/payment-methods/:id` | ✅ `settings:update` : ajout, retrait (`isActive`), jamais de suppression |
+| GET | `/cash/day?date=` | ✅ tickets et mouvements d'une journée (fuseau du salon), totaux reçu, remboursé, net et par moyen |
+| POST | `/sales` `{ appointmentId?, items, discount, note?, payment? }` | ✅ prestations au prix facturé, produits au prix du catalogue ; acomptes du rendez-vous rattachés ; remise limitée au pourcentage permis à la réception (`settings.receptionistMaxDiscountPercent`) ; `409 ALREADY_CHECKED_OUT`, `APPOINTMENT_NOT_BILLABLE`, `INSUFFICIENT_STOCK` |
+| POST | `/sales/:id/void` `{ reason }` | ✅ seulement sans argent encaissé (`409 SALE_HAS_PAYMENTS`) ; produits remis en stock |
+| POST | `/payments` `{ kind: PAYMENT\|DEPOSIT, saleId?/appointmentId?, methodId, amount, externalReference? }` | ✅ paiement partiel possible ; pas au-delà du reste ; `409 ALREADY_PAID`, `SALE_REFUNDED`, `HAS_SALE`, `APPOINTMENT_CLOSED` |
+| POST | `/payments/:id/void` `{ reason }` | ✅ le jour même ; la réception n'annule que ses propres saisies si la direction le permet ; `409 HAS_REFUNDS`, `PAST_DAY` |
+| POST | `/payments/:id/refunds` `{ amount, methodId, reason }` | ✅ direction ; `422 REFUND_EXCEEDS_PAID` |
+| GET/POST | `/cash-closures` · `/cash-closures/preview?date=` | à venir : clôture de caisse (attendu par moyen de paiement, écart compté) |
 ## Produits, catégories et stock
 
 | Méthode | Route |
@@ -164,8 +157,8 @@ Cible initiale (à reprendre avec le module Personnel et la caisse) :
 
 | Méthode | Route | Contenu |
 |---|---|---|
-| GET | `/reports/overview?days=7\|30\|90` | ✅ synthèse de la patronne (`reports:read`) : terminés par jour, clientes reçues, annulations, commandes reçues et montant commandé, prestations les plus réalisées, stock sous le seuil ; pas de chiffre d'affaires tant que la caisse n'existe pas |
-| GET | `/reports/today` | ✅ rendez-vous du jour (hors demandes et annulés), clientes reçues, demandes à rappeler, commandes à traiter ; encaissé du jour à venir avec la caisse |
+| GET | `/reports/overview?days=7\|30\|90` | ✅ synthèse de la patronne (`reports:read`) : terminés par jour, clientes reçues, annulations, commandes reçues et montant commandé, prestations les plus réalisées, stock sous le seuil, chiffre d'affaires encaissé (reçu, remboursé, net, par moyen) et encaissé net par jour |
+| GET | `/reports/today` | ✅ rendez-vous du jour (hors demandes et annulés), clientes reçues, demandes à rappeler, commandes à traiter, net encaissé du jour (si le rôle encaisse) |
 | GET | `/reports/summary?from=&to=` | CA encaissé, remboursements, net, dépenses, résultat de caisse, clientes reçues, nouvelles et fidèles, commandes |
 | GET | `/reports/revenue?from=&to=&groupBy=day\|week\|month` | série temporelle |
 | GET | `/reports/services?from=&to=` | prestations réalisées, CA, durée |

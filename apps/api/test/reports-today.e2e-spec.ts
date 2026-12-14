@@ -72,6 +72,7 @@ describe('Activité du jour (intégration, base réelle)', () => {
       customersReceived: 1,
       pendingRequests: 1,
       pendingOrders: 0,
+      collected: 0,
     });
     expect(body.appointments.map((a) => a.status)).toEqual([
       'CHECKED_IN',
@@ -116,7 +117,7 @@ describe('Activité du jour (intégration, base réelle)', () => {
     expect(body.to).toBe(today);
     expect(body.perDay).toHaveLength(7);
     expect(body.appointments).toMatchObject({ completed: 2, cancelled: 1 });
-    expect(body.perDay.at(-1)).toEqual({ date: today, completed: 1 });
+    expect(body.perDay.at(-1)).toEqual({ date: today, completed: 1, collected: 0 });
     expect(body.topServices).toEqual([{ label: 'Tresses afro', count: 2 }]);
     expect(body.lowStock).toMatchObject([{ name: 'Huile de soin', stock: 1, threshold: 2 }]);
 

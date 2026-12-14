@@ -151,9 +151,15 @@ export class AuthService {
         where: { id: user.id },
         data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: now },
       });
-      const session = await this.sessions.create(user.id, meta, tx);
+      const session = await this.sessions.create(user.id, meta, tx, undefined, input.rememberMe);
       await this.audit.log(
-        { action: 'auth.login', entityType: 'Session', entityId: session.sessionId, actor },
+        {
+          action: 'auth.login',
+          entityType: 'Session',
+          entityId: session.sessionId,
+          actor,
+          after: { persistent: session.persistent },
+        },
         tx,
       );
       return { user: toSessionUser(fresh), session };

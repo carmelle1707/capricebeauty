@@ -28,6 +28,8 @@ export const loginSchema = z.object({
   email: emailSchema,
   // Pas de politique ici : on vérifie, on ne valide pas la forme d'un ancien mot de passe.
   password: z.string().min(1, { error: 'Mot de passe requis.' }).max(PASSWORD_MAX_LENGTH),
+  /** « Se souvenir de moi ». L'écran de connexion l'envoie toujours ; absent, la session reste persistante. */
+  rememberMe: z.boolean().default(true),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 

@@ -400,3 +400,23 @@ planche apparaît en bas d'écran dès le premier article.
   suivi du stock, alerte stock bas, visibilité), mouvements de stock (entrée, perte avec motif,
   inventaire). La réception consulte le catalogue et saisit les mouvements, sans modifier les prix.
 - « Commandes » : commandes reçues du site, avec appel et réponse WhatsApp.
+
+## 20. Connexion (14 décembre 2026)
+
+**Écran de la planche 04** : à gauche, l'intérieur du salon sous un voile crème, le logotype,
+« Management » et « Gérez votre salon en toute simplicité. » ; à droite, la carte « Connexion »
+(« Accédez à votre espace de gestion. »), champs avec pictogrammes, bouton « Se connecter » brun.
+Sur mobile, la signature passe au-dessus de la carte. La page d'activation de compte reprend le même
+cadre.
+
+Écarts assumés avec la planche :
+
+- **« Adresse e-mail »** au lieu de « Email ou identifiant » : la connexion se fait par e-mail
+  seulement ; promettre un identifiant serait faux.
+- **« Se souvenir de moi » fonctionne réellement.** Décoché (par défaut, comme sur la planche) :
+  cookies effacés à la fermeture du navigateur, session de 12 h renouvelée à l'usage. Coché : session
+  de 14 jours. Une phrase conseille de le laisser décoché sur un ordinateur partagé (poste d'accueil).
+- **« Mot de passe oublié ? »** n'envoie pas d'e-mail (le salon n'a pas d'envoi d'e-mails) : il
+  explique qu'un lien se demande à la direction, qui le crée depuis l'écran Équipe.
+- **Œil du mot de passe** : affiche ou masque la saisie, annoncé aux lecteurs d'écran.
+- Lien « Retour au site » et mention « Accès réservé à l'équipe du salon » sous la carte.

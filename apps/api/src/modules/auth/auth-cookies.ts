@@ -17,31 +17,34 @@ function base(secure: boolean): CookieOptions {
 export function setAuthCookies(
   res: Response,
   settings: CookieSettings,
-  tokens: { accessToken: string; refreshToken: string; refreshExpiresAt: Date },
+  tokens: {
+    accessToken: string;
+    refreshToken: string;
+    refreshExpiresAt: Date;
+    /** Faux : cookies de session, effacés à la fermeture du navigateur (« Se souvenir de moi » décoché). */
+    persistent: boolean;
+  },
   existingCsrf: string | undefined,
 ): void {
   const { secure } = settings;
+  const lifetime: CookieOptions = tokens.persistent ? { expires: tokens.refreshExpiresAt } : {};
   res.cookie(AUTH_COOKIES.access, tokens.accessToken, {
     ...base(secure),
     httpOnly: true,
-    maxAge: settings.accessTtlSeconds * 1000,
+    ...(tokens.persistent ? { maxAge: settings.accessTtlSeconds * 1000 } : {}),
   });
   res.cookie(AUTH_COOKIES.refresh, tokens.refreshToken, {
     ...base(secure),
     httpOnly: true,
     path: REFRESH_COOKIE_PATH,
-    expires: tokens.refreshExpiresAt,
+    ...lifetime,
   });
-  res.cookie(AUTH_COOKIES.session, '1', {
-    ...base(secure),
-    httpOnly: true,
-    expires: tokens.refreshExpiresAt,
-  });
+  res.cookie(AUTH_COOKIES.session, '1', { ...base(secure), httpOnly: true, ...lifetime });
   // Jeton CSRF stable pendant la session (évite les conflits entre onglets).
   res.cookie(AUTH_COOKIES.csrf, existingCsrf ?? generateOpaqueToken(24), {
     ...base(secure),
     httpOnly: false,
-    expires: tokens.refreshExpiresAt,
+    ...lifetime,
   });
 }
 

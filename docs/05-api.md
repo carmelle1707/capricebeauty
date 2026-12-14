@@ -33,7 +33,7 @@ Une documentation OpenAPI est générée depuis les schémas Zod et servie sur `
 
 | Méthode | Route |
 |---|---|
-| POST | `/auth/login` · `/auth/refresh` · `/auth/logout` · `/auth/logout-all` |
+| POST | `/auth/login` `{ email, password, rememberMe? }` · `/auth/refresh` · `/auth/logout` · `/auth/logout-all` ; `rememberMe: false` : cookies de session du navigateur, session de 12 h renouvelée à l'usage (✅) |
 | GET | `/auth/me` (profil + permissions effectives) |
 | POST | `/auth/change-password` · `/auth/password-reset/confirm` |
 

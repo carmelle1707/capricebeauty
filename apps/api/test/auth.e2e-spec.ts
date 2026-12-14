@@ -68,6 +68,38 @@ describe('Authentification (intégration, base réelle)', () => {
       expect(audit).not.toBeNull();
     });
 
+    it('« Se souvenir de moi » : cookies persistants si coché, de session sinon', async () => {
+      const owner = await createUser(db, 'OWNER');
+
+      const remembered = await new TestClient(app).agent
+        .post('/api/v1/auth/login')
+        .send({ email: owner.email, password: PASSWORD, rememberMe: true })
+        .expect(200);
+      expect(readSetCookies(remembered)[AUTH_COOKIES.refresh]).toMatch(/Expires=/);
+
+      const client = new TestClient(app);
+      const res = await client.agent
+        .post('/api/v1/auth/login')
+        .send({ email: owner.email, password: PASSWORD, rememberMe: false })
+        .expect(200);
+      client.captureCsrf(res);
+      const cookies = readSetCookies(res);
+      for (const name of Object.values(AUTH_COOKIES)) {
+        expect(cookies[name]).not.toMatch(/Expires=|Max-Age=/i);
+      }
+      const session = await db.session.findFirstOrThrow({
+        where: { userId: owner.id, persistent: false },
+      });
+      const hours = (session.expiresAt.getTime() - Date.now()) / 3_600_000;
+      expect(hours).toBeGreaterThan(11.9);
+      expect(hours).toBeLessThanOrEqual(12);
+
+      // Le renouvellement garde le choix : toujours des cookies de session.
+      const refreshed = await client.post('/auth/refresh').expect(204);
+      expect(readSetCookies(refreshed)[AUTH_COOKIES.refresh]).not.toMatch(/Expires=/);
+      await client.get('/auth/me').expect(200);
+    });
+
     it('renvoie la même erreur pour un mauvais mot de passe et un compte inconnu', async () => {
       const owner = await createUser(db, 'OWNER');
       const wrong = await new TestClient(app).login(owner.email, 'mauvais mot de passe');

@@ -35,6 +35,13 @@ describe('loginSchema', () => {
   it('n’applique pas la politique au mot de passe saisi à la connexion', () => {
     expect(loginSchema.safeParse({ email: 'a@b.ci', password: 'x' }).success).toBe(true);
   });
+
+  it('garde la session par défaut, sauf « Se souvenir de moi » décoché', () => {
+    expect(loginSchema.parse({ email: 'a@b.ci', password: 'x' }).rememberMe).toBe(true);
+    expect(
+      loginSchema.parse({ email: 'a@b.ci', password: 'x', rememberMe: false }).rememberMe,
+    ).toBe(false);
+  });
 });
 
 describe('changePasswordSchema', () => {

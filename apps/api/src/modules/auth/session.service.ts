@@ -10,11 +10,16 @@ import { generateOpaqueToken, hashToken } from './crypto.js';
 /** Délai pendant lequel la réutilisation d'un jeton tout juste tourné est tolérée (onglets simultanés). */
 const ROTATION_GRACE_MS = 30_000;
 
+/** Durée d'une session sans « Se souvenir de moi » : une journée de travail, renouvelée à l'usage. */
+const SHORT_SESSION_MS = 12 * 60 * 60 * 1000;
+
 export interface IssuedSession {
   sessionId: string;
   userId: string;
   refreshToken: string;
   expiresAt: Date;
+  /** Faux : cookies de session du navigateur (effacés à sa fermeture). */
+  persistent: boolean;
 }
 
 const refreshRejected = (code = 'REFRESH_INVALID') =>
@@ -37,21 +42,23 @@ export class SessionService {
     meta: { ipAddress: string | null; userAgent: string | null },
     db: PrismaService | Prisma.TransactionClient = this.prisma,
     familyId: string = randomUUID(),
+    persistent = true,
   ): Promise<IssuedSession> {
     const refreshToken = generateOpaqueToken();
-    const expiresAt = new Date(Date.now() + this.ttlMs);
+    const expiresAt = new Date(Date.now() + (persistent ? this.ttlMs : SHORT_SESSION_MS));
     const session = await db.session.create({
       data: {
         userId,
         familyId,
         refreshTokenHash: hashToken(refreshToken),
         expiresAt,
+        persistent,
         ipAddress: meta.ipAddress,
         userAgent: meta.userAgent,
         lastUsedAt: new Date(),
       },
     });
-    return { sessionId: session.id, userId, refreshToken, expiresAt };
+    return { sessionId: session.id, userId, refreshToken, expiresAt, persistent };
   }
 
   /**
@@ -100,7 +107,7 @@ export class SessionService {
         data: { revokedAt: new Date(), revokedReason: 'rotated' },
       });
       if (count === 0) throw refreshRejected('REFRESH_RACE');
-      return this.create(current.userId, meta, tx, current.familyId);
+      return this.create(current.userId, meta, tx, current.familyId, current.persistent);
     });
   }
 

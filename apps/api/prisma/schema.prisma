@@ -207,6 +207,8 @@ model Session {
   userAgent        String?
   ipAddress        String?
   expiresAt        DateTime  @db.Timestamptz(3)
+  /// « Se souvenir de moi ». Sinon : cookies effacés à la fermeture du navigateur et 12 h sans activité au plus.
+  persistent       Boolean   @default(true)
   lastUsedAt       DateTime? @db.Timestamptz(3)
   revokedAt        DateTime? @db.Timestamptz(3)
   revokedReason    String?

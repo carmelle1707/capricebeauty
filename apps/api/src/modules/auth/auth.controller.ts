@@ -36,7 +36,7 @@ import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
 import type { Env } from '../../config/env.js';
 import { clearAuthCookies, ensureCsrfCookie, setAuthCookies } from './auth-cookies.js';
 import { AuthService, type ClientMeta } from './auth.service.js';
-import { SessionService } from './session.service.js';
+import { type IssuedSession, SessionService } from './session.service.js';
 import { TokenService } from './token.service.js';
 
 /** Limite de tentatives par minute et par IP, lue à chaque requête (modifiable par l'environnement). */
@@ -66,13 +66,18 @@ export class AuthController {
   private async issueCookies(
     req: AppRequest,
     res: Response,
-    session: { sessionId: string; userId: string; refreshToken: string; expiresAt: Date },
+    session: IssuedSession,
   ): Promise<void> {
     const accessToken = await this.tokens.signAccess(session.userId, session.sessionId);
     setAuthCookies(
       res,
       { secure: this.secureCookies, accessTtlSeconds: this.tokens.accessTtlSeconds },
-      { accessToken, refreshToken: session.refreshToken, refreshExpiresAt: session.expiresAt },
+      {
+        accessToken,
+        refreshToken: session.refreshToken,
+        refreshExpiresAt: session.expiresAt,
+        persistent: session.persistent,
+      },
       cookie(req, AUTH_COOKIES.csrf),
     );
   }

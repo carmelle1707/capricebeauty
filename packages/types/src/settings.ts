@@ -74,6 +74,8 @@ export type PublicSettingsDto = Pick<
   | 'currency'
   | 'timezone'
   | 'locale'
+  | 'deliveryEnabled'
+  | 'defaultDeliveryFee'
   | 'openingHours'
   | 'closures'
 >;

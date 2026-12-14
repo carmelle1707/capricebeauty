@@ -20,10 +20,10 @@ Une documentation OpenAPI est générée depuis les schémas Zod et servie sur `
 | GET | `/public/settings` | nom, coordonnées, horaires, réseaux sociaux, numéro WhatsApp |
 | GET | `/public/services` | catalogue publié : familles visibles et leurs prestations visibles (✅ réalisé) |
 | GET | `/public/gallery?category=` | galerie publiée, filtrable |
-| GET | `/public/product-categories` · `/public/products` · `/public/products/:slug` | boutique (stock exposé seulement comme « disponible » ou « épuisé ») |
+| GET | `/public/products` | boutique : catégories visibles non vides et leurs produits, stock exposé seulement comme `available` (✅ réalisé ; pas de route par produit pour l'instant) |
 | POST | `/public/cart/quote` | recalcule un panier (prix et disponibilité serveur) |
 | POST | `/public/booking-requests` | crée cliente (ou réutilise) + `Appointment REQUESTED` → renvoie `{ reference, whatsappUrl }` (✅ réalisé ; liste réception : `GET /booking-requests`, `appointments:read`) |
-| POST | `/public/orders` | crée `Order PENDING` → renvoie `{ reference, whatsappUrl }` |
+| POST | `/public/orders` | crée `Order PENDING` (prix relus en base, `409 PRODUCT_UNAVAILABLE` / `OUT_OF_STOCK`, livraison refusée si désactivée) → renvoie `{ reference, subtotal, whatsappUrl }` ; le stock n'est pas réservé (✅ réalisé ; liste : `GET /orders`, `orders:read`) |
 | POST | `/public/contact-requests` | crée `ContactRequest` → renvoie `{ whatsappUrl }` |
 
 > Aucune réponse publique ne confirme un créneau, une disponibilité ou un paiement : le message affiché est
@@ -122,16 +122,17 @@ le champ `position`.
 
 | Méthode | Route |
 |---|---|
-| CRUD | `/product-categories` · `/products` |
-| POST/DELETE | `/products/:id/images` |
+| GET | `/products/catalog` : catalogue complet, prix d'achat seulement avec `products:read-cost` (`products:read`) ✅ |
+| POST · PUT | `/product-categories` · `/product-categories/:id` · `/products` · `/products/:id` (`products:manage`, journalisé ; `initialStock` à la création écrit un mouvement `INITIAL`) ✅ |
+| POST | `/products/:id/stock-movements` `{ type: PURCHASE \| LOSS \| ADJUSTMENT, quantity, reason }` (`inventory:adjust`, ligne verrouillée, `409 INSUFFICIENT_STOCK` / `STOCK_NOT_TRACKED` / `NO_CHANGE`) ✅ |
+| POST/DELETE | `/products/:id/images` (stockage de fichiers à prévoir) |
 | GET | `/inventory/movements?productId=` · `/inventory/low-stock` |
-| POST | `/inventory/movements` `{ productId, type, quantity, reason, unitCost? }` |
 
 ## Commandes
 
 | Méthode | Route |
 |---|---|
-| GET | `/orders?status=&from=&to=` |
+| GET | `/orders` : commandes en attente, plus récentes d'abord (`orders:read`) ✅ · filtres `?status=&from=&to=` à venir |
 | POST | `/orders` (saisie réception) |
 | GET | `/orders/:id` |
 | POST | `/orders/:id/confirm` (réserve le stock, `409 INSUFFICIENT_STOCK`) · `/preparing` · `/ready` · `/complete` · `/cancel` |

@@ -20,6 +20,7 @@ import {
   TextAreaField,
 } from '@/components/ui/form';
 import { api, ApiError } from '@/lib/api';
+import { type FieldErrors, issuesToErrors, parseAmount } from '@/lib/form-input';
 import { formatDuration, formatServicePrice } from '@/lib/service-format';
 import { useSession } from '@/lib/session';
 import { useApiResource } from '@/lib/use-api-resource';
@@ -29,22 +30,7 @@ type DialogState =
   | { kind: 'service'; category: ServiceCategoryDto; service: ServiceDto | null }
   | null;
 
-type Errors = Record<string, string | undefined>;
-
-function issuesToErrors(
-  issues: readonly { path: readonly PropertyKey[]; message: string }[],
-): Errors {
-  const next: Errors = {};
-  for (const issue of issues) next[String(issue.path[0])] ??= issue.message;
-  return next;
-}
-
-/** Montant saisi librement (« 15 000 », « 15000 ») ; vide → null. */
-function parseAmount(raw: FormDataEntryValue | null): number | null {
-  const digits = String(raw ?? '').replace(/[\s  ]/g, '');
-  if (digits === '') return null;
-  return Number(digits.replace(',', '.'));
-}
+type Errors = FieldErrors;
 
 function visibility(item: { isActive: boolean; isPublic: boolean }): {
   label: string;

@@ -202,173 +202,201 @@ appel à la réservation. Tous les textes viennent des maquettes.
 - **Coût** : environ 240 Ko compressés de JavaScript (three + React Three Fiber), téléchargés après
   l'affichage et jamais sur mobile. Aucun calcul quand le Hero est hors de l'écran.
 
-## 13. Ã‰tape 2e rÃ©alisÃ©e : photos, coordonnÃ©es et contrÃ´le qualitÃ© de l'accueil
+## 13. Étape 2e réalisée : photos, coordonnées et contrôle qualité de l'accueil
 
 ### Photos
 
-- **Source** : quatre vidÃ©os fournies par le salon, toutes des enregistrements d'Ã©cran TikTok
-  (384 Ã— 848 ou 576 Ã— 1248 pixels). Les images sont choisies image par image (la plus nette d'un plan),
-  recadrÃ©es sans l'interface TikTok et enregistrÃ©es dans `apps/web/src/assets/medias/`. Elles sont
-  dÃ©clarÃ©es dans `apps/web/src/content/medias.ts` (clÃ©, fichier, texte alternatif) : pour remplacer une
-  photo, il suffit de remplacer le fichier en gardant la clÃ©.
-- **Uniquement des plans de dos ou de mains, sans visage.** Les plans montrant un visage ont Ã©tÃ© Ã©cartÃ©s.
-  L'accord des clientes (et des parents pour les enfants) reste nÃ©cessaire avant la mise en ligne.
-- **Utilisation** : Hero (onglerie, puis pÃ©dicure en deuxiÃ¨me vue), expertises Tresses afro, Onglerie et
-  Coiffure enfants, aperÃ§u de la galerie (trois rÃ©alisations), prÃ©sentation du salon (coin d'attente).
-  **Perruques n'a toujours pas de photo** : son emplacement Â« Photo Ã  venir Â» reste en place.
+- **Source** : quatre vidéos fournies par le salon, toutes des enregistrements d'écran TikTok
+  (384 × 848 ou 576 × 1248 pixels). Les images sont choisies image par image (la plus nette d'un plan),
+  recadrées sans l'interface TikTok et enregistrées dans `apps/web/src/assets/medias/`. Elles sont
+  déclarées dans `apps/web/src/content/medias.ts` (clé, fichier, texte alternatif) : pour remplacer une
+  photo, il suffit de remplacer le fichier en gardant la clé.
+- **Uniquement des plans de dos ou de mains, sans visage.** Les plans montrant un visage ont été écartés.
+  L'accord des clientes (et des parents pour les enfants) reste nécessaire avant la mise en ligne.
+- **Utilisation** : Hero (onglerie, puis pédicure en deuxième vue), expertises Tresses afro, Onglerie et
+  Coiffure enfants, aperçu de la galerie (trois réalisations), présentation du salon (coin d'attente).
+  **Perruques n'a toujours pas de photo** : son emplacement « Photo à venir » reste en place.
 - **Hero sur ordinateur : la photo occupe 50 % de la largeur au lieu des 80 % de la maquette.** Les
-  sources ne font que 325 pixels de large ; Ã©tirÃ©es sur 80 % d'un Ã©cran, elles Ã©taient floues. Avec de
-  vraies photos en haute dÃ©finition, il suffira de rÃ©tablir `lg:w-[80%]` dans `_home/hero-stage.tsx`.
+  sources ne font que 325 pixels de large ; étirées sur 80 % d'un écran, elles étaient floues. Avec de
+  vraies photos en haute définition, il suffira de rétablir `lg:w-[80%]` dans `_home/hero-stage.tsx`.
 
-### CoordonnÃ©es
+### Coordonnées
 
-Le numÃ©ro WhatsApp, le numÃ©ro d'appel, le quartier et le compte TikTok viennent du profil TikTok du
-salon. Ils ne sont pas Ã©crits dans le code : ils ont Ã©tÃ© saisis dans les ParamÃ¨tres de la base de
-dÃ©veloppement, et la direction devra les saisir de la mÃªme faÃ§on en production. Les horaires ne sont
-toujours pas connus : aucun n'est affichÃ©.
+Le numéro WhatsApp, le numéro d'appel, le quartier et le compte TikTok viennent du profil TikTok du
+salon. Ils ne sont pas écrits dans le code : ils ont été saisis dans les Paramètres de la base de
+développement, et la direction devra les saisir de la même façon en production. Les horaires ne sont
+toujours pas connus : aucun n'est affiché.
 
-### Performances (Lighthouse 12, mode production, mÃ©diane de trois mesures)
+### Performances (Lighthouse 12, mode production, médiane de trois mesures)
 
-| Version     | Performance | AccessibilitÃ© | Bonnes pratiques | SEO  |
+| Version     | Performance | Accessibilité | Bonnes pratiques | SEO  |
 | ----------- | ----------- | ------------- | ---------------- | ---- |
 | Mobile      | 93          | 100           | 100              | 63\* |
 | Ordinateur  | 99          | 100           | 100              | 63\* |
 
-\* Le seul point SEO en Ã©chec est voulu : la page est marquÃ©e `noindex` jusqu'Ã  la mise en production.
+\* Le seul point SEO en échec est voulu : la page est marquée `noindex` jusqu'à la mise en production.
 
-La premiÃ¨re mesure sur mobile donnait **54**. Ce qui a changÃ© :
+La première mesure sur mobile donnait **54**. Ce qui a changé :
 
-- **GSAP n'est plus dans le JavaScript initial.** Il ne sert qu'aux effets liÃ©s au dÃ©filement ; il est
-  tÃ©lÃ©chargÃ© au premier geste de la visiteuse (dÃ©filement, souris, toucher, clavier) par
-  `src/lib/gsap-lazy.ts`. Le paquet `@gsap/react`, devenu inutile, a Ã©tÃ© retirÃ©.
-- **Le fondu du diaporama est en CSS** (opacitÃ© et lente mise au point), sans JavaScript d'animation.
-- **Le diaporama dÃ©marre au premier geste**, pas pendant le chargement : rien ne change sous les yeux de
+- **GSAP n'est plus dans le JavaScript initial.** Il ne sert qu'aux effets liés au défilement ; il est
+  téléchargé au premier geste de la visiteuse (défilement, souris, toucher, clavier) par
+  `src/lib/gsap-lazy.ts`. Le paquet `@gsap/react`, devenu inutile, a été retiré.
+- **Le fondu du diaporama est en CSS** (opacité et lente mise au point), sans JavaScript d'animation.
+- **Le diaporama démarre au premier geste**, pas pendant le chargement : rien ne change sous les yeux de
   la visiteuse tant que la page se charge.
-- **La police des titres n'est plus prÃ©chargÃ©e** : ses deux fichiers (~76 Ko) passaient avant la photo
-  du Hero. Elle arrive juste aprÃ¨s, avec un repli aux mÃªmes proportions ; une seule mesure sur trois a
-  relevÃ© un lÃ©ger dÃ©calage (CLS 0,04, sous le seuil de 0,1).
-- **La photo du Hero est demandÃ©e en prioritÃ© haute.**
+- **La police des titres n'est plus préchargée** : ses deux fichiers (~76 Ko) passaient avant la photo
+  du Hero. Elle arrive juste après, avec un repli aux mêmes proportions ; une seule mesure sur trois a
+  relevé un léger décalage (CLS 0,04, sous le seuil de 0,1).
+- **La photo du Hero est demandée en priorité haute.**
 
-Les mesures varient fortement sur la machine de dÃ©veloppement (de 53 Ã  93 sur mobile pour le mÃªme
-code), car Docker, l'API et le serveur web tournent en mÃªme temps. Ã€ refaire sur l'hÃ©bergement rÃ©el.
+Les mesures varient fortement sur la machine de développement (de 53 à 93 sur mobile pour le même
+code), car Docker, l'API et le serveur web tournent en même temps. À refaire sur l'hébergement réel.
 
-## 14. Planche 04 : nouvelle rÃ©fÃ©rence (13 dÃ©cembre 2026)
+## 14. Planche 04 : nouvelle référence (13 décembre 2026)
 
 La planche `docs/maquettes/04-planche-plateforme.jpg` couvre tout le projet : les six pages
-publiques (Accueil, Prestations, Galerie, **Produits**, Le salon, Contact / RÃ©servation), la
-connexion, l'espace rÃ©ception et le tableau de bord de la direction. **Elle remplace les maquettes
-01 Ã  03** quand elles divergent ; ce que la planche ne montre pas (bas de l'accueil, versions
-mobiles) reprend les maquettes prÃ©cÃ©dentes.
+publiques (Accueil, Prestations, Galerie, **Produits**, Le salon, Contact / Réservation), la
+connexion, l'espace réception et le tableau de bord de la direction. **Elle remplace les maquettes
+01 à 03** quand elles divergent ; ce que la planche ne montre pas (bas de l'accueil, versions
+mobiles) reprend les maquettes précédentes.
 
-Les chiffres, tarifs, durÃ©es, produits, prÃ©noms et statistiques de la planche sont des exemples
-de mise en page : **rien n'en est recopiÃ©**. Tout vient des ParamÃ¨tres et des donnÃ©es saisies par le
+Les chiffres, tarifs, durées, produits, prénoms et statistiques de la planche sont des exemples
+de mise en page : **rien n'en est recopié**. Tout vient des Paramètres et des données saisies par le
 salon.
 
-### Accueil alignÃ© sur la planche
+### Accueil aligné sur la planche
 
-- Menu : **Produits** ajoutÃ© entre Prestations et Galerie (page en prÃ©paration).
-- En-tÃªte : bouton Â« RÃ©server Â» **dorÃ©** (texte blanc sur `gold-deep`, contraste 5,3).
-- Barre du haut : l'adresse complÃ¨te (Â« AngrÃ© CHU, Cocody, Abidjan Â») ; le quartier seul sur mobile.
-- Hero : surtitre Â« Salon de beautÃ© Â», boutons Â« DÃ©couvrir nos prestations Â» et Â« RÃ©server sur
-  WhatsApp Â» cÃ´te Ã  cÃ´te, **portrait de cliente en tresses** Ã  droite (46 % de la largeur, Ã  cause de la
-  dÃ©finition des photos). Une seule vue : le diaporama reste prÃªt si une seconde photo est ajoutÃ©e
+- Menu : **Produits** ajouté entre Prestations et Galerie (page en préparation).
+- En-tête : bouton « Réserver » **doré** (texte blanc sur `gold-deep`, contraste 5,3).
+- Barre du haut : l'adresse complète (« Angré CHU, Cocody, Abidjan ») ; le quartier seul sur mobile.
+- Hero : surtitre « Salon de beauté », boutons « Découvrir nos prestations » et « Réserver sur
+  WhatsApp » côte à côte, **portrait de cliente en tresses** à droite (46 % de la largeur, à cause de la
+  définition des photos). Une seule vue : le diaporama reste prêt si une seconde photo est ajoutée
   dans `_home/hero-slides.ts`.
-- **RÃ©assurance juste sous le Hero**, avec les quatre libellÃ©s de la planche.
-- Â« Nos expertises beautÃ© Â», puis **Â« Un salon pensÃ© pour votre bien-Ãªtre Â»** (bandeau sable, photo
-  de l'intÃ©rieur Ã  gauche). La citation des maquettes prÃ©cÃ©dentes est retirÃ©e.
-- Une mÃªme photo n'apparaÃ®t pas deux fois dans le haut de page : la carte Tresses afro et l'aperÃ§u
-  de la galerie ont Ã©tÃ© rÃ©attribuÃ©s.
+- **Réassurance juste sous le Hero**, avec les quatre libellés de la planche.
+- « Nos expertises beauté », puis **« Un salon pensé pour votre bien-être »** (bandeau sable, photo
+  de l'intérieur à gauche). La citation des maquettes précédentes est retirée.
+- Une même photo n'apparaît pas deux fois dans le haut de page : la carte Tresses afro et l'aperçu
+  de la galerie ont été réattribués.
 
-## 15. Page Prestations et catalogue (13 dÃ©cembre 2026)
+## 15. Page Prestations et catalogue (13 décembre 2026)
 
-**Page publique** (planche 04) : titre Â« Nos prestations Â» et sa phrase, filtres en pastilles
+**Page publique** (planche 04) : titre « Nos prestations » et sa phrase, filtres en pastilles
 (Toutes, Tresses afro, Perruques, Onglerie, Enfants), puis une carte par famille : photo, nom,
-description, Â« Ã€ partir deâ€¦ Â» (plus petit tarif saisi), Ã©tendue des durÃ©es et bouton Â« RÃ©server Â».
-Sous les cartes, **le dÃ©tail des tarifs**, prestation par prestation, chacune avec son propre lien de
-rÃ©servation.
+description, « À partir de… » (plus petit tarif saisi), étendue des durées et bouton « Réserver ».
+Sous les cartes, **le détail des tarifs**, prestation par prestation, chacune avec son propre lien de
+réservation.
 
 - Deux colonnes de cartes sur mobile, comme la planche ; quatre sur ordinateur.
-- Une famille choisie s'affiche avec sa carte Ã  gauche et ses tarifs Ã  droite. Le filtre suit
-  l'ancre de l'adresse : `/prestations#onglerie` (les cartes de l'accueil y mÃ¨nent).
-- Â« RÃ©server Â» ouvre WhatsApp avec un message qui **nomme la prestation** (Â« â€¦ pour : Pose de gel
-  (Onglerie) Â»), ou la page Contact si le numÃ©ro n'est pas renseignÃ©.
-- Tarif selon son mode : prix fixe, Â« Ã€ partir de Â», fourchette, Â« Sur devis Â».
-- **Rien n'est inventÃ©** : sans prestation saisie, la carte indique Â« Tarifs sur demande, selon votre
-  projet Â» et n'affiche ni prix ni durÃ©e. Les exemples de la planche (5 000 F, 1 h â€“ 4 hâ€¦) ne sont pas
+- Une famille choisie s'affiche avec sa carte à gauche et ses tarifs à droite. Le filtre suit
+  l'ancre de l'adresse : `/prestations#onglerie` (les cartes de l'accueil y mènent).
+- « Réserver » ouvre WhatsApp avec un message qui **nomme la prestation** (« … pour : Pose de gel
+  (Onglerie) »), ou la page Contact si le numéro n'est pas renseigné.
+- Tarif selon son mode : prix fixe, « À partir de », fourchette, « Sur devis ».
+- **Rien n'est inventé** : sans prestation saisie, la carte indique « Tarifs sur demande, selon votre
+  projet » et n'affiche ni prix ni durée. Les exemples de la planche (5 000 F, 1 h – 4 h…) ne sont pas
   repris.
-- Si l'API ne rÃ©pond pas, les quatre familles restent prÃ©sentÃ©es, sans tarif.
+- Si l'API ne répond pas, les quatre familles restent présentées, sans tarif.
 
-**Gestion** : rubrique **Prestations** dans l'espace de la direction (crÃ©ation et modification des
-familles et prestations) et, en lecture seule, dans celui de la rÃ©ception. Les quatre familles des
-maquettes sont crÃ©Ã©es par une migration, sans description ni tarif ; tout est modifiable. Une
-modification de tarif garde l'avant et l'aprÃ¨s dans le journal d'audit.
+**Gestion** : rubrique **Prestations** dans l'espace de la direction (création et modification des
+familles et prestations) et, en lecture seule, dans celui de la réception. Les quatre familles des
+maquettes sont créées par une migration, sans description ni tarif ; tout est modifiable. Une
+modification de tarif garde l'avant et l'après dans le journal d'audit.
 
-**Ã‰cart Ã  connaÃ®tre** : la planche Ã©crit les montants Â« 5 000 F Â» ; le site Ã©crit Â« 5 000 FCFA Â», plus
-explicite pour une devise imposÃ©e par le cahier des charges.
+**Écart à connaître** : la planche écrit les montants « 5 000 F » ; le site écrit « 5 000 FCFA », plus
+explicite pour une devise imposée par le cahier des charges.
 
-## 16. Page Galerie (13 dÃ©cembre 2026)
+## 16. Page Galerie (13 décembre 2026)
 
-**Planche 04** : titre Â« Galerie beautÃ© Â», phrase d'accroche, filtres en pastilles (les mÃªmes que
-Prestations), grille de rÃ©alisations.
+**Planche 04** : titre « Galerie beauté », phrase d'accroche, filtres en pastilles (les mêmes que
+Prestations), grille de réalisations.
 
-- **Grille maÃ§onnÃ©e** : chaque photo garde son format (deux colonnes sur mobile, trois sur
+- **Grille maçonnée** : chaque photo garde son format (deux colonnes sur mobile, trois sur
   ordinateur), au lieu de cases toutes identiques qui recadreraient les coiffures.
-- **Agrandissement** au clic : famille, numÃ©ro, description ; Â« PrÃ©cÃ©dente Â» / Â« Suivante Â», flÃ¨ches
-  du clavier, Ã‰chap pour fermer, retour sur la photo d'origine. Hauteur limitÃ©e, car les images
-  viennent de vidÃ©os et deviennent floues si on les agrandit trop.
-- **Filtre dans l'adresse** : `/galerie#onglerie` ouvre la page dÃ©jÃ  filtrÃ©e ; une famille sans photo
-  (Perruques pour l'instant) affiche Â« Photos Ã  venir Â» et renvoie vers ses prestations.
-- **Appel final** : Â« Une coiffure vous plaÃ®t ? Â», bouton WhatsApp.
-- Pastilles et filtre par ancre sont dÃ©sormais **partagÃ©s** avec la page Prestations
+- **Agrandissement** au clic : famille, numéro, description ; « Précédente » / « Suivante », flèches
+  du clavier, Échap pour fermer, retour sur la photo d'origine. Hauteur limitée, car les images
+  viennent de vidéos et deviennent floues si on les agrandit trop.
+- **Filtre dans l'adresse** : `/galerie#onglerie` ouvre la page déjà filtrée ; une famille sans photo
+  (Perruques pour l'instant) affiche « Photos à venir » et renvoie vers ses prestations.
+- **Appel final** : « Une coiffure vous plaît ? », bouton WhatsApp.
+- Pastilles et filtre par ancre sont désormais **partagés** avec la page Prestations
   (`_components/filter-chips.tsx`, `lib/use-hash-filter.ts`).
 
-**Photos** : les sept rÃ©alisations tirÃ©es des vidÃ©os, dont une nouvelle (vanilles, de dos). Elles sont
-listÃ©es dans `src/content/gallery.ts`. Les photos de l'intÃ©rieur du salon n'y figurent pas : elles
-iront sur la page Â« Le salon Â». L'ajout de photos depuis l'espace de gestion demandera un stockage de
-fichiers ; il est prÃ©vu plus tard.
+**Photos** : les sept réalisations tirées des vidéos, dont une nouvelle (vanilles, de dos). Elles sont
+listées dans `src/content/gallery.ts`. Les photos de l'intérieur du salon n'y figurent pas : elles
+iront sur la page « Le salon ». L'ajout de photos depuis l'espace de gestion demandera un stockage de
+fichiers ; il est prévu plus tard.
 
-## 17. Page Le salon (13 dÃ©cembre 2026)
+## 17. Page Le salon (13 décembre 2026)
 
-**Planche 04** : titre Â« Le salon Â» et sa phrase, photo du lieu, Â« Notre univers Â» avec ses trois
-valeurs (Confort, HygiÃ¨ne, Professionnalisme), Â« Notre Ã©quipe Â». Textes repris de la planche.
+**Planche 04** : titre « Le salon » et sa phrase, photo du lieu, « Notre univers » avec ses trois
+valeurs (Confort, Hygiène, Professionnalisme), « Notre équipe ». Textes repris de la planche.
 
 - **Trois photos au lieu d'une grande** : la planche montre une photo panoramique ; nos images de
-  l'intÃ©rieur viennent des vidÃ©os (portrait, basse dÃ©finition) et seraient floues agrandies. Elles
-  sont donc prÃ©sentÃ©es cÃ´te Ã  cÃ´te, Ã  leur taille rÃ©elle, avec leur lÃ©gende (onglerie, pÃ©dicure, coin
-  dÃ©tente). Sur mobile : la premiÃ¨re en largeur, les deux autres dessous.
-- **Notre Ã©quipe** : emplacement Â« Photo Ã  venir Â» tant qu'il n'y a pas de photo de l'Ã©quipe (avec
-  son accord). Aucun prÃ©nom ni chiffre.
-- **Ajout** : Â« Venez nous rendre visite Â» avec l'adresse saisie dans les paramÃ¨tres, le bouton de
-  rÃ©servation et Â« ItinÃ©raire Â» si un lien Google Maps est renseignÃ©.
-- Mobile : Â« Profession-nalisme Â» se coupe proprement dans sa petite carte.
+  l'intérieur viennent des vidéos (portrait, basse définition) et seraient floues agrandies. Elles
+  sont donc présentées côte à côte, à leur taille réelle, avec leur légende (onglerie, pédicure, coin
+  détente). Sur mobile : la première en largeur, les deux autres dessous.
+- **Notre équipe** : emplacement « Photo à venir » tant qu'il n'y a pas de photo de l'équipe (avec
+  son accord). Aucun prénom ni chiffre.
+- **Ajout** : « Venez nous rendre visite » avec l'adresse saisie dans les paramètres, le bouton de
+  réservation et « Itinéraire » si un lien Google Maps est renseigné.
+- Mobile : « Profession-nalisme » se coupe proprement dans sa petite carte.
 
-## 18. Contact et demande de rendez-vous (13 dÃ©cembre 2026)
+## 18. Contact et demande de rendez-vous (13 décembre 2026)
 
-**Page Contact (planche 04)** : Â« Contactez-nous Â» et sa phrase, liste WhatsApp (rÃ©ponse rapide),
-TÃ©lÃ©phone (nous appeler), Adresse et Horaires, chacune n'apparaissant que si l'information est
-saisie dans les ParamÃ¨tres. Ã€ cÃ´tÃ©, une carte Â« Ouvrir le plan Â» qui ouvre Google Maps (lien saisi, ou
-recherche de l'adresse) : pas de carte intÃ©grÃ©e, qui chargerait un service tiers Ã  chaque visite.
+**Page Contact (planche 04)** : « Contactez-nous » et sa phrase, liste WhatsApp (réponse rapide),
+Téléphone (nous appeler), Adresse et Horaires, chacune n'apparaissant que si l'information est
+saisie dans les Paramètres. À côté, une carte « Ouvrir le plan » qui ouvre Google Maps (lien saisi, ou
+recherche de l'adresse) : pas de carte intégrée, qui chargerait un service tiers à chaque visite.
 
-**Prendre rendez-vous** (le bouton de la planche devient un formulaire sur la mÃªme page) :
-prÃ©nom, nom facultatif, tÃ©lÃ©phone, prestation (familles et prestations saisies, ou Â« je ne sais pas
-encore Â»), date souhaitÃ©e, moment de la journÃ©e, message.
+**Prendre rendez-vous** (le bouton de la planche devient un formulaire sur la même page) :
+prénom, nom facultatif, téléphone, prestation (familles et prestations saisies, ou « je ne sais pas
+encore »), date souhaitée, moment de la journée, message.
 
-- **Aucune disponibilitÃ© affichÃ©e, aucun crÃ©neau promis.** La demande est enregistrÃ©e au statut
-  Â« demandÃ© Â», sans heure ; l'Ã©cran de confirmation le dit : Â« Ce n'est pas encore un rendez-vous
-  confirmÃ© Â». Une rÃ©fÃ©rence est donnÃ©e (RDV-2026-00001), puis le bouton Â« Envoyer sur WhatsApp Â»
-  ouvre la conversation avec le salon, rÃ©capitulatif prÃ©rempli. Sans numÃ©ro WhatsApp saisi, pas de
+- **Aucune disponibilité affichée, aucun créneau promis.** La demande est enregistrée au statut
+  « demandé », sans heure ; l'écran de confirmation le dit : « Ce n'est pas encore un rendez-vous
+  confirmé ». Une référence est donnée (RDV-2026-00001), puis le bouton « Envoyer sur WhatsApp »
+  ouvre la conversation avec le salon, récapitulatif prérempli. Sans numéro WhatsApp saisi, pas de
   bouton.
-- **Fiche cliente sans doublon** : retrouvÃ©e par son numÃ©ro (normalisÃ© +225â€¦), crÃ©Ã©e sinon ; un
-  formulaire public ne modifie jamais une fiche existante, et la rÃ©ponse est la mÃªme dans les deux
-  cas (rien ne rÃ©vÃ¨le qu'un numÃ©ro est connu).
-- **Protections** : jeton CSRF, champ piÃ¨ge anti-robots, 5 envois par quart d'heure et par adresse
+- **Fiche cliente sans doublon** : retrouvée par son numéro (normalisé +225…), créée sinon ; un
+  formulaire public ne modifie jamais une fiche existante, et la réponse est la même dans les deux
+  cas (rien ne révèle qu'un numéro est connu).
+- **Protections** : jeton CSRF, champ piège anti-robots, 5 envois par quart d'heure et par adresse
   IP (`PUBLIC_FORM_RATE_LIMIT`), date entre aujourd'hui (fuseau du salon) et six mois.
-- **Traces** : journal d'audit (action publique, sans auteur), notification pour la rÃ©ception, lien
-  WhatsApp conservÃ©.
+- **Traces** : journal d'audit (action publique, sans auteur), notification pour la réception, lien
+  WhatsApp conservé.
 
-**Espaces de gestion** : rubrique Â« Demandes Â» (rÃ©ception et direction) : qui a demandÃ© quoi,
-quand, avec appel ou rÃ©ponse WhatsApp en un geste. La confirmation d'un crÃ©neau se fera dans le
-planning de l'espace rÃ©ception.
+**Espaces de gestion** : rubrique « Demandes » (réception et direction) : qui a demandé quoi,
+quand, avec appel ou réponse WhatsApp en un geste. La confirmation d'un créneau se fera dans le
+planning de l'espace réception.
 
-**ModÃ¨le de donnÃ©es** : colonne `appointments.requestedLabel` pour une demande portant sur une
-famille sans prestation prÃ©cise (le catalogue peut Ãªtre vide).
+**Modèle de données** : colonne `appointments.requestedLabel` pour une demande portant sur une
+famille sans prestation précise (le catalogue peut être vide).
+
+## 19. Produits, panier et commande (14 décembre 2026)
+
+**Page Produits (planche 04)** : « Nos produits » et sa phrase, pastilles « Tout » puis une par
+catégorie (lien direct `/produits#slug`), cartes produit : visuel, nom, description courte, prix,
+bouton doré « Ajouter » qui devient un sélecteur de quantité (1 à 20). Un produit épuisé reste
+visible mais n'est plus commandable. La barre « Panier (n) · total · Commander sur WhatsApp » de la
+planche apparaît en bas d'écran dès le premier article.
+
+- **Aucun produit inventé** : le catalogue est vide tant que le salon ne l'a pas saisi ; la page dit
+  alors « La boutique arrive bientôt » avec un bouton de contact.
+- **Visuels** : emplacement « Photo à venir » au nom du produit. L'ajout de photos demande un
+  stockage de fichiers, prévu plus tard.
+- **Panier** : gardé dans le navigateur (identifiants et quantités seulement). Prix et disponibilité
+  viennent toujours du catalogue affiché, et le serveur les relit à la commande.
+- **Commande** : récapitulatif modifiable, prénom, nom facultatif, téléphone, précision ; retrait au
+  salon, ou livraison seulement si elle est activée dans les Paramètres (frais saisis, sinon « à
+  convenir »). La commande est enregistrée (CMD-2026-00001) au statut « en attente », puis
+  « Envoyer sur WhatsApp » ouvre la conversation avec le détail. Le texte précise que le salon
+  confirme la disponibilité avant tout paiement : aucune fausse confirmation.
+- **Stock** : non réservé à la commande ; il le sera à la confirmation par le salon (étape
+  réception).
+
+**Espaces de gestion** :
+- « Produits » : catégories, produits (prix de vente, prix d'achat visible par la direction seule,
+  suivi du stock, alerte stock bas, visibilité), mouvements de stock (entrée, perte avec motif,
+  inventaire). La réception consulte le catalogue et saisit les mouvements, sans modifier les prix.
+- « Commandes » : commandes reçues du site, avec appel et réponse WhatsApp.

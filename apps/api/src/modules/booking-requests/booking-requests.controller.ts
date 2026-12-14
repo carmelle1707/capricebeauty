@@ -3,13 +3,9 @@ import { Throttle } from '@nestjs/throttler';
 import type { BookingRequestDto, BookingRequestResultDto } from '@caprice/types';
 import { type BookingRequestInput, bookingRequestSchema } from '@caprice/validation';
 import { Public, RequirePermissions } from '../../common/decorators.js';
+import { PUBLIC_FORM_LIMIT } from '../../common/public-intake.js';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe.js';
 import { BookingRequestsService } from './booking-requests.service.js';
-
-/** Demandes publiques : 5 envois par quart d'heure et par adresse IP (réglable). */
-const PUBLIC_LIMIT = {
-  default: { limit: () => Number(process.env.PUBLIC_FORM_RATE_LIMIT ?? 5), ttl: 15 * 60_000 },
-};
 
 @Controller()
 export class BookingRequestsController {
@@ -18,7 +14,7 @@ export class BookingRequestsController {
   @Post('public/booking-requests')
   @Public()
   @HttpCode(201)
-  @Throttle(PUBLIC_LIMIT)
+  @Throttle(PUBLIC_FORM_LIMIT)
   create(
     @Body(new ZodValidationPipe(bookingRequestSchema)) body: BookingRequestInput,
   ): Promise<BookingRequestResultDto> {

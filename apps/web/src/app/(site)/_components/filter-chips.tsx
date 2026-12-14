@@ -2,17 +2,20 @@
 
 import { ALL_FILTER } from '@/lib/use-hash-filter';
 
-/** Pastilles de filtre des pages Prestations et Galerie (planche 04). */
+/** Pastilles de filtre des pages Prestations, Galerie et Produits (planche 04). */
 export function FilterChips({
   options,
   active,
   onSelect,
   label,
+  allLabel = 'Toutes',
 }: {
   options: readonly { slug: string; label: string }[];
   active: string;
   onSelect: (slug: string) => void;
   label: string;
+  /** Libellé de la pastille « tout afficher » (« Tout » sur la page Produits). */
+  allLabel?: string;
 }) {
   return (
     <div
@@ -20,7 +23,7 @@ export function FilterChips({
       aria-label={label}
       className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 lg:mt-10 [&::-webkit-scrollbar]:hidden"
     >
-      {[{ slug: ALL_FILTER, label: 'Toutes' }, ...options].map((option) => {
+      {[{ slug: ALL_FILTER, label: allLabel }, ...options].map((option) => {
         const pressed = active === option.slug;
         return (
           <button

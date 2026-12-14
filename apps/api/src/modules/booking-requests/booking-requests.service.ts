@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { BookingRequestDto, BookingRequestResultDto } from '@caprice/types';
 import {
   addDays,
@@ -6,20 +6,15 @@ import {
   type BookingRequestInput,
   salonClock,
   TIME_PREFERENCE_LABELS,
-  toWhatsAppNumber,
 } from '@caprice/validation';
-import { Prisma } from '../../generated/prisma/client.js';
+import {
+  fieldError,
+  findOrCreateCustomerByPhone,
+  nextDocumentNumber,
+  whatsAppLink,
+} from '../../common/public-intake.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
-
-type Tx = Prisma.TransactionClient;
-
-const fieldError = (field: string, message: string) =>
-  new BadRequestException({
-    code: 'VALIDATION_ERROR',
-    message: 'Certaines informations sont invalides.',
-    details: [{ path: field, message }],
-  });
 
 /** « lundi 15 décembre » : la date telle que la cliente l'a choisie. */
 function frenchDate(date: string): string {
@@ -65,8 +60,8 @@ export class BookingRequestsService {
       input.timePreference === 'ANY' ? null : TIME_PREFERENCE_LABELS[input.timePreference];
 
     const appointment = await this.prisma.$transaction(async (tx) => {
-      const customerId = await this.findOrCreateCustomer(tx, input);
-      const number = await this.nextNumber(tx, Number(today.slice(0, 4)));
+      const customerId = await findOrCreateCustomerByPhone(tx, input);
+      const number = await nextDocumentNumber(tx, 'RDV', Number(today.slice(0, 4)));
 
       const created = await tx.appointment.create({
         data: {
@@ -128,7 +123,7 @@ export class BookingRequestsService {
         `Nom : ${[input.firstName, input.lastName].filter(Boolean).join(' ')}`,
       ].filter(Boolean);
       const body = lines.join('\n');
-      whatsappUrl = `https://wa.me/${toWhatsAppNumber(settings.whatsappE164)}?text=${encodeURIComponent(body)}`;
+      whatsappUrl = whatsAppLink(settings.whatsappE164, body);
 
       await this.prisma.whatsAppMessageLog.create({
         data: {
@@ -194,39 +189,5 @@ export class BookingRequestsService {
       return { service: null, label: `${family.name} (prestation à préciser)` };
     }
     return { service: null, label: 'À préciser' };
-  }
-
-  /**
-   * Fiche cliente par numéro (clé anti-doublon). Une fiche fusionnée renvoie vers la fiche
-   * qui l'a absorbée. Une fiche existante n'est jamais modifiée par un formulaire public :
-   * la réception garde la main sur le nom enregistré.
-   */
-  private async findOrCreateCustomer(tx: Tx, input: BookingRequestInput): Promise<string> {
-    // Deux demandes simultanées avec le même numéro : la contrainte d'unicité tranche
-    // (ON CONFLICT DO NOTHING), puis les deux lisent la même fiche.
-    await tx.customer.createMany({
-      data: [
-        {
-          firstName: input.firstName,
-          lastName: input.lastName,
-          phone: input.phone,
-          phoneE164: input.phone,
-          whatsappE164: input.phone,
-          source: 'WEBSITE',
-        },
-      ],
-      skipDuplicates: true,
-    });
-    const customer = await tx.customer.findUniqueOrThrow({ where: { phoneE164: input.phone } });
-    return customer.mergedIntoId ?? customer.id;
-  }
-
-  /** Numéro lisible et sans trou : RDV-2026-00001 (compteur verrouillé par la transaction). */
-  private async nextNumber(tx: Tx, year: number): Promise<string> {
-    const [row] = await tx.$queryRaw<{ lastValue: number }[]>`
-      INSERT INTO document_sequences ("key", "year", "lastValue") VALUES ('RDV', ${year}, 1)
-      ON CONFLICT ("key", "year") DO UPDATE SET "lastValue" = document_sequences."lastValue" + 1
-      RETURNING "lastValue"`;
-    return `RDV-${year}-${String(row!.lastValue).padStart(5, '0')}`;
   }
 }

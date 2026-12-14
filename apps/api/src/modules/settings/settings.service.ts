@@ -127,6 +127,8 @@ export class SettingsService {
       currency: s.currency,
       timezone: s.timezone,
       locale: s.locale,
+      deliveryEnabled: s.deliveryEnabled,
+      defaultDeliveryFee: s.deliveryEnabled ? s.defaultDeliveryFee : null,
       openingHours: s.openingHours,
       closures: s.closures.filter((c) => c.date >= today),
     };

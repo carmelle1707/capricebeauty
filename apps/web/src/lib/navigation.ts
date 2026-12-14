@@ -27,9 +27,19 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
       description: 'Demandes de rendez-vous reçues du site',
     },
     {
+      href: '/direction/commandes',
+      label: 'Commandes',
+      description: 'Commandes de produits reçues du site',
+    },
+    {
       href: '/direction/prestations',
       label: 'Prestations',
       description: 'Familles, tarifs et durées affichés sur le site',
+    },
+    {
+      href: '/direction/produits',
+      label: 'Produits',
+      description: 'Catalogue, prix, stock et visibilité sur le site',
     },
     {
       href: '/direction/equipe',
@@ -49,9 +59,19 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
       description: 'Demandes de rendez-vous du site, à rappeler',
     },
     {
+      href: '/reception/commandes',
+      label: 'Commandes',
+      description: 'Commandes de produits du site, à préparer',
+    },
+    {
       href: '/reception/prestations',
       label: 'Prestations',
       description: 'Tarifs et durées à jour, pour répondre aux clientes',
+    },
+    {
+      href: '/reception/produits',
+      label: 'Produits',
+      description: 'Prix et stock, entrées et inventaires',
     },
   ],
   SUPER_ADMIN: [

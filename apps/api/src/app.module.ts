@@ -15,6 +15,7 @@ import { ReportsModule } from './modules/reports/reports.module.js';
 import { AppointmentsModule } from './modules/appointments/appointments.module.js';
 import { CashModule } from './modules/cash/cash.module.js';
 import { CustomersModule } from './modules/customers/customers.module.js';
+import { EmployeesModule } from './modules/employees/employees.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ServicesModule } from './modules/services/services.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
@@ -43,6 +44,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AppointmentsModule,
     CashModule,
     CustomersModule,
+    EmployeesModule,
     HealthModule,
   ],
   providers: [

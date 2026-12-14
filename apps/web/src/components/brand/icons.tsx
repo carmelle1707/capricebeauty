@@ -280,6 +280,16 @@ export function TeamIcon(props: IconProps) {
   );
 }
 
+/** Comptes de connexion : une clé. */
+export function KeyIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="8" cy="15" r="3.5" />
+      <path d="M10.5 12.5 19 4M15.5 7.5l2.5 2.5M13.5 9.5l2 2" />
+    </Icon>
+  );
+}
+
 /** Fiches clientes : une fiche cartonnée avec un portrait. */
 export function ClientIcon(props: IconProps) {
   return (

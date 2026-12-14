@@ -13,3 +13,4 @@ export * from './appointments.js';
 export * from './today.js';
 export * from './cash.js';
 export * from './customers.js';
+export * from './employees.js';

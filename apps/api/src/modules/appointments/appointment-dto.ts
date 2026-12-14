@@ -4,7 +4,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 /** Relations nécessaires à l'affichage d'un rendez-vous dans les espaces de gestion. */
 export const APPOINTMENT_INCLUDE = {
   customer: { select: { id: true, firstName: true, lastName: true, phoneE164: true } },
-  employee: { select: { displayName: true } },
+  employee: { select: { id: true, displayName: true, color: true } },
   items: {
     orderBy: { position: 'asc' },
     select: { serviceId: true, serviceNameSnapshot: true, priceSnapshot: true },
@@ -34,6 +34,8 @@ export function toAppointmentDto(row: AppointmentRow): TodayAppointmentDto {
     subject:
       row.items.map((i) => i.serviceNameSnapshot).join(', ') || row.requestedLabel || 'À préciser',
     employee: row.employee?.displayName ?? null,
+    employeeId: row.employee?.id ?? null,
+    employeeColor: row.employee?.color ?? null,
     services: row.items.map((i) => ({
       id: i.serviceId,
       name: i.serviceNameSnapshot,

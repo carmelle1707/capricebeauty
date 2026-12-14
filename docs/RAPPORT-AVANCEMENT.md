@@ -7,9 +7,10 @@ _État au 14 décembre 2026. Tout ce qui est listé comme « fait » est poussé
 
 Le **site public est complet** (7 pages fidèles à la planche 04, animations GSAP, ruban 3D) et les
 **espaces de gestion fonctionnent** pour la patronne et la réception (connexion, rendez-vous,
-demandes, commandes, **caisse**, prestations, produits et stock, personnel, paramètres, tableau de
-bord avec le **chiffre d'affaires réellement encaissé**). Avant une mise en service, il manque
-surtout les fiches clientes, le personnel et la mise en ligne.
+demandes, commandes, **caisse**, clientes, prestations, produits et stock, **personnel**, paramètres,
+tableau de bord avec le **chiffre d'affaires réellement encaissé**). Une coiffeuse ne peut plus avoir
+deux rendez-vous en même temps. Avant une mise en service, il manque surtout la suite du parcours
+des commandes, les dépenses et la mise en ligne.
 
 ## 2. Ce qui est fait
 
@@ -39,13 +40,14 @@ Revérifié ce soir : le ruban 3D s'affiche bien.
 | Accueil / Tableau de bord | ✅ | ✅ | « Bonjour, … », activité du jour, encaissé aujourd'hui, rendez-vous du jour |
 | Synthèse « Activité du salon » | ✅ | — | 7/30/90 jours : chiffre d'affaires encaissé (reçu, remboursé, net, par moyen), encaissé par jour, prestations terminées, clientes reçues, commandes, annulations, prestations les plus réalisées, stock à réapprovisionner |
 | Caisse | ✅ | ✅ | Tickets (prestations, produits, remise), encaissements partiels, acomptes, remboursements (patronne), annulations avec motif, totaux du jour par moyen de paiement, **clôture du soir** (fond de caisse, espèces comptées, écart expliqué, journée figée) |
-| Rendez-vous | ✅ | ✅ | Acompte et passage en caisse depuis le planning ; planning par jour, nouveau rendez-vous (téléphone, sur place…), arrivée → en cours → terminé, absente, annulation avec motif |
+| Rendez-vous | ✅ | ✅ | Acompte et passage en caisse depuis le planning ; planning par jour, nouveau rendez-vous (téléphone, sur place…), **coiffeuse attribuée** (filtre par personne, chevauchements et absences refusés), arrivée → en cours → terminé, absente, annulation avec motif |
 | Clientes | ✅ | ✅ | Recherche (nom, e-mail, numéro), fiche avec notes et historique (rendez-vous, tickets, commandes, réglé, reste à payer), doublons proposés avant création, fusion avec motif (patronne seule si la fiche a des paiements) |
 | Demandes | ✅ | ✅ | Demandes du site : planifier le créneau convenu, refuser avec motif, appeler, répondre sur WhatsApp |
 | Commandes | ✅ | ✅ | Commandes reçues du site |
 | Prestations | ✅ (modifier) | ✅ (consulter) | Familles, tarifs, durées, visibilité sur le site |
 | Produits & stock | ✅ | ✅ | Catalogue, prix d'achat (patronne seule), entrées, pertes, inventaires |
-| Personnel | ✅ | — | Comptes de la réception, liens d'activation, désactivation |
+| Personnel | ✅ | ✅ (absences) | Fiches de l'équipe (poste, téléphone, couleur sur le planning, départ), absences sur des journées entières, rendez-vous à réattribuer signalés |
+| Comptes | ✅ | — | Comptes de la réception, liens d'activation, désactivation |
 | Paramètres | ✅ | — | Coordonnées, WhatsApp, réseaux, horaires, fermetures, livraison, moyens de paiement, règles de caisse (remise maximale de la réception, annulations) |
 
 **Sécurité** : mots de passe chiffrés (argon2id), sessions renouvelées, protection CSRF, blocage
@@ -54,7 +56,7 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 
 ### Qualité
 
-- **Tests automatiques** : 126 sur les règles de validation, 105 sur l'API (dont des tests sur une
+- **Tests automatiques** : 131 sur les règles de validation, 107 sur l'API (dont des tests sur une
   vraie base PostgreSQL : droits par rôle, parcours des rendez-vous, stock, commandes, caisse…).
 - **CI GitHub** verte à chaque étape poussée.
 - Chaque écran vérifié dans le navigateur sur ordinateur (1440 px) et mobile (375 px), données de
@@ -62,15 +64,14 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 
 ## 3. Ce qui reste à faire (par ordre d'importance)
 
-1. **Personnel (fiches employées)** — affectation d'une coiffeuse à un rendez-vous. La base bloque
-   déjà deux rendez-vous qui se chevauchent pour la même employée, mais ce blocage ne s'appliquera
-   qu'une fois les employées affectées.
-2. **Commandes : suite du parcours** — confirmer, préparer, remettre, avec réservation puis sortie
+1. **Commandes : suite du parcours** — confirmer, préparer, remettre, avec réservation puis sortie
    du stock.
-3. **Dépenses et rapports exportables** (patronne). Les petites dépenses payées en espèces entreront alors dans l'attendu de la clôture.
-4. **Ajout de photos depuis l'espace de gestion** — demande un espace de stockage de fichiers ;
+2. **Dépenses et rapports exportables** (patronne). Les petites dépenses payées en espèces entreront alors dans l'attendu de la clôture.
+3. **Ajout de photos depuis l'espace de gestion** — demande un espace de stockage de fichiers ;
    aujourd'hui les photos sont dans le code.
-5. **Mise en ligne** — hébergement, nom de domaine, sauvegardes, retrait du `noindex`.
+4. **Mise en ligne** — hébergement, nom de domaine, sauvegardes, retrait du `noindex`.
+5. **Horaires de travail et compétences** du personnel (qui fait quoi, quels jours), pour proposer
+   d'office la bonne personne.
 6. **WhatsApp Business officiel** (messages automatiques) — phase ultérieure ; aujourd'hui les
    liens WhatsApp avec message prérempli fonctionnent.
 
@@ -119,4 +120,5 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `0271d9e` | Tableau de bord de la patronne |
 | `e513ff4` | Caisse : tickets, encaissements, acomptes, remboursements, chiffre d'affaires |
 | `fccd510` | Clôture de caisse : fond, espèces comptées, écart expliqué, journée figée |
-| (ce commit) | Fiches clientes : recherche, fiche et historique, doublons, fusion |
+| `31d9158` | Fiches clientes : recherche, fiche et historique, doublons, fusion |
+| (ce commit) | Personnel : fiches, couleurs, absences, attribution des rendez-vous, chevauchements bloqués |

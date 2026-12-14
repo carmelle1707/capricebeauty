@@ -11,7 +11,7 @@ describe('rendez-vous', () => {
   it('accepte un créneau valide et convertit la durée', () => {
     expect(
       scheduleAppointmentSchema.parse({ date: '2026-12-15', time: '09:30', durationMinutes: '90' }),
-    ).toEqual({ date: '2026-12-15', time: '09:30', durationMinutes: 90 });
+    ).toEqual({ date: '2026-12-15', time: '09:30', durationMinutes: 90, employeeId: null });
   });
 
   it('refuse une heure ou une durée invalides', () => {

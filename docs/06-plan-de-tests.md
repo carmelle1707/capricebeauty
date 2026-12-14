@@ -36,10 +36,20 @@
 
 ### Rendez-vous
 
-- [ ] Confirmation sur un créneau qui chevauche → `409 APPOINTMENT_CONFLICT`.
+- [x] Création ou attribution sur un créneau qui chevauche pour la même employée → `409 APPOINTMENT_CONFLICT` (heure et référence du rendez-vous en place dans le message).
 - [ ] **Concurrence** : 10 confirmations simultanées sur le même créneau → exactement 1 succès (contrainte d'exclusion).
-- [ ] Les bornes `[)` permettent d'enchaîner 10:00–11:00 puis 11:00–12:00.
-- [ ] Hors horaires d'ouverture, jour de fermeture ou employée absente → `422`.
+- [x] Écriture directe en base d'un chevauchement → refusée par la contrainte `appointments_no_overlap`.
+- [x] Les bornes `[)` permettent d'enchaîner 09:30–11:30 puis 11:30–12:00.
+- [x] Employée absente ce jour-là → `400` sur `employeeId` (« absente »).
+- [ ] Hors horaires d'ouverture ou jour de fermeture → refus (non contrôlé pour l'instant).
+- [x] Un rendez-vous annulé libère le créneau de l'employée.
+
+### Personnel
+
+- [x] Réception : création ou modification d'une fiche → `403 OWNER_ONLY` ; super administrateur → `403`.
+- [x] Réception : ajout et retrait d'une absence ; absence dans le passé ou qui en recouvre une autre → `400`.
+- [x] Absence posée sur des rendez-vous déjà attribués → renvoyés dans `toReassign`.
+- [x] Départ d'une employée qui a encore des rendez-vous à venir → `409 EMPLOYEE_HAS_APPOINTMENTS`.
 - [ ] Une demande `REQUESTED` ne bloque aucun créneau ; un rendez-vous annulé libère le créneau.
 - [ ] Transitions interdites (`COMPLETED` → `CONFIRMED`, etc.) → `422 INVALID_TRANSITION`.
 

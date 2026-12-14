@@ -31,7 +31,12 @@ export function NewAppointment({
 }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
-  const [slot, setSlot] = useState<SlotValue>({ date, time: '', durationMinutes: '60' });
+  const [slot, setSlot] = useState<SlotValue>({
+    date,
+    time: '',
+    durationMinutes: '60',
+    employeeId: '',
+  });
   const [error, setError] = useState<ApiError | null>(null);
   const [pending, setPending] = useState(false);
   const catalog = useApiResource<ServiceCategoryDto[]>('/services/catalog');
@@ -42,7 +47,7 @@ export function NewAppointment({
 
   function start() {
     setForm(EMPTY);
-    setSlot({ date: date < today ? today : date, time: '', durationMinutes: '60' });
+    setSlot({ date: date < today ? today : date, time: '', durationMinutes: '60', employeeId: '' });
     setError(null);
     setOpen(true);
   }

@@ -74,6 +74,7 @@
 1. **Fusion de fiches par la réceptionniste** : seulement pour des fiches sans paiement, sinon la patronne valide.
    *(décision à confirmer)*
 2. **Personnel** : la réceptionniste saisit les absences ; la patronne gère fiches et horaires.
+   ✅ Appliqué côté serveur (`403 OWNER_ONLY` sur la création et la modification des fiches).
 3. **Stock** : la réceptionniste enregistre les réceptions fournisseur ; les ajustements d'inventaire et les pertes
    sont réservés à la patronne. *(à confirmer)*
 4. **Remises** : jusqu'à `SalonSettings.receptionistMaxDiscountPercent`. Au-delà, l'API refuse

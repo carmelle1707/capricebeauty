@@ -21,6 +21,12 @@ const slot = {
     .int('Durée en minutes entières.')
     .min(15, '15 minutes au minimum.')
     .max(720, '12 heures au maximum.'),
+  /** Employée qui s'en occupe ; facultatif (« pas encore attribué »). */
+  employeeId: z
+    .uuid('Employée inconnue.')
+    .nullish()
+    .or(z.literal(''))
+    .transform((v) => (v ? v : null)),
 };
 
 /** Confirmer une demande du site : la réception fixe le créneau convenu avec la cliente. */

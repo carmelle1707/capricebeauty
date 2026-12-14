@@ -14,8 +14,11 @@ export interface TodayAppointmentDto extends AppointmentMoneyDto {
   subject: string;
   /** Prestations du catalogue choisies, avec leur prix indicatif figé (passage en caisse). */
   services: { id: string; name: string; price: number | null }[];
-  /** Employée affectée, si elle l'est. */
+  /** Employée affectée (nom de planning), si elle l'est. */
   employee: string | null;
+  employeeId: string | null;
+  /** Couleur de l'employée sur le planning, si elle en a une. */
+  employeeColor: string | null;
 }
 
 /** Activité du jour de la réception (fuseau du salon). Uniquement des données enregistrées. */

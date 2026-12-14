@@ -14,6 +14,7 @@ import {
   GearIcon,
   HomeIcon,
   InboxIcon,
+  KeyIcon,
   LogoutIcon,
   MenuIcon,
   SparkleIcon,
@@ -42,6 +43,7 @@ const ICONS: Record<SectionIcon, ComponentType<SVGProps<SVGSVGElement>>> = {
   box: BoxIcon,
   team: TeamIcon,
   gear: GearIcon,
+  key: KeyIcon,
 };
 
 interface NavItem {

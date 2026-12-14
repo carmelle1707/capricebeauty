@@ -35,7 +35,7 @@ export async function resetDb(db: PrismaClient): Promise<void> {
     'TRUNCATE TABLE audit_logs, password_reset_tokens, sessions, closure_days, users RESTART IDENTITY CASCADE',
   );
   await db.$executeRawUnsafe(
-    'TRUNCATE TABLE whatsapp_messages, notifications, appointments, customers, document_sequences RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE whatsapp_messages, notifications, appointments, customers, employees, document_sequences RESTART IDENTITY CASCADE',
   );
   await db.$executeRawUnsafe(
     'TRUNCATE TABLE stock_movements, order_items, orders, products, product_categories RESTART IDENTITY CASCADE',

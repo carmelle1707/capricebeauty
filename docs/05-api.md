@@ -61,13 +61,17 @@ Une documentation OpenAPI est générée depuis les schémas Zod et servie sur `
 
 ## Personnel
 
+**Réalisé (14 décembre 2026)** :
+
 | Méthode | Route |
 |---|---|
-| GET/POST | `/employees` |
-| GET/PATCH | `/employees/:id` |
-| PUT | `/employees/:id/schedule` |
-| GET/POST | `/employees/:id/absences` · DELETE `/employees/:id/absences/:absenceId` |
-| PUT | `/employees/:id/services` (compétences) |
+| GET | ✅ `/employees?active=1` : fiches avec absences à venir et nombre de rendez-vous à venir (`employees:read`, patronne et réception) |
+| POST · PUT | ✅ `/employees` · `/employees/:id` : création, modification, départ (`isActive: false`) — **patronne seule** (`403 OWNER_ONLY`), journalisé ; départ refusé tant qu'il reste des rendez-vous à venir (`409 EMPLOYEE_HAS_APPOINTMENTS`) |
+| POST | ✅ `/employees/:id/absences` `{ startDate, endDate, reason? }` : journées entières, patronne et réception ; renvoie `toReassign`, les rendez-vous déjà attribués sur la période |
+| DELETE | ✅ `/employees/:id/absences/:absenceId` (journalisé) |
+
+À venir : horaires de travail (`PUT /employees/:id/schedule`) et compétences
+(`PUT /employees/:id/services`).
 
 ## Prestations
 
@@ -84,17 +88,22 @@ le champ `position`.
 
 ## Rendez-vous et visites
 
-**Réalisé (14 décembre 2026)** — version simplifiée, sans affectation d'employée :
+**Réalisé (14 décembre 2026)** :
 
 | Méthode | Route |
 |---|---|
 | GET | ✅ `/appointments?date=AAAA-MM-JJ` : rendez-vous d'une journée (fuseau du salon), annulés compris, demandes exclues |
 | POST | ✅ `/appointments` : saisie réception (téléphone, sur place, WhatsApp…), fiche cliente retrouvée par numéro, statut confirmé |
-| POST | ✅ `/appointments/:id/schedule` `{ date, time, durationMinutes }` : confirme une demande du site (`409` si déjà traitée) |
+| POST | ✅ `/appointments/:id/schedule` `{ date, time, durationMinutes, employeeId? }` : confirme une demande du site (`409` si déjà traitée) |
+| PUT | ✅ `/appointments/:id/employee` `{ employeeId \| null }` : attribuer, changer ou retirer l'employée d'un rendez-vous confirmé, arrivé ou en cours (journalisé) |
 | POST | ✅ `/appointments/:id/status` `{ status, reason? }` : arrivée → en cours → terminé, absente, annulé (motif obligatoire) ; `409 INVALID_TRANSITION` hors parcours ; écriture conditionnelle contre les doubles clics |
 
-Le contrôle des chevauchements par la base ne s'applique qu'aux rendez-vous affectés à une employée :
-il prendra effet avec le module Personnel (fiches employées), pas encore livré.
+`POST /appointments` accepte aussi `employeeId`. **Chevauchements** : une employée ne peut pas avoir
+deux rendez-vous confirmés, arrivés ou en cours qui se recouvrent. Le serveur vérifie d'abord (sous
+verrou par employée) et répond `409 APPOINTMENT_CONFLICT` avec l'heure et la référence du rendez-vous
+en place ; la contrainte d'exclusion de la base reste la garantie finale. Une employée absente ce
+jour-là, ou qui ne fait plus partie du personnel, est refusée (`400` sur `employeeId`). Les bornes
+`[)` permettent d'enchaîner 10:00–11:00 puis 11:00–12:00 ; un rendez-vous sans employée ne bloque rien.
 
 Cible initiale (à reprendre avec le module Personnel et la caisse) :
 

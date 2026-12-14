@@ -11,7 +11,17 @@ export const ACCOUNT_PATH = '/compte';
 
 /** Pictogramme d'une rubrique du menu latéral. */
 export type SectionIcon =
-  'inbox' | 'calendar' | 'clients' | 'cash' | 'bag' | 'sparkle' | 'box' | 'team' | 'gear' | 'home';
+  | 'inbox'
+  | 'calendar'
+  | 'clients'
+  | 'cash'
+  | 'bag'
+  | 'sparkle'
+  | 'box'
+  | 'team'
+  | 'key'
+  | 'gear'
+  | 'home';
 
 export interface SpaceSection {
   href: string;
@@ -70,10 +80,16 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
       icon: 'box',
     },
     {
-      href: '/direction/equipe',
+      href: '/direction/personnel',
       label: 'Personnel',
-      description: 'Comptes de la réception, liens d’activation',
+      description: 'Fiches de l’équipe, couleurs du planning, absences',
       icon: 'team',
+    },
+    {
+      href: '/direction/equipe',
+      label: 'Comptes',
+      description: 'Comptes de la réception, liens d’activation',
+      icon: 'key',
     },
     {
       href: '/direction/parametres',
@@ -124,6 +140,12 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
       label: 'Produits & stock',
       description: 'Prix et stock, entrées et inventaires',
       icon: 'box',
+    },
+    {
+      href: '/reception/personnel',
+      label: 'Personnel',
+      description: 'Qui travaille, absences à signaler',
+      icon: 'team',
     },
   ],
   SUPER_ADMIN: [

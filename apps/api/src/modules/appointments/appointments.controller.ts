@@ -1,8 +1,10 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import type { DayAppointmentsDto, TodayAppointmentDto } from '@caprice/types';
 import {
   type AppointmentStatusInput,
   appointmentStatusSchema,
+  type AssignEmployeeInput,
+  assignEmployeeSchema,
   type CreateAppointmentInput,
   createAppointmentSchema,
   type ScheduleAppointmentInput,
@@ -42,6 +44,16 @@ export class AppointmentsController {
     @Body(new ZodValidationPipe(scheduleAppointmentSchema)) body: ScheduleAppointmentInput,
   ): Promise<TodayAppointmentDto> {
     return this.appointments.schedule(id, body);
+  }
+
+  /** Employée chargée du rendez-vous (`null` : pas encore attribué). */
+  @Put(':id/employee')
+  @RequirePermissions('appointments:update')
+  assign(
+    @Param('id', uuid) id: string,
+    @Body(new ZodValidationPipe(assignEmployeeSchema)) body: AssignEmployeeInput,
+  ): Promise<TodayAppointmentDto> {
+    return this.appointments.assign(id, body);
   }
 
   @Post(':id/status')

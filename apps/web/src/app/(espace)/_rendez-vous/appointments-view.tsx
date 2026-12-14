@@ -3,6 +3,7 @@
 import {
   APPOINTMENT_STATUS_LABELS,
   type DayAppointmentsDto,
+  type EmployeeDto,
   SETTLEMENT_LABELS,
   type TodayAppointmentDto,
 } from '@caprice/types';
@@ -15,9 +16,12 @@ import { formatFcfa } from '@/lib/service-format';
 import { useSession } from '@/lib/session';
 import { useApiResource } from '@/lib/use-api-resource';
 import { STATUS_TONE } from '../_accueil/status-tone';
+import { EmployeeDot } from '../_personnel/employee-format';
 import { usePaymentMethods } from '../_caisse/payment-dialogs';
+import { AssignEmployee } from './assign-employee';
 import { MoneyActions } from './money-actions';
 import { NewAppointment } from './new-appointment';
+import { useActiveEmployees } from './slot-fields';
 import { StatusActions } from './status-actions';
 
 function dayTitle(date: string, today: string): string {
@@ -40,6 +44,43 @@ function range(a: TodayAppointmentDto, timeZone: string): string {
     : fmt.format(new Date(a.startAt));
 }
 
+/** Filtre du planning par personne : le planning de chacune, ou ce qui reste à attribuer. */
+function WhoFilter({
+  employees,
+  value,
+  onChange,
+}: {
+  employees: EmployeeDto[];
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  const options = [
+    { id: '', label: 'Tout le monde', color: undefined },
+    ...employees.map((e) => ({ id: e.id, label: e.displayName, color: e.color })),
+    { id: 'none', label: 'Pas encore attribués', color: undefined },
+  ];
+  return (
+    <div role="group" aria-label="Afficher le planning de" className="mb-4 flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={o.id || 'all'}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={`inline-flex h-8 items-center gap-1.5 rounded-[6px] border px-3 text-[13px] transition-colors ${
+            value === o.id
+              ? 'border-ink bg-ink text-cream'
+              : 'border-line bg-white/60 text-cocoa hover:border-cocoa/50'
+          }`}
+        >
+          {o.color !== undefined ? <EmployeeDot color={o.color} /> : null}
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Planning du jour de la réception : rendez-vous planifiés d'une journée, avec leur parcours
  * (arrivée, début, fin, annulation, absence). Les demandes du site se planifient depuis « Demandes ».
@@ -55,6 +96,13 @@ export function AppointmentsView() {
   const { state } = useSession();
   const owner = state.status === 'authenticated' && state.user.role === 'OWNER';
   const [notice, setNotice] = useState<string | null>(null);
+  const staff = useActiveEmployees();
+  const employees = staff.data ?? [];
+  /** '' : tout le monde ; 'none' : pas encore attribués ; sinon l'identifiant de l'employée. */
+  const [who, setWho] = useState('');
+  const shown = (data?.appointments ?? []).filter((a) =>
+    who === '' ? true : who === 'none' ? !a.employeeId : a.employeeId === who,
+  );
 
   function replace(updated: TodayAppointmentDto) {
     if (!data) return;
@@ -148,9 +196,18 @@ export function AppointmentsView() {
         ) : null}
       </div>
 
-      {data && data.appointments.length > 0 ? (
+      {data && data.appointments.length > 0 && employees.length > 0 ? (
+        <WhoFilter employees={employees} value={who} onChange={setWho} />
+      ) : null}
+      {data && data.appointments.length > 0 && shown.length === 0 ? (
+        <p className="rounded-[12px] border border-line/80 bg-white/60 px-5 py-6 text-[15px] text-cocoa">
+          Aucun rendez-vous pour cette sélection ce jour-là.
+        </p>
+      ) : null}
+
+      {data && shown.length > 0 ? (
         <ul className="divide-y divide-line/70 rounded-[16px] border border-line/80 bg-white/70">
-          {data.appointments.map((a) => {
+          {shown.map((a) => {
             const name = [a.customer.firstName, a.customer.lastName].filter(Boolean).join(' ');
             const closed = ['CANCELLED', 'NO_SHOW'].includes(a.status);
             return (
@@ -179,9 +236,9 @@ export function AppointmentsView() {
                   </p>
                   <p className="mt-0.5 text-[14px] text-cocoa">
                     {a.subject}
-                    {a.employee ? ` · ${a.employee}` : ''}
                     <span className="text-muted"> · {a.reference}</span>
                   </p>
+                  <AssignEmployee appointment={a} employees={employees} onChanged={replace} />
                   {a.depositPaid > 0 || a.sale ? (
                     <p className="text-[13px] text-cocoa">
                       {a.depositPaid > 0 ? `Acompte ${formatFcfa(a.depositPaid)}` : ''}

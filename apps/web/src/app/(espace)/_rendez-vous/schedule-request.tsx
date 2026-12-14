@@ -27,6 +27,7 @@ export function ScheduleRequest({
     date: wished,
     time: '',
     durationMinutes: String(request.durationMinutes ?? 60),
+    employeeId: '',
   });
   const [error, setError] = useState<ApiError | null>(null);
   const [pending, setPending] = useState(false);

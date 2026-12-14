@@ -511,3 +511,24 @@ ajouter de décoratif. C'est un écran de comptoir, utilisé vite et souvent.
   définitif ; bouton rouge. La fiche absorbée reste consultable avec un bandeau qui renvoie vers la
   fiche gardée.
 - Dans le planning, le nom de la cliente mène à sa fiche.
+
+## 25. Personnel et attribution des rendez-vous (14 décembre 2026)
+
+- **Deux rubriques distinctes** dans le menu de la direction : « Personnel » (les personnes qui
+  réalisent les prestations, qu'elles aient un compte ou non) et « Comptes » (les accès de connexion,
+  nouvelle icône en clé). Une coiffeuse n'a pas besoin de compte pour figurer au planning.
+- **Couleurs du planning** : 8 teintes sourdes tirées de la palette du site (cuivre, olive, prune,
+  océan, ocre, rose, ardoise, sauge), lisibles sur le crème. Chaque teinte porte un nom, et le
+  sélecteur indique qui l'utilise déjà. La pastille est **toujours accompagnée du nom** : la couleur
+  n'est jamais la seule information.
+- **Fiche** : une ligne par personne (pastille, nom, poste, téléphone, rendez-vous à venir) ; les
+  absences à venir apparaissent en étiquettes sable sous la ligne, avec « Retirer ». Les anciennes
+  employées passent dans une liste à part, plus discrète.
+- **Absence** : la réception peut la signaler. Si la personne avait déjà des rendez-vous ces jours-là,
+  un message liste leurs références pour qu'on les confie à quelqu'un d'autre ; rien n'est déplacé
+  automatiquement.
+- **Planning** : « Qui s'en occupe » dans la création et la planification ; dans chaque ligne, une
+  liste discrète (sans cadre tant qu'on ne la survole pas) pour attribuer ou changer la personne. Un
+  refus (chevauchement, absence) s'affiche juste en dessous, avec l'heure et la référence du
+  rendez-vous en place. Filtres au-dessus de la liste : tout le monde, une personne, ou « Pas encore
+  attribués ».

@@ -1,5 +1,5 @@
-import { SpaceHome } from '../space-home';
+import { TodayView } from '../_accueil/today-view';
 
 export default function DirectionPage() {
-  return <SpaceHome role="OWNER" />;
+  return <TodayView role="OWNER" />;
 }

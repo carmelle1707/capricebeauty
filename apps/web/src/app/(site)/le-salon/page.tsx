@@ -8,7 +8,6 @@ import {
   ShieldCheckIcon,
   TeamIcon,
 } from '@/components/brand/icons';
-import { MediaPlaceholder } from '@/components/media-placeholder';
 import { MEDIAS, type Media } from '@/content/medias';
 import { getPublicSettings } from '@/lib/public-settings';
 import { bookingLink, fullLocation } from '@/lib/site';
@@ -122,10 +121,15 @@ export default async function LeSalonPage() {
         aria-labelledby="equipe-titre"
         className="mx-auto mt-16 grid max-w-5xl overflow-hidden rounded-[18px] bg-sand sm:grid-cols-[0.9fr_1.1fr] lg:mt-24"
       >
-        <MediaPlaceholder
-          label="L’équipe du salon"
-          className="aspect-[16/10] sm:aspect-auto sm:min-h-[280px]"
-        />
+        <div className="relative aspect-[33/39] sm:aspect-auto sm:min-h-[340px]">
+          <Image
+            src={MEDIAS.equipeTabliers.src}
+            alt={MEDIAS.equipeTabliers.alt}
+            fill
+            sizes="(min-width: 640px) 440px, 100vw"
+            className="object-cover object-[50%_30%]"
+          />
+        </div>
         <div className="flex flex-col justify-center px-6 py-8 sm:px-10 lg:px-14 lg:py-12">
           <h2
             id="equipe-titre"

@@ -1,5 +1,6 @@
 import type { StaticImageData } from 'next/image';
 import enfantPerles from '@/assets/medias/enfant-perles.jpg';
+import equipeTabliers from '@/assets/medias/equipe-tabliers.jpg';
 import onglesAmande from '@/assets/medias/ongles-amande.jpg';
 import onglesFrench from '@/assets/medias/ongles-french.jpg';
 import salonCoin from '@/assets/medias/salon-coin.jpg';
@@ -35,6 +36,10 @@ export const MEDIAS = {
   salonCoin: {
     src: salonCoin,
     alt: 'Coin d’attente du salon : canapé terracotta, coussins et tableaux',
+  },
+  equipeTabliers: {
+    src: equipeTabliers,
+    alt: 'Deux membres de l’équipe, de dos, nouent leur tablier rose avant d’accueillir les clientes',
   },
   tressesLongues: {
     src: tressesLongues,

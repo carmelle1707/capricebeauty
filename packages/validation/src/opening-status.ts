@@ -59,6 +59,43 @@ export function salonClock(now: Date, timeZone: string): SalonClock {
   };
 }
 
+/** Écart (ms) entre l'heure locale du fuseau et UTC à un instant donné. */
+function zoneOffsetMs(instant: number, timeZone: string): number {
+  const p = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(instant));
+  const n = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(p.find((x) => x.type === type)?.value ?? 0);
+  const asUtc = Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second'));
+  return asUtc - Math.floor(instant / 1000) * 1000;
+}
+
+/** Instant UTC de minuit, heure du salon, pour une date AAAA-MM-JJ. */
+export function salonMidnight(date: string, timeZone: string): Date {
+  const guess = Date.parse(`${date}T00:00:00Z`);
+  let start = guess - zoneOffsetMs(guess, timeZone);
+  // Second passage : corrige un changement d'heure survenu entre l'estimation et minuit.
+  start = guess - zoneOffsetMs(start, timeZone);
+  return new Date(start);
+}
+
+/** Début et fin (exclue) d'une journée du salon, en instants UTC. */
+export function salonDayBounds(date: string, timeZone: string): { start: Date; end: Date } {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return {
+    start: salonMidnight(date, timeZone),
+    end: salonMidnight(next.toISOString().slice(0, 10), timeZone),
+  };
+}
+
 export function openingStatus(
   hours: readonly OpeningHourInput[],
   closures: readonly ClosureInput[],

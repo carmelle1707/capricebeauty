@@ -420,3 +420,24 @@ cadre.
   explique qu'un lien se demande à la direction, qui le crée depuis l'écran Équipe.
 - **Œil du mot de passe** : affiche ou masque la saisie, annoncé aux lecteurs d'écran.
 - Lien « Retour au site » et mention « Accès réservé à l'équipe du salon » sous la carte.
+
+## 21. Espaces de gestion : menu latéral et accueil du jour (14 décembre 2026)
+
+**Cadre de la planche 04** pour la réception et la direction : menu latéral brun foncé (`espresso`),
+logotype clair, rôle en petites capitales dorées, rubriques avec pictogrammes, rubrique active sur
+fond doré. En bas : « Mon compte » et « Se déconnecter ». En haut à droite, l'initiale et le nom de la
+personne connectée. Sur mobile, le menu s'ouvre en tiroir (Échap ou clic à côté pour fermer).
+
+- **Seules les rubriques qui fonctionnent apparaissent.** Planning, Encaissements, Rapports et
+  Clientes, visibles sur la planche, s'ajouteront quand leurs écrans existeront ; pas de faux liens,
+  pas de fausse recherche ni de cloche de notifications.
+- **Accueil « Bonjour, Awa »** : date du jour dans le fuseau du salon, quatre indicateurs calculés à
+  partir de la base (clientes reçues, rendez-vous, commandes à traiter, demandes à rappeler) et la
+  liste « Rendez-vous du jour » (heure, cliente, prestation, statut coloré). La planche montre
+  « Encaissements » : la caisse n'existe pas encore, la carte est remplacée par les demandes à
+  rappeler plutôt que d'afficher un montant inventé.
+- Sur mobile, les indicateurs passent en deux colonnes.
+- La patronne a le même accueil en attendant son tableau de bord (chiffre d'affaires, statistiques).
+
+**Photo de l'équipe** (page Le salon) : tirée de la vidéo fournie, deux membres de l'équipe de dos
+nouant leur tablier rose ; aucun visage visible, interface TikTok écartée au recadrage.

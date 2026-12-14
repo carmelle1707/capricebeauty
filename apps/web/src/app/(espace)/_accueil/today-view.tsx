@@ -1,0 +1,228 @@
+'use client';
+
+import {
+  APPOINTMENT_STATUS_LABELS,
+  type AppointmentStatus,
+  type Role,
+  type TodayDto,
+} from '@caprice/types';
+import Link from 'next/link';
+import type { ComponentType, SVGProps } from 'react';
+import { BagIcon, CalendarIcon, InboxIcon, TeamIcon } from '@/components/brand/icons';
+import { FormMessage } from '@/components/ui/form';
+import { formatPhone } from '@/lib/format';
+import { ROLE_HOME } from '@/lib/navigation';
+import { useSession } from '@/lib/session';
+import { useApiResource } from '@/lib/use-api-resource';
+
+/** Couleur des pastilles de statut (planche 04 : vert « Confirmé », ambre « En cours »). */
+const STATUS_TONE: Record<AppointmentStatus, string> = {
+  REQUESTED: 'bg-sand text-cocoa',
+  CONFIRMED: 'bg-success/10 text-success',
+  CHECKED_IN: 'bg-gold/15 text-gold-deep',
+  IN_PROGRESS: 'bg-gold/15 text-gold-deep',
+  COMPLETED: 'bg-success/10 text-success',
+  CANCELLED: 'bg-danger/10 text-danger',
+  NO_SHOW: 'bg-danger/10 text-danger',
+};
+
+function longDate(date: string): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+function clock(iso: string | null, timeZone: string): string {
+  if (!iso) return '—';
+  return new Intl.DateTimeFormat('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+  }).format(new Date(iso));
+}
+
+function Stat({
+  icon: Icon,
+  value,
+  label,
+  href,
+}: {
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  value: number;
+  label: string;
+  href?: string;
+}) {
+  const body = (
+    <>
+      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-sand text-[1.25rem] text-gold-deep">
+        <Icon />
+      </span>
+      <span>
+        <span className="block font-display text-[2rem] leading-none font-semibold text-ink tabular-nums">
+          {value}
+        </span>
+        <span className="mt-1 block text-[13px] text-cocoa">{label}</span>
+      </span>
+    </>
+  );
+  const classes =
+    'flex h-full flex-col items-start gap-3 rounded-[14px] border border-line/80 bg-white/70 px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-5';
+  return href ? (
+    <Link href={href} className={`${classes} transition-colors hover:border-gold-line`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={classes}>{body}</div>
+  );
+}
+
+/**
+ * Accueil de l'espace (planche 04, « Bonjour, Awa ») : l'activité du jour, comptée à partir
+ * des enregistrements. Les encaissements apparaîtront avec la caisse ; d'ici là, la quatrième
+ * carte montre les demandes du site à rappeler.
+ */
+export function TodayView({ role }: { role: Role }) {
+  const { state } = useSession();
+  const today = useApiResource<TodayDto>('/reports/today');
+  if (state.status !== 'authenticated') return null;
+  const firstName = state.user.displayName.split(' ')[0];
+  const base = ROLE_HOME[role];
+  const data = today.data;
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-5">
+        <div>
+          <h1 className="font-display text-[2.3rem] leading-tight font-medium text-ink sm:text-[2.6rem]">
+            Bonjour, {firstName}
+          </h1>
+          <p className="mt-1 text-[15px] text-cocoa">Voici l’activité du jour.</p>
+        </div>
+        {data ? (
+          <p className="rounded-[12px] border border-line/80 bg-white/70 px-4 py-2.5 text-right">
+            <span className="block text-[12px] font-semibold text-ink">Aujourd’hui</span>
+            <span className="block text-[13px] text-cocoa first-letter:uppercase">
+              {longDate(data.date)}
+            </span>
+          </p>
+        ) : null}
+      </div>
+
+      {today.error ? (
+        <div className="mt-8">
+          <FormMessage>{today.error}</FormMessage>
+        </div>
+      ) : null}
+      {!data && !today.error ? (
+        <p className="mt-8 text-sm text-muted" aria-busy="true">
+          Chargement de l’activité du jour…
+        </p>
+      ) : null}
+
+      {data ? (
+        <>
+          <ul className="mt-8 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <li>
+              <Stat icon={TeamIcon} value={data.counts.customersReceived} label="Clientes reçues" />
+            </li>
+            <li>
+              <Stat icon={CalendarIcon} value={data.counts.appointments} label="Rendez-vous" />
+            </li>
+            {data.counts.pendingOrders !== null ? (
+              <li>
+                <Stat
+                  icon={BagIcon}
+                  value={data.counts.pendingOrders}
+                  label="Commandes à traiter"
+                  href={`${base}/commandes`}
+                />
+              </li>
+            ) : null}
+            <li>
+              <Stat
+                icon={InboxIcon}
+                value={data.counts.pendingRequests}
+                label="Demandes à rappeler"
+                href={`${base}/demandes`}
+              />
+            </li>
+          </ul>
+
+          <section
+            aria-labelledby="rdv-jour"
+            className="mt-8 rounded-[16px] border border-line/80 bg-white/70"
+          >
+            <h2
+              id="rdv-jour"
+              className="border-b border-line/70 px-5 py-4 font-display text-[1.45rem] font-medium text-ink sm:px-6"
+            >
+              Rendez-vous du jour
+            </h2>
+            {data.appointments.length === 0 ? (
+              <p className="px-5 py-8 text-[15px] text-cocoa sm:px-6">
+                Aucun rendez-vous planifié aujourd’hui.
+                {data.counts.pendingRequests > 0 ? (
+                  <>
+                    {' '}
+                    <Link
+                      href={`${base}/demandes`}
+                      className="font-medium text-gold-deep underline underline-offset-4"
+                    >
+                      {data.counts.pendingRequests === 1
+                        ? '1 demande du site attend un rappel.'
+                        : `${data.counts.pendingRequests} demandes du site attendent un rappel.`}
+                    </Link>
+                  </>
+                ) : null}
+              </p>
+            ) : (
+              <ul className="divide-y divide-line/70">
+                {data.appointments.map((a) => {
+                  const name = [a.customer.firstName, a.customer.lastName]
+                    .filter(Boolean)
+                    .join(' ');
+                  return (
+                    <li
+                      key={a.id}
+                      className="grid grid-cols-[4rem_1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3.5 sm:grid-cols-[4.5rem_1.2fr_1.3fr_auto] sm:px-6"
+                    >
+                      <span className="text-[15px] font-semibold text-ink tabular-nums">
+                        {clock(a.startAt, data.timeZone)}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-[15px] font-medium text-ink">
+                          {name}
+                        </span>
+                        {a.customer.phoneE164 ? (
+                          <a
+                            href={`tel:${a.customer.phoneE164}`}
+                            className="text-[12.5px] text-muted tabular-nums hover:text-ink"
+                          >
+                            {formatPhone(a.customer.phoneE164)}
+                          </a>
+                        ) : null}
+                      </span>
+                      <span className="col-start-2 row-start-2 truncate text-[14px] text-cocoa sm:col-start-auto sm:row-start-auto">
+                        {a.subject}
+                        {a.employee ? ` · ${a.employee}` : ''}
+                      </span>
+                      <span
+                        className={`col-start-3 row-span-2 row-start-1 justify-self-end rounded-full px-3 py-1 text-[12.5px] font-semibold whitespace-nowrap sm:col-start-auto sm:row-span-1 sm:row-start-auto ${STATUS_TONE[a.status]}`}
+                      >
+                        {APPOINTMENT_STATUS_LABELS[a.status]}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </>
+      ) : null}
+    </div>
+  );
+}

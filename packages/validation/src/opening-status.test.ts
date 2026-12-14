@@ -4,8 +4,28 @@ import {
   openingStatus,
   openingStatusLabel,
   salonClock,
+  salonDayBounds,
   type OpeningHourInput,
 } from './opening-status.js';
+
+describe('salonDayBounds', () => {
+  it('Abidjan (UTC toute l’année) : de minuit à minuit UTC', () => {
+    const { start, end } = salonDayBounds('2026-12-14', 'Africa/Abidjan');
+    expect(start.toISOString()).toBe('2026-12-14T00:00:00.000Z');
+    expect(end.toISOString()).toBe('2026-12-15T00:00:00.000Z');
+  });
+
+  it('fuseau décalé : minuit local converti en UTC', () => {
+    const { start } = salonDayBounds('2026-12-14', 'Africa/Lagos');
+    expect(start.toISOString()).toBe('2026-12-13T23:00:00.000Z');
+  });
+
+  it('jour de changement d’heure : 23 heures', () => {
+    const { start, end } = salonDayBounds('2026-03-29', 'Europe/Paris');
+    expect(start.toISOString()).toBe('2026-03-28T23:00:00.000Z');
+    expect((end.getTime() - start.getTime()) / 3_600_000).toBe(23);
+  });
+});
 
 const monday: OpeningHourInput = {
   weekday: 1,

@@ -150,7 +150,7 @@ le champ `position`.
 
 | Méthode | Route | Contenu |
 |---|---|---|
-| GET | `/reports/today` | rendez-vous du jour, arrivées, encaissé du jour par moyen de paiement |
+| GET | `/reports/today` | ✅ rendez-vous du jour (hors demandes et annulés), clientes reçues, demandes à rappeler, commandes à traiter ; encaissé du jour à venir avec la caisse |
 | GET | `/reports/summary?from=&to=` | CA encaissé, remboursements, net, dépenses, résultat de caisse, clientes reçues, nouvelles et fidèles, commandes |
 | GET | `/reports/revenue?from=&to=&groupBy=day\|week\|month` | série temporelle |
 | GET | `/reports/services?from=&to=` | prestations réalisées, CA, durée |

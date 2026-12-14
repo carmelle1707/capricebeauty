@@ -9,15 +9,21 @@ export const ROLE_HOME: Readonly<Record<Role, string>> = {
 
 export const ACCOUNT_PATH = '/compte';
 
+/** Pictogramme d'une rubrique du menu latéral. */
+export type SectionIcon =
+  'inbox' | 'calendar' | 'bag' | 'sparkle' | 'box' | 'team' | 'gear' | 'home';
+
 export interface SpaceSection {
   href: string;
   label: string;
   description: string;
+  icon: SectionIcon;
 }
 
 /**
  * Rubriques disponibles dans chaque espace (hors accueil et « Mon compte »).
- * N'y figurent que des écrans réellement utilisables.
+ * N'y figurent que des écrans réellement utilisables : la planche montre aussi Encaissements,
+ * Planning ou Rapports, qui apparaîtront ici quand ils existeront.
  */
 export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
   OWNER: [
@@ -25,31 +31,37 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
       href: '/direction/demandes',
       label: 'Demandes',
       description: 'Demandes de rendez-vous reçues du site',
+      icon: 'inbox',
     },
     {
       href: '/direction/commandes',
       label: 'Commandes',
       description: 'Commandes de produits reçues du site',
+      icon: 'bag',
     },
     {
       href: '/direction/prestations',
       label: 'Prestations',
       description: 'Familles, tarifs et durées affichés sur le site',
+      icon: 'sparkle',
     },
     {
       href: '/direction/produits',
-      label: 'Produits',
+      label: 'Produits & stock',
       description: 'Catalogue, prix, stock et visibilité sur le site',
+      icon: 'box',
     },
     {
       href: '/direction/equipe',
-      label: 'Équipe',
+      label: 'Personnel',
       description: 'Comptes de la réception, liens d’activation',
+      icon: 'team',
     },
     {
       href: '/direction/parametres',
       label: 'Paramètres',
       description: 'Coordonnées, horaires, fermetures et règles du salon',
+      icon: 'gear',
     },
   ],
   RECEPTIONIST: [
@@ -57,21 +69,25 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
       href: '/reception/demandes',
       label: 'Demandes',
       description: 'Demandes de rendez-vous du site, à rappeler',
+      icon: 'inbox',
     },
     {
       href: '/reception/commandes',
       label: 'Commandes',
       description: 'Commandes de produits du site, à préparer',
+      icon: 'bag',
     },
     {
       href: '/reception/prestations',
       label: 'Prestations',
       description: 'Tarifs et durées à jour, pour répondre aux clientes',
+      icon: 'sparkle',
     },
     {
       href: '/reception/produits',
-      label: 'Produits',
+      label: 'Produits & stock',
       description: 'Prix et stock, entrées et inventaires',
+      icon: 'box',
     },
   ],
   SUPER_ADMIN: [
@@ -79,8 +95,16 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
       href: '/admin/equipe',
       label: 'Comptes',
       description: 'Comptes de la réception, désactivation en cas d’incident',
+      icon: 'team',
     },
   ],
+};
+
+/** Libellé de l'accueil de chaque espace dans le menu (planche 04 : « Accueil », « Dashboard »). */
+export const HOME_LABEL: Readonly<Record<Role, string>> = {
+  OWNER: 'Tableau de bord',
+  RECEPTIONIST: 'Accueil',
+  SUPER_ADMIN: 'Accueil',
 };
 
 /** Préfixes de l'espace de gestion, protégés par `proxy.ts`. */

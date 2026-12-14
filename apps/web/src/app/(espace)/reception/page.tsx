@@ -1,5 +1,5 @@
-import { SpaceHome } from '../space-home';
+import { TodayView } from '../_accueil/today-view';
 
 export default function ReceptionPage() {
-  return <SpaceHome role="RECEPTIONIST" />;
+  return <TodayView role="RECEPTIONIST" />;
 }

@@ -494,3 +494,20 @@ ajouter de décoratif. C'est un écran de comptoir, utilisé vite et souvent.
 - **Journée close** : un bandeau sable remplace le bouton (heure, personne, fond, attendu, compté,
   écart, explication) ; « Nouveau ticket » est grisé, Encaisser, Rembourser et Annuler disparaissent.
   La réception ne voit les montants d'une clôture que le jour même.
+
+## 24. Fiches clientes (14 décembre 2026)
+
+- **Liste** : une seule recherche (prénom, nom, e-mail ou numéro, dès 4 chiffres), une ligne par
+  cliente avec numéro et dernière visite. Pas de filtres : à l'accueil, on cherche une personne, on
+  ne fait pas d'analyse.
+- **Création** : avant d'enregistrer, les fiches qui se ressemblent sont proposées dans la fenêtre
+  (« même numéro », « même e-mail », « nom proche »), amenées à l'écran avec le focus. Même numéro :
+  la création est bloquée, on ouvre la fiche existante. Nom proche : « Créer quand même » reste
+  possible (deux Awa Koné peuvent exister).
+- **Fiche** : coordonnées et notes internes à gauche (ce qu'on consulte en recevant la cliente),
+  chiffres puis historique à droite (rendez-vous, tickets, commandes). Le « reste à payer » passe en
+  rouge seulement s'il existe.
+- **Fusion** : bouton discret, motif obligatoire, phrase qui dit ce qui va se passer et que c'est
+  définitif ; bouton rouge. La fiche absorbée reste consultable avec un bandeau qui renvoie vers la
+  fiche gardée.
+- Dans le planning, le nom de la cliente mène à sa fiche.

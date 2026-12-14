@@ -30,6 +30,11 @@ export function Dialog({
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    // Page quittée (Next garde l'écran précédent en mémoire, masqué) ou fenêtre démontée :
+    // une fenêtre modale restée ouverte bloquerait tous les clics de la page suivante.
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, [open]);
 
   return (

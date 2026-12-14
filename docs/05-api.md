@@ -51,13 +51,13 @@ Une documentation OpenAPI est générée depuis les schémas Zod et servie sur `
 
 | Méthode | Route |
 |---|---|
-| GET | `/customers?q=&phone=` |
-| POST | `/customers` (renvoie `409 CUSTOMER_DUPLICATE` avec les fiches candidates) |
-| GET | `/customers/duplicates?phone=&name=` (vérification avant création) |
-| GET/PATCH | `/customers/:id` |
-| GET | `/customers/:id/history` (rendez-vous, ventes, commandes, paiements) |
-| POST | `/customers/:id/merge` `{ sourceId, reason }` |
-| POST | `/customers/:id/archive` |
+| GET | ✅ `/customers?q=` : chaque mot cherché dans le prénom, le nom ou l'e-mail ; dès 4 chiffres, aussi dans les numéros. 50 résultats au plus (`truncated`), fiches fusionnées exclues (`customers:read`) |
+| POST | ✅ `/customers` : numéro déjà pris → `409 CUSTOMER_DUPLICATE` avec le nom de la fiche existante (`customers:create`) |
+| GET | ✅ `/customers/duplicates?firstName=&lastName=&phone=&email=&excludeId=` : même numéro, même e-mail ou nom proche (pg_trgm), 6 au plus, à appeler avant une création |
+| GET | ✅ `/customers/:id` : fiche, chiffres (visites, à venir, absences, annulations, réglé, reste à payer) et historique (rendez-vous, tickets, commandes) |
+| PUT | ✅ `/customers/:id` (`customers:update`) : journalisé avant/après ; fiche fusionnée → `409 CUSTOMER_MERGED` |
+| POST | ✅ `/customers/:id/merge` `{ sourceId, reason }` (`customers:merge`) : tout l'historique passe sur la fiche gardée, qui reprend les coordonnées manquantes ; la source est marquée fusionnée et libère son numéro. Réception : source avec paiements → `403 MERGE_NEEDS_OWNER` |
+| POST | `/customers/:id/archive` (à venir) |
 
 ## Personnel
 

@@ -11,7 +11,7 @@ export const ACCOUNT_PATH = '/compte';
 
 /** Pictogramme d'une rubrique du menu latéral. */
 export type SectionIcon =
-  'inbox' | 'calendar' | 'cash' | 'bag' | 'sparkle' | 'box' | 'team' | 'gear' | 'home';
+  'inbox' | 'calendar' | 'clients' | 'cash' | 'bag' | 'sparkle' | 'box' | 'team' | 'gear' | 'home';
 
 export interface SpaceSection {
   href: string;
@@ -22,7 +22,7 @@ export interface SpaceSection {
 
 /**
  * Rubriques disponibles dans chaque espace (hors accueil et « Mon compte »).
- * N'y figurent que des écrans réellement utilisables : la planche montre aussi Clientes ou
+ * N'y figurent que des écrans réellement utilisables : la planche montre aussi Planning ou
  * Rapports, qui apparaîtront ici quand ils existeront.
  */
 export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
@@ -32,6 +32,12 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
       label: 'Rendez-vous',
       description: 'Planning du jour, arrivées et annulations',
       icon: 'calendar',
+    },
+    {
+      href: '/direction/clientes',
+      label: 'Clientes',
+      description: 'Fiches, historique des visites et doublons',
+      icon: 'clients',
     },
     {
       href: '/direction/caisse',
@@ -82,6 +88,12 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
       label: 'Rendez-vous',
       description: 'Planning du jour, arrivées et annulations',
       icon: 'calendar',
+    },
+    {
+      href: '/reception/clientes',
+      label: 'Clientes',
+      description: 'Retrouver une cliente, son historique, ses notes',
+      icon: 'clients',
     },
     {
       href: '/reception/caisse',

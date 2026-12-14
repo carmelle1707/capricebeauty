@@ -7,6 +7,7 @@ import {
   type TodayAppointmentDto,
 } from '@caprice/types';
 import { addDays } from '@caprice/validation';
+import Link from 'next/link';
 import { useState } from 'react';
 import { FormMessage } from '@/components/ui/form';
 import { formatPhone } from '@/lib/format';
@@ -164,7 +165,12 @@ export function AppointmentsView() {
                 </span>
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="text-[15.5px] font-medium text-ink">{name}</span>
+                    <Link
+                      href={`${owner ? '/direction' : '/reception'}/clientes/${a.customer.id}`}
+                      className="text-[15.5px] font-medium text-ink underline-offset-4 hover:underline"
+                    >
+                      {name}
+                    </Link>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${STATUS_TONE[a.status]}`}
                     >

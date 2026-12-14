@@ -12,3 +12,4 @@ export * from './products.js';
 export * from './appointments.js';
 export * from './today.js';
 export * from './cash.js';
+export * from './customers.js';

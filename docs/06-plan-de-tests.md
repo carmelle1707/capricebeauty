@@ -28,9 +28,11 @@
 
 ### Clientes
 
-- [ ] `07 07 07 07 07`, `+225 0707070707` et `2250707070707` se normalisent vers le même `phoneE164` → `409 CUSTOMER_DUPLICATE`.
-- [ ] Une demande publique avec un numéro existant réutilise la fiche, et la réponse est identique à celle d'une nouvelle cliente.
-- [ ] La fusion déplace tout l'historique, la fiche source est marquée comme fusionnée et un audit est créé.
+- [x] `07 07 07 07 07`, `+225 0707070707` et `2250707070707` se normalisent vers le même `phoneE164` → `409 CUSTOMER_DUPLICATE`.
+- [x] Une demande publique avec un numéro existant réutilise la fiche, et la réponse est identique à celle d'une nouvelle cliente.
+- [x] La fusion déplace tout l'historique, la fiche source est marquée comme fusionnée et un audit est créé.
+- [x] Réception : fusion d'une fiche qui a des paiements → `403 MERGE_NEEDS_OWNER` ; fusion d'une fiche avec elle-même → `409`.
+- [x] Doublons proposés avant création : même numéro, même e-mail, nom proche (sans accent).
 
 ### Rendez-vous
 

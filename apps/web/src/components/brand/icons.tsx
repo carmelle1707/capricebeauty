@@ -280,6 +280,17 @@ export function TeamIcon(props: IconProps) {
   );
 }
 
+/** Fiches clientes : une fiche cartonnée avec un portrait. */
+export function ClientIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="4.5" y="3.5" width="15" height="17" rx="1.5" />
+      <circle cx="12" cy="10" r="2.5" />
+      <path d="M8 16.5c.6-1.8 2.1-2.8 4-2.8s3.4 1 4 2.8" />
+    </Icon>
+  );
+}
+
 /** Réassurance : « Cadre agréable ». */
 export function LeafIcon(props: IconProps) {
   return (

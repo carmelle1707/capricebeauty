@@ -446,5 +446,12 @@ sur place ou par message. Dans « Demandes », « Planifier » saisit le crénea
 et « Refuser » clôt la demande avec un motif. Rien n'est envoyé à la cliente automatiquement : un
 message rappelle de lui confirmer le créneau.
 
+**Tableau de bord de la patronne** : sous l'activité du jour, « Activité du salon » sur 7, 30 ou
+90 jours : prestations terminées, clientes reçues, commandes reçues (avec le montant commandé,
+présenté comme tel), annulations et absences, demandes du site, nouvelles clientes ; colonnes des
+rendez-vous terminés par jour (une seule série, or du salon, valeur au survol, tableau pour les
+lecteurs d'écran) ; prestations les plus réalisées ; produits sous leur seuil d'alerte. Le chiffre
+d'affaires encaissé est annoncé comme « disponible avec la caisse » : aucun montant estimé.
+
 **Photo de l'équipe** (page Le salon) : tirée de la vidéo fournie, deux membres de l'équipe de dos
 nouant leur tablier rose ; aucun visage visible, interface TikTok écartée au recadrage.

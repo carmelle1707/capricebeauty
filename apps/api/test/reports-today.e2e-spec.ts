@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import type { TodayDto } from '@caprice/types';
+import type { OverviewDto, TodayDto } from '@caprice/types';
 import { salonClock, salonDayBounds } from '@caprice/validation';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { PrismaClient } from '../src/generated/prisma/client.js';
@@ -83,6 +83,45 @@ describe('Activité du jour (intégration, base réelle)', () => {
       customer: { firstName: 'Fatou' },
       employee: null,
     });
+  });
+
+  it('synthèse de la patronne : terminés par jour, prestations, stock bas', async () => {
+    const today = salonClock(new Date(), 'Africa/Abidjan').date;
+    const { start } = salonDayBounds(today, 'Africa/Abidjan');
+    const at = (hours: number) => new Date(start.getTime() + hours * 3_600_000);
+    const awa = await db.customer.create({
+      data: { firstName: 'Awa', phoneE164: '+2250700000011' },
+    });
+
+    await appointment(awa.id, 'COMPLETED', at(9));
+    await appointment(awa.id, 'COMPLETED', at(-24 + 10)); // hier
+    await appointment(awa.id, 'CANCELLED', at(12));
+    await appointment(awa.id, 'COMPLETED', at(-24 * 10)); // hors des 7 jours
+    const category = await db.productCategory.create({
+      data: { name: 'Soins', slug: 'soins-test' },
+    });
+    await db.product.create({
+      data: {
+        categoryId: category.id,
+        name: 'Huile de soin',
+        slug: 'huile-de-soin',
+        price: 5000,
+        stockQuantity: 1,
+        lowStockThreshold: 2,
+      },
+    });
+
+    const owner = await loggedIn(app, (await createUser(db, 'OWNER')).email);
+    const body = (await owner.get('/reports/overview?days=7').expect(200)).body as OverviewDto;
+    expect(body.to).toBe(today);
+    expect(body.perDay).toHaveLength(7);
+    expect(body.appointments).toMatchObject({ completed: 2, cancelled: 1 });
+    expect(body.perDay.at(-1)).toEqual({ date: today, completed: 1 });
+    expect(body.topServices).toEqual([{ label: 'Tresses afro', count: 2 }]);
+    expect(body.lowStock).toMatchObject([{ name: 'Huile de soin', stock: 1, threshold: 2 }]);
+
+    const reception = await loggedIn(app, (await createUser(db, 'RECEPTIONIST')).email);
+    await reception.get('/reports/overview').expect(403);
   });
 
   it('est réservé aux comptes qui gèrent les rendez-vous', async () => {

@@ -33,6 +33,38 @@ export interface TodayDto {
   appointments: TodayAppointmentDto[];
 }
 
+/**
+ * Synthèse d'une période pour la patronne. Uniquement des enregistrements : le chiffre
+ * d'affaires encaissé n'apparaîtra qu'avec la caisse (paiements), jamais estimé.
+ */
+export interface OverviewDto {
+  /** Bornes incluses, AAAA-MM-JJ, fuseau du salon. */
+  from: string;
+  to: string;
+  days: number;
+  appointments: {
+    completed: number;
+    cancelled: number;
+    noShow: number;
+    /** Rendez-vous planifiés sur la période (hors demandes non traitées). */
+    scheduled: number;
+  };
+  customersReceived: number;
+  newCustomers: number;
+  bookingRequests: number;
+  orders: {
+    count: number;
+    /** Montant des commandes reçues (non annulées), en FCFA : ce n'est pas de l'argent encaissé. */
+    amount: number;
+  };
+  /** Rendez-vous terminés par jour, du plus ancien au plus récent. */
+  perDay: { date: string; completed: number }[];
+  /** Prestations les plus réalisées (rendez-vous terminés). */
+  topServices: { label: string; count: number }[];
+  /** Produits suivis en stock arrivés au seuil d'alerte. */
+  lowStock: { id: string; name: string; stock: number; threshold: number }[];
+}
+
 /** Rendez-vous d'une journée (planning de la réception), annulés et absences compris. */
 export interface DayAppointmentsDto {
   /** AAAA-MM-JJ, fuseau du salon. */

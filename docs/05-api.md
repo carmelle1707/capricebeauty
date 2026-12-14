@@ -164,6 +164,7 @@ Cible initiale (à reprendre avec le module Personnel et la caisse) :
 
 | Méthode | Route | Contenu |
 |---|---|---|
+| GET | `/reports/overview?days=7\|30\|90` | ✅ synthèse de la patronne (`reports:read`) : terminés par jour, clientes reçues, annulations, commandes reçues et montant commandé, prestations les plus réalisées, stock sous le seuil ; pas de chiffre d'affaires tant que la caisse n'existe pas |
 | GET | `/reports/today` | ✅ rendez-vous du jour (hors demandes et annulés), clientes reçues, demandes à rappeler, commandes à traiter ; encaissé du jour à venir avec la caisse |
 | GET | `/reports/summary?from=&to=` | CA encaissé, remboursements, net, dépenses, résultat de caisse, clientes reçues, nouvelles et fidèles, commandes |
 | GET | `/reports/revenue?from=&to=&groupBy=day\|week\|month` | série temporelle |

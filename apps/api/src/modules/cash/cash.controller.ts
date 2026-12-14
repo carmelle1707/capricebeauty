@@ -13,6 +13,8 @@ import {
   createPaymentSchema,
   type CreateSaleInput,
   createSaleSchema,
+  type OrderPaymentInput,
+  orderPaymentSchema,
   type PaymentMethodInput,
   paymentMethodSchema,
   type RefundInput,
@@ -98,6 +100,17 @@ export class CashController {
     @CurrentUser() user: AuthUser,
   ): Promise<PaymentDto> {
     return this.cash.createPayment(body, user);
+  }
+
+  /** Encaissement sur une commande du site. */
+  @Post('orders/:id/payments')
+  @RequirePermissions('payments:create')
+  payOrder(
+    @Param('id', uuid) id: string,
+    @Body(new ZodValidationPipe(orderPaymentSchema)) body: OrderPaymentInput,
+    @CurrentUser() user: AuthUser,
+  ): Promise<PaymentDto> {
+    return this.cash.payOrder(id, body, user);
   }
 
   @Post('payments/:id/void')

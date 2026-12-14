@@ -1,3 +1,5 @@
+import type { PaymentDto } from './cash.js';
+
 /** Produit tel que publié sur le site (prix en FCFA, stock réduit à « disponible »). */
 export interface PublicProductDto {
   id: string;
@@ -69,4 +71,25 @@ export interface OrderSummaryDto {
   fulfillmentMethod: 'PICKUP' | 'DELIVERY';
   deliveryAddress: string | null;
   note: string | null;
+  /** Net encaissé sur la commande (paiements valides − remboursements). */
+  amountPaid: number;
+  settlementStatus: 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
+  /** ISO, ou null tant que l'étape n'est pas franchie. */
+  confirmedAt: string | null;
+  readyAt: string | null;
+  completedAt: string | null;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
+  /** Encaissements, remboursements et annulations de la commande, du plus récent au plus ancien. */
+  payments: PaymentDto[];
 }
+
+/** Libellés des statuts de commande, côté salon. */
+export const ORDER_STATUS_LABELS: Record<OrderSummaryDto['status'], string> = {
+  PENDING: 'À confirmer',
+  CONFIRMED: 'Confirmée',
+  PREPARING: 'En préparation',
+  READY: 'Prête',
+  COMPLETED: 'Remise',
+  CANCELLED: 'Annulée',
+};

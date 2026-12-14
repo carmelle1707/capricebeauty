@@ -343,6 +343,7 @@ export function CashView({ role }: { role: Role }) {
                           {p.number}
                           {p.sale ? ` · ${p.sale.number}` : ''}
                           {p.appointment && !p.sale ? ` · ${p.appointment.number}` : ''}
+                          {p.order ? ` · ${p.order.number}` : ''}
                           {p.refundOf ? ` · sur ${p.refundOf}` : ''}
                           {p.customerName ? ` · ${p.customerName}` : ''} · {p.receivedBy}
                         </p>

@@ -65,9 +65,11 @@
 
 ### Stock et commandes
 
-- [ ] Confirmer une commande au-delà du disponible (stock − réservé) → `409 INSUFFICIENT_STOCK`.
-- [ ] Deux confirmations concurrentes sur la dernière unité → une seule réussit.
-- [ ] Annulation d'une commande confirmée → réservation libérée, aucun mouvement de stock.
+- [x] Confirmer une commande au-delà du disponible (stock − réservé) → `409 INSUFFICIENT_STOCK`.
+- [ ] Deux confirmations concurrentes sur la dernière unité → une seule réussit (verrou de ligne en place, pas encore de test concurrent).
+- [x] Annulation d'une commande confirmée → réservation libérée, aucun mouvement de stock.
+- [x] Le site et le comptoir ne vendent pas un produit réservé ; la remise transforme la réservation en sortie `ORDER`.
+- [x] Encaissement d'une commande : refusé avant confirmation et au-delà du reste ; une commande remise non soldée reste « à traiter » ; annulation refusée tant que de l'argent est reçu.
 - [ ] Après `n` mouvements, `stockQuantity` égale la somme des mouvements (test d'invariant).
 - [ ] Prix envoyé par le client ignoré : seul le prix serveur fait foi.
 

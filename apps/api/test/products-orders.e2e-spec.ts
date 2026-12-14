@@ -260,6 +260,113 @@ describe('Produits, stock et commandes du site (intégration, base réelle)', ()
     });
   });
 
+  it('suit une commande : réservation, remise, encaissement, annulation', async () => {
+    const cat = await category();
+    const huile = await product(cat.id, { initialStock: 3 });
+    const brosse = await product(cat.id, { name: 'Brosse', price: 2500, trackStock: false });
+    const client = await visitor();
+    const order = async (quantity: number, phone: string) => {
+      await client
+        .post('/public/orders', {
+          firstName: 'Awa',
+          phone,
+          items: [
+            { productId: huile.id, quantity },
+            ...(quantity === 2 && phone.endsWith('07')
+              ? [{ productId: brosse.id, quantity: 1 }]
+              : []),
+          ],
+        })
+        .expect(201);
+      return db.order.findFirstOrThrow({
+        where: { customer: { phoneE164: { endsWith: phone.slice(-2) } } },
+      });
+    };
+    const a = await order(2, '07 07 07 07 07'); // 7 000 + 2 500
+    const b = await order(2, '07 07 07 07 08');
+    const recep = await loggedIn(app, (await createUser(db, 'RECEPTIONIST')).email);
+    const cash = (
+      await owner.post('/payment-methods', { label: 'Espèces', type: 'CASH' }).expect(201)
+    ).body as { id: string };
+
+    // Pas d'argent avant la confirmation.
+    const early = await recep.post(`/orders/${a.id}/payments`, { methodId: cash.id, amount: 1000 });
+    expect(errorCode(early.body)).toBe('ORDER_NOT_CONFIRMED');
+
+    // Confirmation : 2 réservés sur 3 ; la seconde commande ne peut plus être servie.
+    const confirmed = (await recep.post(`/orders/${a.id}/confirm`).expect(200))
+      .body as OrderSummaryDto;
+    expect(confirmed).toMatchObject({ status: 'CONFIRMED', amountPaid: 0 });
+    expect(await db.product.findUniqueOrThrow({ where: { id: huile.id } })).toMatchObject({
+      stockQuantity: 3,
+      reservedQuantity: 2,
+    });
+    const short = await recep.post(`/orders/${b.id}/confirm`);
+    expect(short.status).toBe(409);
+    expect(errorCode(short.body)).toBe('INSUFFICIENT_STOCK');
+    expect(errorCode((await recep.post(`/orders/${b.id}/ready`)).body)).toBe('INVALID_TRANSITION');
+    // Le site et le comptoir ne vendent pas ce qui est réservé.
+    const web = await client.post('/public/orders', {
+      firstName: 'Fanta',
+      phone: '07 07 07 07 09',
+      items: [{ productId: huile.id, quantity: 2 }],
+    });
+    expect(errorCode(web.body)).toBe('OUT_OF_STOCK');
+    const counter = await recep.post('/sales', {
+      items: [{ type: 'PRODUCT', productId: huile.id, quantity: 2 }],
+    });
+    expect(errorCode(counter.body)).toBe('INSUFFICIENT_STOCK');
+    expect((counter.body as ApiErrorBody).error.message).toContain('réservé');
+
+    // Encaissement partiel, jamais au-delà du reste.
+    await recep.post(`/orders/${a.id}/payments`, { methodId: cash.id, amount: 5000 }).expect(201);
+    const over = await recep.post(`/orders/${a.id}/payments`, { methodId: cash.id, amount: 9999 });
+    expect(over.status).toBe(400);
+    expect(errorPaths(over.body)).toEqual(['amount']);
+    const blocked = await recep.post(`/orders/${a.id}/cancel`, { reason: 'Cliente injoignable' });
+    expect(errorCode(blocked.body)).toBe('ORDER_HAS_PAYMENTS');
+
+    // Prête, puis remise : la réservation devient une sortie de stock.
+    await recep.post(`/orders/${a.id}/ready`).expect(200);
+    const done = (await recep.post(`/orders/${a.id}/complete`).expect(200)).body as OrderSummaryDto;
+    expect(done).toMatchObject({ status: 'COMPLETED', amountPaid: 5000 });
+    expect(done.settlementStatus).toBe('PARTIALLY_PAID');
+    expect(await db.product.findUniqueOrThrow({ where: { id: huile.id } })).toMatchObject({
+      stockQuantity: 1,
+      reservedQuantity: 0,
+    });
+    const move = await db.stockMovement.findFirstOrThrow({ where: { orderId: a.id } });
+    expect(move).toMatchObject({ type: 'ORDER', quantity: -2, stockAfter: 1 });
+
+    // Remise mais pas réglée : reste dans les commandes à traiter jusqu'au solde.
+    let open = (await recep.get('/orders').expect(200)).body as OrderSummaryDto[];
+    expect(open.map((o) => o.id)).toContain(a.id);
+    const last = (
+      await recep.post(`/orders/${a.id}/payments`, { methodId: cash.id, amount: 4500 }).expect(201)
+    ).body as { order: { number: string } | null };
+    expect(last.order?.number).toBe(a.number);
+    open = (await recep.get('/orders').expect(200)).body as OrderSummaryDto[];
+    expect(open.map((o) => o.id)).toEqual([b.id]);
+
+    // Annulation avec motif obligatoire.
+    expect((await recep.post(`/orders/${b.id}/cancel`, {})).status).toBe(400);
+    const cancelled = (
+      await recep.post(`/orders/${b.id}/cancel`, { reason: 'Rupture de stock' }).expect(200)
+    ).body as OrderSummaryDto;
+    expect(cancelled).toMatchObject({
+      status: 'CANCELLED',
+      cancellationReason: 'Rupture de stock',
+    });
+    const history = (await recep.get('/orders?scope=done').expect(200)).body as OrderSummaryDto[];
+    expect(history.map((o) => [o.reference, o.status, o.settlementStatus])).toEqual([
+      [b.number, 'CANCELLED', 'UNPAID'],
+      [a.number, 'COMPLETED', 'PAID'],
+    ]);
+    for (const action of ['order.confirmed', 'order.ready', 'order.completed', 'order.cancelled']) {
+      expect(await db.auditLog.count({ where: { action } })).toBe(1);
+    }
+  });
+
   it('protège les routes de gestion', async () => {
     const admin = await createUser(db, 'SUPER_ADMIN');
     const client = await loggedIn(app, admin.email);

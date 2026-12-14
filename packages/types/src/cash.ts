@@ -49,6 +49,7 @@ export interface PaymentDto {
   paidAt: string;
   sale: { id: string; number: string } | null;
   appointment: { id: string; number: string } | null;
+  order: { id: string; number: string } | null;
   customerName: string | null;
   receivedBy: string;
   /** Motif d'annulation ou de remboursement. */

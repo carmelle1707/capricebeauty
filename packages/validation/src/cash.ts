@@ -111,6 +111,12 @@ export const refundSchema = z
 export type RefundInput = z.infer<typeof refundSchema>;
 
 export const voidSchema = z.object({ reason: motif }).strict();
+
+/** Encaissement sur une commande du site (retrait ou livraison). */
+export const orderPaymentSchema = z
+  .object({ methodId, amount: positiveFcfaAmountSchema, externalReference })
+  .strict();
+export type OrderPaymentInput = z.infer<typeof orderPaymentSchema>;
 export type VoidInput = z.infer<typeof voidSchema>;
 
 export type Settlement = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'REFUNDED' | 'PARTIALLY_REFUNDED';

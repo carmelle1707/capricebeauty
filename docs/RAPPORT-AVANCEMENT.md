@@ -9,8 +9,8 @@ Le **site public est complet** (7 pages fidèles à la planche 04, animations GS
 **espaces de gestion fonctionnent** pour la patronne et la réception (connexion, rendez-vous,
 demandes, commandes, **caisse**, clientes, prestations, produits et stock, **personnel**, paramètres,
 tableau de bord avec le **chiffre d'affaires réellement encaissé**). Une coiffeuse ne peut plus avoir
-deux rendez-vous en même temps. Avant une mise en service, il manque surtout la suite du parcours
-des commandes, les dépenses et la mise en ligne.
+deux rendez-vous en même temps, et les commandes du site se suivent jusqu'à la remise, stock et
+encaissements compris. Avant une mise en service, il manque surtout les dépenses et la mise en ligne.
 
 ## 2. Ce qui est fait
 
@@ -43,7 +43,7 @@ Revérifié ce soir : le ruban 3D s'affiche bien.
 | Rendez-vous | ✅ | ✅ | Acompte et passage en caisse depuis le planning ; planning par jour, nouveau rendez-vous (téléphone, sur place…), **coiffeuse attribuée** (filtre par personne, chevauchements et absences refusés), arrivée → en cours → terminé, absente, annulation avec motif |
 | Clientes | ✅ | ✅ | Recherche (nom, e-mail, numéro), fiche avec notes et historique (rendez-vous, tickets, commandes, réglé, reste à payer), doublons proposés avant création, fusion avec motif (patronne seule si la fiche a des paiements) |
 | Demandes | ✅ | ✅ | Demandes du site : planifier le créneau convenu, refuser avec motif, appeler, répondre sur WhatsApp |
-| Commandes | ✅ | ✅ | Commandes reçues du site |
+| Commandes | ✅ | ✅ | Commandes du site : confirmer (stock réservé), marquer prête, remettre ou livrer (sortie de stock), encaisser y compris en plusieurs fois ou à la livraison, annuler avec motif, historique sur 60 jours |
 | Prestations | ✅ (modifier) | ✅ (consulter) | Familles, tarifs, durées, visibilité sur le site |
 | Produits & stock | ✅ | ✅ | Catalogue, prix d'achat (patronne seule), entrées, pertes, inventaires |
 | Personnel | ✅ | ✅ (absences) | Fiches de l'équipe (poste, téléphone, couleur sur le planning, départ), absences sur des journées entières, rendez-vous à réattribuer signalés |
@@ -56,7 +56,7 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 
 ### Qualité
 
-- **Tests automatiques** : 131 sur les règles de validation, 107 sur l'API (dont des tests sur une
+- **Tests automatiques** : 131 sur les règles de validation, 108 sur l'API (dont des tests sur une
   vraie base PostgreSQL : droits par rôle, parcours des rendez-vous, stock, commandes, caisse…).
 - **CI GitHub** verte à chaque étape poussée.
 - Chaque écran vérifié dans le navigateur sur ordinateur (1440 px) et mobile (375 px), données de
@@ -64,15 +64,13 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 
 ## 3. Ce qui reste à faire (par ordre d'importance)
 
-1. **Commandes : suite du parcours** — confirmer, préparer, remettre, avec réservation puis sortie
-   du stock.
-2. **Dépenses et rapports exportables** (patronne). Les petites dépenses payées en espèces entreront alors dans l'attendu de la clôture.
-3. **Ajout de photos depuis l'espace de gestion** — demande un espace de stockage de fichiers ;
+1. **Dépenses et rapports exportables** (patronne). Les petites dépenses payées en espèces entreront alors dans l'attendu de la clôture.
+2. **Ajout de photos depuis l'espace de gestion** — demande un espace de stockage de fichiers ;
    aujourd'hui les photos sont dans le code.
-4. **Mise en ligne** — hébergement, nom de domaine, sauvegardes, retrait du `noindex`.
-5. **Horaires de travail et compétences** du personnel (qui fait quoi, quels jours), pour proposer
+3. **Mise en ligne** — hébergement, nom de domaine, sauvegardes, retrait du `noindex`.
+4. **Horaires de travail et compétences** du personnel (qui fait quoi, quels jours), pour proposer
    d'office la bonne personne.
-6. **WhatsApp Business officiel** (messages automatiques) — phase ultérieure ; aujourd'hui les
+5. **WhatsApp Business officiel** (messages automatiques) — phase ultérieure ; aujourd'hui les
    liens WhatsApp avec message prérempli fonctionnent.
 
 ## 4. Ce qu'il faut de votre part
@@ -121,4 +119,5 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `e513ff4` | Caisse : tickets, encaissements, acomptes, remboursements, chiffre d'affaires |
 | `fccd510` | Clôture de caisse : fond, espèces comptées, écart expliqué, journée figée |
 | `31d9158` | Fiches clientes : recherche, fiche et historique, doublons, fusion |
-| (ce commit) | Personnel : fiches, couleurs, absences, attribution des rendez-vous, chevauchements bloqués |
+| `b6b7b62` | Personnel : fiches, couleurs, absences, attribution des rendez-vous, chevauchements bloqués |
+| (ce commit) | Commandes : confirmation avec réservation du stock, prête, remise, encaissement, annulation avec motif |

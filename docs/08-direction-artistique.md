@@ -532,3 +532,15 @@ ajouter de décoratif. C'est un écran de comptoir, utilisé vite et souvent.
   refus (chevauchement, absence) s'affiche juste en dessous, avec l'heure et la référence du
   rendez-vous en place. Filtres au-dessus de la liste : tout le monde, une personne, ou « Pas encore
   attribués ».
+## 26. Suivi des commandes (14 décembre 2026)
+
+- **Deux onglets** : « À traiter » et « Historique (60 jours) ». Une commande remise mais pas
+  entièrement payée (paiement à la livraison, solde) reste dans « À traiter » jusqu'au solde.
+- **Une ligne par commande** : nom, statut en pastille (mêmes teintes que le planning : sable pour
+  « À confirmer », vert pour « Confirmée » et « Remise », doré pour « Prête », rouge pour
+  « Annulée »), articles, retrait ou livraison, total, état du règlement et reste à payer en rouge.
+- **Actions dans l'ordre du parcours**, seules celles qui ont un sens à l'étape en cours :
+  Confirmer → Marquer prête → Remise (ou « Livrée ») ; Encaisser dès la confirmation ; Annuler avec
+  motif tant que rien n'est remis. Le message WhatsApp proposé change selon l'étape (confirmée,
+  prête à retirer, en livraison).
+- La caisse du jour affiche le numéro de commande à côté de chaque encaissement concerné.

@@ -18,6 +18,7 @@ import {
   type CreatePaymentInput,
   expectedCashOf,
   type CreateSaleInput,
+  type OrderPaymentInput,
   type PaymentMethodInput,
   type RefundInput,
   salonClock,
@@ -415,12 +416,16 @@ export class CashService {
       // Stock verrouillé avant d'être décrémenté : deux ventes simultanées ne passent pas sous 0.
       const stockAfter = new Map<string, number>();
       for (const [productId, { name, needed }] of stock) {
-        const [row] = await tx.$queryRaw<{ stockQuantity: number }[]>`
-          SELECT "stockQuantity" FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
-        if (!row || row.stockQuantity < needed) {
+        const [row] = await tx.$queryRaw<{ stockQuantity: number; reservedQuantity: number }[]>`
+          SELECT "stockQuantity", "reservedQuantity" FROM products WHERE id = ${productId}::uuid FOR UPDATE`;
+        // Les quantités réservées par des commandes confirmées ne se vendent pas au comptoir.
+        const free = row ? row.stockQuantity - row.reservedQuantity : 0;
+        if (!row || free < needed) {
           throw conflict(
             'INSUFFICIENT_STOCK',
-            `Stock insuffisant pour ${name} : ${row?.stockQuantity ?? 0} en stock.`,
+            row && row.reservedQuantity > 0
+              ? `Stock insuffisant pour ${name} : ${Math.max(free, 0)} disponible(s), ${row.reservedQuantity} réservé(s) pour des commandes.`
+              : `Stock insuffisant pour ${name} : ${row?.stockQuantity ?? 0} en stock.`,
           );
         }
         stockAfter.set(productId, row.stockQuantity - needed);
@@ -689,10 +694,11 @@ export class CashService {
           kind: string;
           paidAt: Date;
           saleId: string | null;
+          orderId: string | null;
           amount: number;
           receivedById: string;
         }[]
-      >`SELECT status, kind, "paidAt", "saleId", amount, "receivedById"
+      >`SELECT status, kind, "paidAt", "saleId", "orderId", amount, "receivedById"
         FROM payments WHERE id = ${id}::uuid FOR UPDATE`;
       if (!row) throw notFound('Paiement');
       if (row.status !== 'VALID') throw conflict('ALREADY_VOIDED', 'Ce paiement est déjà annulé.');
@@ -724,6 +730,7 @@ export class CashService {
         data: { status: 'VOIDED', voidedAt: new Date(), voidedById: actor.id, voidReason: reason },
       });
       if (row.saleId) await this.recompute(tx, row.saleId);
+      if (row.orderId) await this.recomputeOrder(tx, row.orderId);
       await this.audit.log(
         {
           action: 'payment.voided',
@@ -786,9 +793,72 @@ export class CashService {
         note: input.reason,
       });
       if (original.saleId) await this.recompute(tx, original.saleId);
+      if (original.orderId) await this.recomputeOrder(tx, original.orderId);
       return created;
     });
     return this.payment(refundId);
+  }
+
+  /**
+   * Encaissement sur une commande du site : confirmée, prête ou déjà remise (paiement à la
+   * livraison). Jamais au-delà du reste à payer ; l'argent compte dans la caisse du jour.
+   */
+  async payOrder(orderId: string, input: OrderPaymentInput, actor: AuthUser): Promise<PaymentDto> {
+    const { today } = await this.clock();
+    const id = await this.prisma.$transaction(async (tx) => {
+      await this.assertDayOpen(tx, today);
+      const [order] = await tx.$queryRaw<
+        { status: string; total: number; amountPaid: number; customerId: string }[]
+      >`SELECT status, total, "amountPaid", "customerId" FROM orders
+        WHERE id = ${orderId}::uuid FOR UPDATE`;
+      if (!order) throw notFound('Commande');
+      if (order.status === 'PENDING') {
+        throw conflict('ORDER_NOT_CONFIRMED', 'Confirmez la commande avant d’encaisser.');
+      }
+      if (order.status === 'CANCELLED') throw conflict('ORDER_CANCELLED', 'Commande annulée.');
+      const remaining = order.total - order.amountPaid;
+      if (remaining <= 0) throw conflict('ALREADY_PAID', 'Cette commande est déjà réglée.');
+      if (input.amount > remaining) {
+        throw fieldError('amount', `Le montant dépasse le reste à payer (${fcfa(remaining)}).`);
+      }
+      await this.activeMethod(tx, input.methodId, 'methodId');
+      const paymentId = await this.insertPayment(tx, actor, {
+        kind: 'PAYMENT',
+        amount: input.amount,
+        methodId: input.methodId,
+        externalReference: input.externalReference,
+        orderId,
+        customerId: order.customerId,
+      });
+      await this.recomputeOrder(tx, orderId);
+      return paymentId;
+    });
+    return this.payment(id);
+  }
+
+  /** Recalcule le net encaissé et le statut de règlement d'une commande. */
+  private async recomputeOrder(tx: Tx, orderId: string): Promise<void> {
+    const order = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { total: true },
+    });
+    const rows = await tx.payment.findMany({
+      where: { orderId, status: 'VALID' },
+      select: { kind: true, amount: true },
+    });
+    let received = 0;
+    let refunded = 0;
+    for (const r of rows) {
+      if (r.kind === 'REFUND') refunded += r.amount;
+      else received += r.amount;
+    }
+    await tx.order.update({
+      where: { id: orderId },
+      data: {
+        amountPaid: received - refunded,
+        settlementStatus: settlementOf(order.total, received, refunded),
+      },
+    });
   }
 
   private async payment(id: string): Promise<PaymentDto> {
@@ -834,6 +904,7 @@ export class CashService {
           amount: data.amount,
           methodId: data.methodId,
           saleId: data.saleId ?? null,
+          orderId: data.orderId ?? null,
           appointmentId: data.appointmentId ?? null,
           refundOfId: data.refundOfId ?? null,
         },

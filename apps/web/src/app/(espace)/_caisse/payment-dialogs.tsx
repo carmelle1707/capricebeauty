@@ -126,7 +126,8 @@ export function PaymentDialog({
   onClose,
   onDone,
 }: {
-  kind: 'PAYMENT' | 'DEPOSIT';
+  /** ORDER : encaissement sur une commande du site. */
+  kind: 'PAYMENT' | 'DEPOSIT' | 'ORDER';
   target: string;
   title: string;
   description: string;
@@ -145,16 +146,22 @@ export function PaymentDialog({
     setPending(true);
     setError(null);
     try {
-      const payment = await api<PaymentDto>('/payments', {
-        method: 'POST',
-        body: {
-          kind,
-          ...(kind === 'PAYMENT' ? { saleId: target } : { appointmentId: target }),
-          methodId: method.methodId,
-          amount: toAmount(amount),
-          externalReference: method.reference || null,
-        },
-      });
+      const common = {
+        methodId: method.methodId,
+        amount: toAmount(amount),
+        externalReference: method.reference || null,
+      };
+      const payment =
+        kind === 'ORDER'
+          ? await api<PaymentDto>(`/orders/${target}/payments`, { method: 'POST', body: common })
+          : await api<PaymentDto>('/payments', {
+              method: 'POST',
+              body: {
+                kind,
+                ...(kind === 'PAYMENT' ? { saleId: target } : { appointmentId: target }),
+                ...common,
+              },
+            });
       onDone(payment);
     } catch (err) {
       setError(asError(err, 'Encaissement impossible.'));

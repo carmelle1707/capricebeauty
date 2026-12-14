@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { OrderRequestResultDto, OrderSummaryDto } from '@caprice/types';
 import { type OrderRequestInput, salonClock } from '@caprice/validation';
 import {
@@ -7,8 +7,11 @@ import {
   nextDocumentNumber,
   whatsAppLink,
 } from '../../common/public-intake.js';
+import type { AuthUser } from '../../common/auth-user.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
+import { PAYMENT_INCLUDE, toPaymentDto } from '../cash/cash-dto.js';
 import { isAvailable } from '../products/products.service.js';
 
 /** « 7 000 FCFA » avec des espaces ordinaires (lisibles partout, WhatsApp compris). */
@@ -164,35 +167,272 @@ export class OrdersService {
     return { reference: order.number, subtotal, whatsappUrl };
   }
 
-  /** Commandes reçues à traiter, les plus récentes d'abord. */
-  async listPending(): Promise<OrderSummaryDto[]> {
+  // --- Suivi par le salon ------------------------------------------------------------------
+
+  /**
+   * Commandes à traiter (à confirmer, confirmées, prêtes, ou remises mais pas encore réglées),
+   * ou historique des 60 derniers jours (remises et annulées).
+   */
+  async list(scope: 'open' | 'done'): Promise<OrderSummaryDto[]> {
+    const where: Prisma.OrderWhereInput =
+      scope === 'open'
+        ? {
+            OR: [
+              { status: { in: ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'] } },
+              { status: 'COMPLETED', settlementStatus: { in: ['UNPAID', 'PARTIALLY_PAID'] } },
+            ],
+          }
+        : {
+            status: { in: ['COMPLETED', 'CANCELLED'] },
+            updatedAt: { gte: new Date(Date.now() - 60 * 24 * 3600 * 1000) },
+          };
     const rows = await this.prisma.order.findMany({
-      where: { status: 'PENDING' },
-      include: {
-        customer: { select: { id: true, firstName: true, lastName: true, phoneE164: true } },
-        items: { orderBy: { id: 'asc' } },
-      },
+      where,
+      include: ORDER_INCLUDE,
       orderBy: { id: 'desc' },
       take: 200,
     });
-    return rows.map((row) => ({
-      id: row.id,
-      reference: row.number,
-      createdAt: row.createdAt.toISOString(),
-      status: row.status,
-      customer: row.customer,
-      items: row.items.map((i) => ({
-        name: i.productNameSnapshot,
-        quantity: i.quantity,
-        unitPrice: i.unitPrice,
-        total: i.total,
-      })),
-      subtotal: row.subtotal,
-      deliveryFee: row.deliveryFee,
-      total: row.total,
-      fulfillmentMethod: row.fulfillmentMethod,
-      deliveryAddress: row.deliveryAddress,
-      note: row.customerNote,
-    }));
+    return rows.map(toOrderDto);
+  }
+
+  /** Confirmation : les produits suivis en stock sont réservés pour la cliente. */
+  async confirm(id: string, actor: AuthUser): Promise<OrderSummaryDto> {
+    await this.prisma.$transaction(async (tx) => {
+      const order = await lockOrder(tx, id);
+      expectStatus(order.status, ['PENDING'], 'Seule une commande à confirmer peut l’être.');
+      const items = await tx.orderItem.findMany({ where: { orderId: id } });
+      const short: string[] = [];
+      for (const { productId, quantity, name } of needs(items)) {
+        const [p] = await tx.$queryRaw<
+          { trackStock: boolean; stockQuantity: number; reservedQuantity: number }[]
+        >`SELECT "trackStock", "stockQuantity", "reservedQuantity" FROM products
+          WHERE id = ${productId}::uuid FOR UPDATE`;
+        if (!p?.trackStock) continue;
+        const free = p.stockQuantity - p.reservedQuantity;
+        if (free < quantity) {
+          short.push(`${name} (${Math.max(free, 0)} disponible(s) pour ${quantity})`);
+          continue;
+        }
+        await tx.product.update({
+          where: { id: productId },
+          data: { reservedQuantity: { increment: quantity } },
+        });
+      }
+      if (short.length > 0) {
+        throw new ConflictException({
+          code: 'INSUFFICIENT_STOCK',
+          message: `Stock insuffisant : ${short.join(', ')}. Faites une entrée de stock ou contactez la cliente.`,
+        });
+      }
+      await this.transition(tx, id, 'PENDING', 'CONFIRMED', actor, 'order.confirmed', {
+        confirmedAt: new Date(),
+      });
+    });
+    return this.one(id);
+  }
+
+  /** Commande préparée : prête au retrait ou à partir en livraison. */
+  async ready(id: string, actor: AuthUser): Promise<OrderSummaryDto> {
+    await this.prisma.$transaction(async (tx) => {
+      const order = await lockOrder(tx, id);
+      expectStatus(order.status, ['CONFIRMED'], 'Confirmez d’abord la commande.');
+      await this.transition(tx, id, 'CONFIRMED', 'READY', actor, 'order.ready', {
+        readyAt: new Date(),
+      });
+    });
+    return this.one(id);
+  }
+
+  /** Remise à la cliente (ou livrée) : la réservation devient une sortie de stock. */
+  async complete(id: string, actor: AuthUser): Promise<OrderSummaryDto> {
+    await this.prisma.$transaction(async (tx) => {
+      const order = await lockOrder(tx, id);
+      expectStatus(order.status, ['CONFIRMED', 'READY'], 'Confirmez d’abord la commande.');
+      const items = await tx.orderItem.findMany({ where: { orderId: id } });
+      for (const { productId, quantity, name } of needs(items)) {
+        const [p] = await tx.$queryRaw<
+          { trackStock: boolean; stockQuantity: number; reservedQuantity: number }[]
+        >`SELECT "trackStock", "stockQuantity", "reservedQuantity" FROM products
+          WHERE id = ${productId}::uuid FOR UPDATE`;
+        if (!p?.trackStock) continue;
+        if (p.stockQuantity < quantity) {
+          throw new ConflictException({
+            code: 'INSUFFICIENT_STOCK',
+            message: `Stock insuffisant pour ${name} : ${p.stockQuantity} en stock. Corrigez le stock avant la remise.`,
+          });
+        }
+        const after = p.stockQuantity - quantity;
+        await tx.product.update({
+          where: { id: productId },
+          data: {
+            stockQuantity: after,
+            reservedQuantity: Math.max(p.reservedQuantity - quantity, 0),
+          },
+        });
+        await tx.stockMovement.create({
+          data: {
+            productId,
+            type: 'ORDER',
+            quantity: -quantity,
+            stockAfter: after,
+            orderId: id,
+            createdById: actor.id,
+          },
+        });
+      }
+      await this.transition(tx, id, order.status, 'COMPLETED', actor, 'order.completed', {
+        completedAt: new Date(),
+      });
+    });
+    return this.one(id);
+  }
+
+  /**
+   * Annulation avec motif, avant la remise. La réservation de stock est libérée. Une commande
+   * sur laquelle de l'argent a été reçu se rembourse d'abord.
+   */
+  async cancel(id: string, reason: string, actor: AuthUser): Promise<OrderSummaryDto> {
+    await this.prisma.$transaction(async (tx) => {
+      const order = await lockOrder(tx, id);
+      expectStatus(
+        order.status,
+        ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'],
+        'Une commande remise ou déjà annulée ne s’annule plus.',
+      );
+      if (order.amountPaid > 0) {
+        throw new ConflictException({
+          code: 'ORDER_HAS_PAYMENTS',
+          message: `${fcfa(order.amountPaid)} ont été reçus sur cette commande : remboursez-les (ou annulez l’encaissement du jour) avant d’annuler.`,
+        });
+      }
+      if (order.status !== 'PENDING') {
+        const items = await tx.orderItem.findMany({ where: { orderId: id } });
+        for (const { productId, quantity } of needs(items)) {
+          const [p] = await tx.$queryRaw<{ trackStock: boolean; reservedQuantity: number }[]>`
+            SELECT "trackStock", "reservedQuantity" FROM products
+            WHERE id = ${productId}::uuid FOR UPDATE`;
+          if (!p?.trackStock) continue;
+          await tx.product.update({
+            where: { id: productId },
+            data: { reservedQuantity: Math.max(p.reservedQuantity - quantity, 0) },
+          });
+        }
+      }
+      await this.transition(
+        tx,
+        id,
+        order.status,
+        'CANCELLED',
+        actor,
+        'order.cancelled',
+        {
+          cancelledAt: new Date(),
+          cancellationReason: reason,
+        },
+        reason,
+      );
+    });
+    return this.one(id);
+  }
+
+  private async transition(
+    tx: Prisma.TransactionClient,
+    id: string,
+    from: string,
+    to: 'CONFIRMED' | 'READY' | 'COMPLETED' | 'CANCELLED',
+    actor: AuthUser,
+    action: string,
+    data: Prisma.OrderUpdateManyMutationInput,
+    reason?: string,
+  ) {
+    await tx.order.update({ where: { id }, data: { ...data, status: to, handledById: actor.id } });
+    await this.audit.log(
+      {
+        action,
+        entityType: 'Order',
+        entityId: id,
+        before: { status: from },
+        after: { status: to },
+        reason,
+      },
+      tx,
+    );
+  }
+
+  private async one(id: string): Promise<OrderSummaryDto> {
+    return toOrderDto(
+      await this.prisma.order.findUniqueOrThrow({ where: { id }, include: ORDER_INCLUDE }),
+    );
+  }
+}
+
+const ORDER_INCLUDE = {
+  customer: { select: { id: true, firstName: true, lastName: true, phoneE164: true } },
+  items: { orderBy: { id: 'asc' } },
+  payments: { include: PAYMENT_INCLUDE, orderBy: { paidAt: 'desc' } },
+} satisfies Prisma.OrderInclude;
+
+type OrderRow = Prisma.OrderGetPayload<{ include: typeof ORDER_INCLUDE }>;
+
+const iso = (d: Date | null) => (d ? d.toISOString() : null);
+
+function toOrderDto(row: OrderRow): OrderSummaryDto {
+  return {
+    id: row.id,
+    reference: row.number,
+    createdAt: row.createdAt.toISOString(),
+    status: row.status,
+    customer: row.customer,
+    items: row.items.map((i) => ({
+      name: i.productNameSnapshot,
+      quantity: i.quantity,
+      unitPrice: i.unitPrice,
+      total: i.total,
+    })),
+    subtotal: row.subtotal,
+    deliveryFee: row.deliveryFee,
+    total: row.total,
+    fulfillmentMethod: row.fulfillmentMethod,
+    deliveryAddress: row.deliveryAddress,
+    note: row.customerNote,
+    amountPaid: row.amountPaid,
+    settlementStatus: row.settlementStatus,
+    confirmedAt: iso(row.confirmedAt),
+    readyAt: iso(row.readyAt),
+    completedAt: iso(row.completedAt),
+    cancelledAt: iso(row.cancelledAt),
+    cancellationReason: row.cancellationReason,
+    payments: row.payments.map(toPaymentDto),
+  };
+}
+
+/** Quantités par produit (une commande peut citer deux fois le même produit). */
+function needs(items: { productId: string; quantity: number; productNameSnapshot: string }[]) {
+  const map = new Map<string, { productId: string; quantity: number; name: string }>();
+  for (const i of items) {
+    const entry = map.get(i.productId) ?? {
+      productId: i.productId,
+      quantity: 0,
+      name: i.productNameSnapshot,
+    };
+    entry.quantity += i.quantity;
+    map.set(i.productId, entry);
+  }
+  // Ordre stable des verrous : évite les interblocages entre deux traitements simultanés.
+  return [...map.values()].sort((a, b) => a.productId.localeCompare(b.productId));
+}
+
+async function lockOrder(tx: Prisma.TransactionClient, id: string) {
+  const [order] = await tx.$queryRaw<{ status: string; amountPaid: number }[]>`
+    SELECT status, "amountPaid" FROM orders WHERE id = ${id}::uuid FOR UPDATE`;
+  if (!order) {
+    throw new NotFoundException({ code: 'NOT_FOUND', message: 'Commande introuvable.' });
+  }
+  return order;
+}
+
+function expectStatus(status: string, allowed: string[], message: string) {
+  if (!allowed.includes(status)) {
+    throw new ConflictException({ code: 'INVALID_TRANSITION', message });
   }
 }

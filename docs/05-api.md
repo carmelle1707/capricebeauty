@@ -151,10 +151,11 @@ Implémenté. Un ticket est enregistré directement finalisé : les montants son
 
 | Méthode | Route |
 |---|---|
-| GET | `/orders` : commandes en attente, plus récentes d'abord (`orders:read`) ✅ · filtres `?status=&from=&to=` à venir |
-| POST | `/orders` (saisie réception) |
-| GET | `/orders/:id` |
-| POST | `/orders/:id/confirm` (réserve le stock, `409 INSUFFICIENT_STOCK`) · `/preparing` · `/ready` · `/complete` · `/cancel` |
+| GET | ✅ `/orders` : à traiter (en attente, confirmées, prêtes, et remises non soldées) ; `?scope=done` : remises ou annulées des 60 derniers jours (`orders:read`). Chaque commande porte ses paiements, le réglé et le statut de règlement |
+| POST | ✅ `/orders/:id/confirm` : réserve le stock disponible (stock − réservé), `409 INSUFFICIENT_STOCK` sinon · `/ready` · `/complete` (la réservation devient une sortie de stock `ORDER`) — `orders:update-status` ; transition impossible → `409 INVALID_TRANSITION` |
+| POST | ✅ `/orders/:id/cancel` `{ reason }` (`orders:cancel`) : libère la réservation ; refusée si de l'argent a été reçu (`409 ORDER_HAS_PAYMENTS` : rembourser d'abord) |
+| POST | ✅ `/orders/:id/payments` `{ methodId, amount, externalReference }` (`payments:create`) : commande confirmée uniquement (`409 ORDER_NOT_CONFIRMED`), jamais au-delà du reste ; compte dans la caisse du jour et la clôture |
+| POST | `/orders` (saisie réception) · `GET /orders/:id` — à venir |
 
 ## Dépenses
 

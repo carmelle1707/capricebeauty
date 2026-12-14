@@ -163,6 +163,8 @@ export class BookingRequestsService {
       requestedDate: row.requestedDate ? row.requestedDate.toISOString().slice(0, 10) : null,
       requestedTimeNote: row.requestedTimeNote,
       message: row.customerNote,
+      durationMinutes:
+        row.items.reduce((sum, item) => sum + (item.durationMinutes ?? 0), 0) || null,
     }));
   }
 

@@ -32,3 +32,13 @@ export interface TodayDto {
   };
   appointments: TodayAppointmentDto[];
 }
+
+/** Rendez-vous d'une journée (planning de la réception), annulés et absences compris. */
+export interface DayAppointmentsDto {
+  /** AAAA-MM-JJ, fuseau du salon. */
+  date: string;
+  /** Aujourd'hui dans le fuseau du salon, pour la navigation. */
+  today: string;
+  timeZone: string;
+  appointments: TodayAppointmentDto[];
+}

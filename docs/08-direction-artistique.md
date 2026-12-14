@@ -439,5 +439,12 @@ personne connectée. Sur mobile, le menu s'ouvre en tiroir (Échap ou clic à c�
 - Sur mobile, les indicateurs passent en deux colonnes.
 - La patronne a le même accueil en attendant son tableau de bord (chiffre d'affaires, statistiques).
 
+**Rendez-vous** : planning d'une journée (veille, lendemain, retour à aujourd'hui, choix d'une date),
+heure de début et de fin, pastille de statut, boutons du parcours (Arrivée → Commencer → Terminer ;
+Absente ; Annuler avec motif obligatoire). « Nouveau rendez-vous » pour les prises par téléphone,
+sur place ou par message. Dans « Demandes », « Planifier » saisit le créneau convenu avec la cliente
+et « Refuser » clôt la demande avec un motif. Rien n'est envoyé à la cliente automatiquement : un
+message rappelle de lui confirmer le créneau.
+
 **Photo de l'équipe** (page Le salon) : tirée de la vidéo fournie, deux membres de l'équipe de dos
 nouant leur tablier rose ; aucun visage visible, interface TikTok écartée au recadrage.

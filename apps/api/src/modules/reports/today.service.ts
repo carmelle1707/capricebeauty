@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { TodayDto } from '@caprice/types';
 import { salonClock, salonDayBounds } from '@caprice/validation';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { APPOINTMENT_INCLUDE, toAppointmentDto } from '../appointments/appointment-dto.js';
 
 /** Statuts d'une cliente accueillie au salon (arrivée enregistrée). */
 const RECEIVED = ['CHECKED_IN', 'IN_PROGRESS', 'COMPLETED'] as const;
@@ -24,11 +25,7 @@ export class TodayService {
     const [rows, received, pendingRequests, pendingOrders] = await Promise.all([
       this.prisma.appointment.findMany({
         where: { ...inDay, status: { notIn: ['REQUESTED', 'CANCELLED'] } },
-        include: {
-          customer: { select: { id: true, firstName: true, lastName: true, phoneE164: true } },
-          employee: { select: { displayName: true } },
-          items: { orderBy: { position: 'asc' }, select: { serviceNameSnapshot: true } },
-        },
+        include: APPOINTMENT_INCLUDE,
         orderBy: [{ startAt: 'asc' }, { number: 'asc' }],
         take: 200,
       }),
@@ -50,19 +47,7 @@ export class TodayService {
         pendingRequests,
         pendingOrders,
       },
-      appointments: rows.map((row) => ({
-        id: row.id,
-        reference: row.number,
-        startAt: row.startAt?.toISOString() ?? null,
-        endAt: row.endAt?.toISOString() ?? null,
-        status: row.status,
-        customer: row.customer,
-        subject:
-          row.items.map((i) => i.serviceNameSnapshot).join(', ') ||
-          row.requestedLabel ||
-          'À préciser',
-        employee: row.employee?.displayName ?? null,
-      })),
+      appointments: rows.map(toAppointmentDto),
     };
   }
 }

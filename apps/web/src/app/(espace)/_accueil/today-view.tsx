@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  APPOINTMENT_STATUS_LABELS,
-  type AppointmentStatus,
-  type Role,
-  type TodayDto,
-} from '@caprice/types';
+import { APPOINTMENT_STATUS_LABELS, type Role, type TodayDto } from '@caprice/types';
 import Link from 'next/link';
 import type { ComponentType, SVGProps } from 'react';
 import { BagIcon, CalendarIcon, InboxIcon, TeamIcon } from '@/components/brand/icons';
@@ -14,17 +9,7 @@ import { formatPhone } from '@/lib/format';
 import { ROLE_HOME } from '@/lib/navigation';
 import { useSession } from '@/lib/session';
 import { useApiResource } from '@/lib/use-api-resource';
-
-/** Couleur des pastilles de statut (planche 04 : vert « Confirmé », ambre « En cours »). */
-const STATUS_TONE: Record<AppointmentStatus, string> = {
-  REQUESTED: 'bg-sand text-cocoa',
-  CONFIRMED: 'bg-success/10 text-success',
-  CHECKED_IN: 'bg-gold/15 text-gold-deep',
-  IN_PROGRESS: 'bg-gold/15 text-gold-deep',
-  COMPLETED: 'bg-success/10 text-success',
-  CANCELLED: 'bg-danger/10 text-danger',
-  NO_SHOW: 'bg-danger/10 text-danger',
-};
+import { STATUS_TONE } from './status-tone';
 
 function longDate(date: string): string {
   return new Intl.DateTimeFormat('fr-FR', {

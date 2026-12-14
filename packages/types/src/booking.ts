@@ -23,4 +23,6 @@ export interface BookingRequestDto {
   requestedDate: string | null;
   requestedTimeNote: string | null;
   message: string | null;
+  /** Durée prévue par le catalogue pour la prestation choisie ; null si à préciser. */
+  durationMinutes: number | null;
 }

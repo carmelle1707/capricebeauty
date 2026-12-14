@@ -84,6 +84,20 @@ le champ `position`.
 
 ## Rendez-vous et visites
 
+**Réalisé (14 décembre 2026)** — version simplifiée, sans affectation d'employée :
+
+| Méthode | Route |
+|---|---|
+| GET | ✅ `/appointments?date=AAAA-MM-JJ` : rendez-vous d'une journée (fuseau du salon), annulés compris, demandes exclues |
+| POST | ✅ `/appointments` : saisie réception (téléphone, sur place, WhatsApp…), fiche cliente retrouvée par numéro, statut confirmé |
+| POST | ✅ `/appointments/:id/schedule` `{ date, time, durationMinutes }` : confirme une demande du site (`409` si déjà traitée) |
+| POST | ✅ `/appointments/:id/status` `{ status, reason? }` : arrivée → en cours → terminé, absente, annulé (motif obligatoire) ; `409 INVALID_TRANSITION` hors parcours ; écriture conditionnelle contre les doubles clics |
+
+Le contrôle des chevauchements par la base ne s'applique qu'aux rendez-vous affectés à une employée :
+il prendra effet avec le module Personnel (fiches employées), pas encore livré.
+
+Cible initiale (à reprendre avec le module Personnel et la caisse) :
+
 | Méthode | Route |
 |---|---|
 | GET | `/appointments?from=&to=&employeeId=&status=` (planning) |

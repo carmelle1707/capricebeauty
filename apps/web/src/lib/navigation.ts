@@ -23,10 +23,16 @@ export interface SpaceSection {
 /**
  * Rubriques disponibles dans chaque espace (hors accueil et « Mon compte »).
  * N'y figurent que des écrans réellement utilisables : la planche montre aussi Encaissements,
- * Planning ou Rapports, qui apparaîtront ici quand ils existeront.
+ * Clientes ou Rapports, qui apparaîtront ici quand ils existeront.
  */
 export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
   OWNER: [
+    {
+      href: '/direction/rendez-vous',
+      label: 'Rendez-vous',
+      description: 'Planning du jour, arrivées et annulations',
+      icon: 'calendar',
+    },
     {
       href: '/direction/demandes',
       label: 'Demandes',
@@ -65,6 +71,12 @@ export const SPACE_SECTIONS: Readonly<Record<Role, readonly SpaceSection[]>> = {
     },
   ],
   RECEPTIONIST: [
+    {
+      href: '/reception/rendez-vous',
+      label: 'Rendez-vous',
+      description: 'Planning du jour, arrivées et annulations',
+      icon: 'calendar',
+    },
     {
       href: '/reception/demandes',
       label: 'Demandes',

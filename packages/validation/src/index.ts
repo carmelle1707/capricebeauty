@@ -9,3 +9,4 @@ export * from './audit.js';
 export * from './opening-status.js';
 export * from './booking.js';
 export * from './products.js';
+export * from './appointments.js';

@@ -125,3 +125,32 @@ export function settlementOf(total: number, received: number, refunded: number):
   if (net <= 0) return total === 0 ? 'PAID' : 'UNPAID';
   return net >= total ? 'PAID' : 'PARTIALLY_PAID';
 }
+
+/**
+ * Clôture d'une journée de caisse : fond de caisse du matin et espèces comptées le soir.
+ * L'écart (compté − attendu) doit être expliqué dans la note ; le contrôle est fait par l'API,
+ * seule à connaître l'attendu.
+ */
+export const closeCashDaySchema = z
+  .object({
+    date: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide.'),
+    openingFloat: fcfaAmountSchema.default(0),
+    countedCash: fcfaAmountSchema,
+    note: optionalText(300),
+  })
+  .strict();
+export type CloseCashDayInput = z.infer<typeof closeCashDaySchema>;
+
+/** Espèces attendues dans le tiroir : fond + espèces reçues − espèces rendues. */
+export function expectedCashOf(
+  openingFloat: number,
+  movements: { kind: 'PAYMENT' | 'DEPOSIT' | 'REFUND'; amount: number }[],
+): number {
+  return movements.reduce(
+    (sum, m) => sum + (m.kind === 'REFUND' ? -m.amount : m.amount),
+    openingFloat,
+  );
+}

@@ -78,7 +78,7 @@
    sont réservés à la patronne. *(à confirmer)*
 4. **Remises** : jusqu'à `SalonSettings.receptionistMaxDiscountPercent`. Au-delà, l'API refuse
    (`403 DISCOUNT_LIMIT`). `null` = aucune remise autorisée à la réceptionniste.
-5. **Annulation** : la réceptionniste ne peut annuler **que ses propres saisies, le jour même, avant la clôture de
+5. **Annulation** (la clôture de caisse fige la journée : plus aucune annulation, remboursement ni encaissement à cette date, pour personne) : la réceptionniste ne peut annuler **que ses propres saisies, le jour même, avant la clôture de
    caisse**, si `receptionistCanVoidSameDay` est activé. Ensuite, seule la patronne peut annuler.
 6. **Remboursements** : réservés à la patronne par défaut. *(à confirmer : délégation possible sous un plafond)*
 7. **Dépenses** : la réceptionniste peut enregistrer une petite dépense de caisse (sortie d'espèces), qui apparaît

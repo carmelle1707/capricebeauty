@@ -480,3 +480,17 @@ ajouter de décoratif. C'est un écran de comptoir, utilisé vite et souvent.
 - **Tableau de bord** : la carte « Encaissé aujourd'hui » rejoint l'accueil du jour (planche 04) ;
   la synthèse affiche le chiffre d'affaires encaissé en tête, et le graphique par jour bascule
   entre « Encaissé » et « Terminés » (une seule série et une seule échelle à la fois).
+
+## 23. Clôture de caisse (14 décembre 2026)
+
+- **Où** : bouton discret « Clôturer la journée » à côté de « Nouveau ticket », dans la Caisse. Pas
+  d'écran à part : la clôture est le dernier geste de la journée de caisse.
+- **Fenêtre** : deux saisies seulement (fond de caisse du matin, espèces comptées). Le calcul se lit
+  sous les yeux, comme un ticket : fond, espèces du jour (reçues − rendues), **espèces attendues**,
+  puis l'**écart** en vert s'il est nul, en rouge sinon. Le champ « Note » devient « Explication de
+  l'écart », obligatoire dès qu'il y a un écart.
+- **Seules les espèces se comptent** : le mobile money, la carte et les virements laissent une
+  trace chez l'opérateur ; la phrase le rappelle pour éviter qu'on cherche à « compter » Wave.
+- **Journée close** : un bandeau sable remplace le bouton (heure, personne, fond, attendu, compté,
+  écart, explication) ; « Nouveau ticket » est grisé, Encaisser, Rembourser et Annuler disparaissent.
+  La réception ne voit les montants d'une clôture que le jour même.

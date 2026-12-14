@@ -22,6 +22,7 @@ import {
   RefundDialog,
   usePaymentMethods,
 } from './payment-dialogs';
+import { ClosureSummary, CloseDayDialog } from './close-day';
 import { SaleDialog } from './sale-dialog';
 
 const SETTLEMENT_TONE: Record<SettlementStatus, string> = {
@@ -54,7 +55,8 @@ type Modal =
   | { type: 'pay'; sale: SaleDto }
   | { type: 'void-sale'; sale: SaleDto }
   | { type: 'void-payment'; payment: PaymentDto }
-  | { type: 'refund'; payment: PaymentDto };
+  | { type: 'refund'; payment: PaymentDto }
+  | { type: 'close' };
 
 /**
  * Caisse d'une journée : tickets, encaissements, acomptes et remboursements. Le net encaissé
@@ -71,6 +73,9 @@ export function CashView({ role }: { role: Role }) {
   const data = day.data;
   const current = date ?? data?.date ?? null;
   const isToday = !!data && current === data.today;
+  const closed = !!data?.closure;
+  // La réception clôture la journée en cours, la direction aussi un jour passé resté ouvert.
+  const canClose = !!data && !closed && (isToday || (owner && current! < data.today));
 
   function done(message: string) {
     setModal(null);
@@ -85,17 +90,31 @@ export function CashView({ role }: { role: Role }) {
           <h1 className="font-display text-[2.4rem] leading-tight text-ink">Caisse</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-cocoa">
             Tickets du salon, encaissements, acomptes et remboursements. Une saisie ne se modifie
-            pas : elle s’annule avec un motif, le jour même.
+            pas : elle s’annule avec un motif, le jour même, avant la clôture.
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setNotice(null);
-            setModal({ type: 'sale' });
-          }}
-        >
-          Nouveau ticket
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          {canClose ? (
+            <Button
+              variant="quiet"
+              onClick={() => {
+                setNotice(null);
+                setModal({ type: 'close' });
+              }}
+            >
+              Clôturer la journée
+            </Button>
+          ) : null}
+          <Button
+            disabled={isToday && closed}
+            onClick={() => {
+              setNotice(null);
+              setModal({ type: 'sale' });
+            }}
+          >
+            Nouveau ticket
+          </Button>
+        </div>
       </div>
 
       {methods.data && methods.active.length === 0 ? (
@@ -164,6 +183,12 @@ export function CashView({ role }: { role: Role }) {
 
       {data ? (
         <>
+          {data.closure ? (
+            <div className="mt-6">
+              <ClosureSummary closure={data.closure} />
+            </div>
+          ) : null}
+
           <section
             aria-label="Totaux de la journée"
             className="mt-6 grid gap-x-6 gap-y-5 rounded-[16px] border border-line/80 bg-white/70 px-5 py-5 sm:px-6 md:grid-cols-[auto_1fr]"
@@ -256,7 +281,10 @@ export function CashView({ role }: { role: Role }) {
                             </p>
                           ) : null}
                         </div>
-                        {!voided && s.remaining > 0 && methods.active.length > 0 ? (
+                        {!voided &&
+                        s.remaining > 0 &&
+                        methods.active.length > 0 &&
+                        !(isToday && closed) ? (
                           <Button
                             className="!h-9 !px-4"
                             onClick={() => setModal({ type: 'pay', sale: s })}
@@ -333,7 +361,7 @@ export function CashView({ role }: { role: Role }) {
                           {out ? '− ' : ''}
                           {formatFcfa(p.amount)}
                         </span>
-                        {owner && p.refundable > 0 ? (
+                        {owner && p.refundable > 0 && !(isToday && closed) ? (
                           <Button
                             variant="quiet"
                             onClick={() => setModal({ type: 'refund', payment: p })}
@@ -342,7 +370,7 @@ export function CashView({ role }: { role: Role }) {
                             Rembourser
                           </Button>
                         ) : null}
-                        {!voided && isToday && (owner || !out) ? (
+                        {!voided && isToday && !closed && (owner || !out) ? (
                           <Button
                             variant="danger-quiet"
                             onClick={() => setModal({ type: 'void-payment', payment: p })}
@@ -361,6 +389,17 @@ export function CashView({ role }: { role: Role }) {
         </>
       ) : null}
 
+      {modal?.type === 'close' && data ? (
+        <CloseDayDialog
+          day={data}
+          onClose={() => setModal(null)}
+          onDone={(next) => {
+            setModal(null);
+            day.setData(next);
+            setNotice('Journée clôturée.');
+          }}
+        />
+      ) : null}
       {modal?.type === 'sale' ? (
         <SaleDialog
           methods={methods.active}

@@ -7,6 +7,8 @@ import {
   type SaleDto,
 } from '@caprice/types';
 import {
+  type CloseCashDayInput,
+  closeCashDaySchema,
   type CreatePaymentInput,
   createPaymentSchema,
   type CreateSaleInput,
@@ -56,8 +58,18 @@ export class CashController {
   /** Journée de caisse : `?date=AAAA-MM-JJ`, aujourd'hui par défaut. */
   @Get('cash/day')
   @RequirePermissions('sales:create', 'payments:create')
-  day(@Query('date') date?: string): Promise<CashDayDto> {
-    return this.cash.day(date);
+  day(@Query('date') date: string | undefined, @CurrentUser() user: AuthUser): Promise<CashDayDto> {
+    return this.cash.day(date, user);
+  }
+
+  /** Clôture d'une journée : renvoie la journée, désormais figée. */
+  @Post('cash-closures')
+  @RequirePermissions('cash-closure:create')
+  closeDay(
+    @Body(new ZodValidationPipe(closeCashDaySchema)) body: CloseCashDayInput,
+    @CurrentUser() user: AuthUser,
+  ): Promise<CashDayDto> {
+    return this.cash.closeDay(body, user);
   }
 
   @Post('sales')

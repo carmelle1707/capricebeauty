@@ -6,9 +6,17 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import type { CashDayDto, PaymentDto, PaymentMethodDto, SaleDto } from '@caprice/types';
+import type {
+  CashClosureDto,
+  CashDayDto,
+  PaymentDto,
+  PaymentMethodDto,
+  SaleDto,
+} from '@caprice/types';
 import {
+  type CloseCashDayInput,
   type CreatePaymentInput,
+  expectedCashOf,
   type CreateSaleInput,
   type PaymentMethodInput,
   type RefundInput,
@@ -36,6 +44,42 @@ type Tx = Prisma.TransactionClient;
 const notFound = (what: string) =>
   new NotFoundException({ code: 'NOT_FOUND', message: `${what} introuvable.` });
 const conflict = (code: string, message: string) => new ConflictException({ code, message });
+
+/** Date calendaire `AAAA-MM-JJ` pour une colonne `@db.Date`. */
+const calendarDate = (date: string) => new Date(`${date}T00:00:00.000Z`);
+
+/** Mouvements d'espèces valides (moyens de type « Espèces »). */
+const cashMovements = (
+  payments: { status: string; kind: string; amount: number; method: { type: string } }[],
+) =>
+  payments
+    .filter((p) => p.status === 'VALID' && p.method.type === 'CASH')
+    .map((p) => ({ kind: p.kind as 'PAYMENT' | 'DEPOSIT' | 'REFUND', amount: p.amount }));
+
+function toClosureDto(
+  date: string,
+  row: {
+    closedAt: Date;
+    closedBy: { displayName: string };
+    openingFloat: number;
+    expectedCash: number;
+    countedCash: number;
+    difference: number;
+    note: string | null;
+  },
+  detailed: boolean,
+): CashClosureDto {
+  return {
+    date,
+    closedAt: row.closedAt.toISOString(),
+    closedBy: row.closedBy.displayName,
+    openingFloat: detailed ? row.openingFloat : null,
+    expectedCash: detailed ? row.expectedCash : null,
+    countedCash: detailed ? row.countedCash : null,
+    difference: detailed ? row.difference : null,
+    note: detailed ? row.note : null,
+  };
+}
 
 /** Un rendez-vous dans l'un de ces statuts ne s'encaisse pas. */
 const NOT_BILLABLE = ['REQUESTED', 'CANCELLED', 'NO_SHOW'];
@@ -146,11 +190,11 @@ export class CashService {
 
   // --- Journée de caisse -------------------------------------------------------------------
 
-  async day(date: string | undefined): Promise<CashDayDto> {
+  async day(date: string | undefined, actor: AuthUser): Promise<CashDayDto> {
     const { timeZone, today } = await this.clock();
     const target = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today;
     const { start, end } = salonDayBounds(target, timeZone);
-    const [payments, sales] = await Promise.all([
+    const [payments, sales, closure] = await Promise.all([
       this.prisma.payment.findMany({
         where: { paidAt: { gte: start, lt: end } },
         include: PAYMENT_INCLUDE,
@@ -163,14 +207,114 @@ export class CashService {
         orderBy: { createdAt: 'desc' },
         take: 300,
       }),
+      this.prisma.cashClosure.findUnique({
+        where: { businessDate: calendarDate(target) },
+        include: { closedBy: { select: { displayName: true } } },
+      }),
     ]);
+    // La réception voit les montants de la clôture du jour même, la direction tout l'historique.
+    const detailed = actor.role === 'OWNER' || target === today;
     return {
       date: target,
       today,
       sales: sales.map(toSaleDto),
       payments: payments.map(toPaymentDto),
       totals: totalsOf(payments),
+      cashNet: expectedCashOf(0, cashMovements(payments)),
+      closure: closure ? toClosureDto(target, closure, detailed) : null,
     };
+  }
+
+  // --- Clôture -----------------------------------------------------------------------------
+
+  /**
+   * Clôture une journée : les espèces comptées sont comparées à l'attendu (fond + espèces reçues
+   * − espèces rendues). Ensuite la journée est figée : plus d'encaissement, de remboursement ni
+   * d'annulation de paiement à cette date. La réception ne clôture que la journée en cours.
+   */
+  async closeDay(input: CloseCashDayInput, actor: AuthUser): Promise<CashDayDto> {
+    const { timeZone, today } = await this.clock();
+    if (input.date > today) throw fieldError('date', 'Une journée à venir ne se clôture pas.');
+    if (actor.role !== 'OWNER' && input.date !== today) {
+      throw new ForbiddenException({
+        code: 'FORBIDDEN',
+        message: 'La réception ne clôture que la journée en cours.',
+      });
+    }
+    const { start, end } = salonDayBounds(input.date, timeZone);
+    await this.prisma.$transaction(async (tx) => {
+      await this.lockDay(tx, input.date);
+      const existing = await tx.cashClosure.findUnique({
+        where: { businessDate: calendarDate(input.date) },
+      });
+      if (existing) throw conflict('ALREADY_CLOSED', 'Cette journée est déjà clôturée.');
+
+      const payments = await tx.payment.findMany({
+        where: { paidAt: { gte: start, lt: end } },
+        include: PAYMENT_INCLUDE,
+      });
+      const expectedCash = expectedCashOf(input.openingFloat, cashMovements(payments));
+      const difference = input.countedCash - expectedCash;
+      if (difference !== 0 && !input.note) {
+        throw fieldError(
+          'note',
+          `Écart de ${fcfa(difference)} : expliquez-le (erreur de rendu, dépense, oubli…).`,
+        );
+      }
+      const summary = totalsOf(payments);
+      const row = await tx.cashClosure.create({
+        data: {
+          businessDate: calendarDate(input.date),
+          openingFloat: input.openingFloat,
+          expectedCash,
+          countedCash: input.countedCash,
+          difference,
+          summary: summary as unknown as Prisma.InputJsonValue,
+          note: input.note,
+          closedById: actor.id,
+        },
+      });
+      await this.audit.log(
+        {
+          action: 'cash.closed',
+          entityType: 'CashClosure',
+          entityId: row.id,
+          after: {
+            date: input.date,
+            openingFloat: input.openingFloat,
+            expectedCash,
+            countedCash: input.countedCash,
+            difference,
+            net: summary.net,
+          },
+          reason: input.note ?? undefined,
+        },
+        tx,
+      );
+    });
+    return this.day(input.date, actor);
+  }
+
+  /**
+   * Sérialise les opérations d'argent d'une journée (verrou transactionnel) et refuse toute
+   * nouvelle saisie si elle est déjà clôturée.
+   */
+  private async assertDayOpen(tx: Tx, date: string) {
+    await this.lockDay(tx, date);
+    const closed = await tx.cashClosure.findUnique({
+      where: { businessDate: calendarDate(date) },
+      select: { id: true },
+    });
+    if (closed) {
+      throw conflict(
+        'DAY_CLOSED',
+        'La caisse de cette journée est clôturée : plus aucune saisie n’est possible à cette date.',
+      );
+    }
+  }
+
+  private async lockDay(tx: Tx, date: string) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`caisse:${date}`}))`;
   }
 
   // --- Tickets -----------------------------------------------------------------------------
@@ -186,6 +330,7 @@ export class CashService {
     const { today, rules } = await this.clock();
 
     const id = await this.prisma.$transaction(async (tx) => {
+      await this.assertDayOpen(tx, today);
       let customerId = input.customerId ?? null;
       const appointmentId = input.appointmentId ?? null;
 
@@ -458,7 +603,9 @@ export class CashService {
   // --- Paiements ---------------------------------------------------------------------------
 
   async createPayment(input: CreatePaymentInput, actor: AuthUser): Promise<PaymentDto> {
+    const { today } = await this.clock();
     const id = await this.prisma.$transaction(async (tx) => {
+      await this.assertDayOpen(tx, today);
       await this.activeMethod(tx, input.methodId, 'methodId');
 
       if (input.kind === 'PAYMENT') {
@@ -562,6 +709,7 @@ export class CashService {
           'Seuls les paiements du jour peuvent être annulés. Pour un jour passé, faites un remboursement.',
         );
       }
+      await this.assertDayOpen(tx, today);
       if (row.kind !== 'REFUND') {
         const refunds = await tx.payment.count({ where: { refundOfId: id, status: 'VALID' } });
         if (refunds > 0) {
@@ -593,7 +741,9 @@ export class CashService {
 
   /** Rend tout ou partie d'un encaissement ou d'un acompte (direction). */
   async refund(id: string, input: RefundInput, actor: AuthUser): Promise<PaymentDto> {
+    const { today } = await this.clock();
     const refundId = await this.prisma.$transaction(async (tx) => {
+      await this.assertDayOpen(tx, today);
       const [original] = await tx.$queryRaw<
         {
           status: string;
@@ -664,6 +814,7 @@ export class CashService {
     },
   ): Promise<string> {
     const { today } = await this.clock();
+    await this.assertDayOpen(tx, today);
     const row = await tx.payment.create({
       data: {
         ...data,

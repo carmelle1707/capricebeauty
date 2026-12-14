@@ -9,7 +9,7 @@ Le **site public est complet** (7 pages fidèles à la planche 04, animations GS
 **espaces de gestion fonctionnent** pour la patronne et la réception (connexion, rendez-vous,
 demandes, commandes, **caisse**, prestations, produits et stock, personnel, paramètres, tableau de
 bord avec le **chiffre d'affaires réellement encaissé**). Avant une mise en service, il manque
-surtout la clôture de caisse, les fiches clientes et la mise en ligne.
+surtout les fiches clientes, le personnel et la mise en ligne.
 
 ## 2. Ce qui est fait
 
@@ -38,7 +38,7 @@ Revérifié ce soir : le ruban 3D s'affiche bien.
 |---|---|---|---|
 | Accueil / Tableau de bord | ✅ | ✅ | « Bonjour, … », activité du jour, encaissé aujourd'hui, rendez-vous du jour |
 | Synthèse « Activité du salon » | ✅ | — | 7/30/90 jours : chiffre d'affaires encaissé (reçu, remboursé, net, par moyen), encaissé par jour, prestations terminées, clientes reçues, commandes, annulations, prestations les plus réalisées, stock à réapprovisionner |
-| Caisse | ✅ | ✅ | Tickets (prestations, produits, remise), encaissements partiels, acomptes, remboursements (patronne), annulations avec motif, totaux du jour par moyen de paiement |
+| Caisse | ✅ | ✅ | Tickets (prestations, produits, remise), encaissements partiels, acomptes, remboursements (patronne), annulations avec motif, totaux du jour par moyen de paiement, **clôture du soir** (fond de caisse, espèces comptées, écart expliqué, journée figée) |
 | Rendez-vous | ✅ | ✅ | Acompte et passage en caisse depuis le planning ; planning par jour, nouveau rendez-vous (téléphone, sur place…), arrivée → en cours → terminé, absente, annulation avec motif |
 | Demandes | ✅ | ✅ | Demandes du site : planifier le créneau convenu, refuser avec motif, appeler, répondre sur WhatsApp |
 | Commandes | ✅ | ✅ | Commandes reçues du site |
@@ -53,7 +53,7 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 
 ### Qualité
 
-- **Tests automatiques** : 120 sur les règles de validation, 101 sur l'API (dont des tests sur une
+- **Tests automatiques** : 121 sur les règles de validation, 102 sur l'API (dont des tests sur une
   vraie base PostgreSQL : droits par rôle, parcours des rendez-vous, stock, commandes, caisse…).
 - **CI GitHub** verte à chaque étape poussée.
 - Chaque écran vérifié dans le navigateur sur ordinateur (1440 px) et mobile (375 px), données de
@@ -61,21 +61,19 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 
 ## 3. Ce qui reste à faire (par ordre d'importance)
 
-1. **Clôture de caisse** — en fin de journée, comparer l'argent compté à l'attendu par moyen de
-   paiement et noter l'écart ; ensuite, plus aucune annulation sur la journée close.
-2. **Fiches clientes** — liste, recherche, historique des visites, fusion des doublons. Les fiches
+1. **Fiches clientes** — liste, recherche, historique des visites, fusion des doublons. Les fiches
    existent déjà en base (créées par les demandes, commandes et rendez-vous) mais n'ont pas encore
    d'écran.
-3. **Personnel (fiches employées)** — affectation d'une coiffeuse à un rendez-vous. La base bloque
+2. **Personnel (fiches employées)** — affectation d'une coiffeuse à un rendez-vous. La base bloque
    déjà deux rendez-vous qui se chevauchent pour la même employée, mais ce blocage ne s'appliquera
    qu'une fois les employées affectées.
-4. **Commandes : suite du parcours** — confirmer, préparer, remettre, avec réservation puis sortie
+3. **Commandes : suite du parcours** — confirmer, préparer, remettre, avec réservation puis sortie
    du stock.
-5. **Dépenses et rapports exportables** (patronne).
-6. **Ajout de photos depuis l'espace de gestion** — demande un espace de stockage de fichiers ;
+4. **Dépenses et rapports exportables** (patronne). Les petites dépenses payées en espèces entreront alors dans l'attendu de la clôture.
+5. **Ajout de photos depuis l'espace de gestion** — demande un espace de stockage de fichiers ;
    aujourd'hui les photos sont dans le code.
-7. **Mise en ligne** — hébergement, nom de domaine, sauvegardes, retrait du `noindex`.
-8. **WhatsApp Business officiel** (messages automatiques) — phase ultérieure ; aujourd'hui les
+6. **Mise en ligne** — hébergement, nom de domaine, sauvegardes, retrait du `noindex`.
+7. **WhatsApp Business officiel** (messages automatiques) — phase ultérieure ; aujourd'hui les
    liens WhatsApp avec message prérempli fonctionnent.
 
 ## 4. Ce qu'il faut de votre part
@@ -121,4 +119,5 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `93562a7` | Menu latéral des espaces, accueil du jour, photo de l'équipe |
 | `e2e9e12` | Rendez-vous : planning, planification des demandes, parcours |
 | `0271d9e` | Tableau de bord de la patronne |
-| (ce commit) | Caisse : tickets, encaissements, acomptes, remboursements, chiffre d'affaires |
+| `e513ff4` | Caisse : tickets, encaissements, acomptes, remboursements, chiffre d'affaires |
+| (ce commit) | Clôture de caisse : fond, espèces comptées, écart expliqué, journée figée |

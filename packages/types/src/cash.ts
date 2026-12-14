@@ -105,6 +105,25 @@ export interface CashDayDto {
   sales: SaleDto[];
   payments: PaymentDto[];
   totals: CashTotals;
+  /** Espèces nettes du jour (moyens de type « Espèces ») : reçues − rendues, hors fond de caisse. */
+  cashNet: number;
+  /** Clôture de la journée, ou `null` si elle est encore ouverte. */
+  closure: CashClosureDto | null;
+}
+
+/**
+ * Clôture d'une journée. Les montants ne sont visibles par la réception que pour le jour même
+ * (`null` sinon) ; la direction voit tout l'historique.
+ */
+export interface CashClosureDto {
+  date: string;
+  closedAt: string;
+  closedBy: string;
+  openingFloat: number | null;
+  expectedCash: number | null;
+  countedCash: number | null;
+  difference: number | null;
+  note: string | null;
 }
 
 /** Résumé d'argent lié à un rendez-vous (acomptes, ticket). */

@@ -124,7 +124,10 @@ Implémenté. Un ticket est enregistré directement finalisé : les montants son
 | POST | `/payments` `{ kind: PAYMENT\|DEPOSIT, saleId?/appointmentId?, methodId, amount, externalReference? }` | ✅ paiement partiel possible ; pas au-delà du reste ; `409 ALREADY_PAID`, `SALE_REFUNDED`, `HAS_SALE`, `APPOINTMENT_CLOSED` |
 | POST | `/payments/:id/void` `{ reason }` | ✅ le jour même ; la réception n'annule que ses propres saisies si la direction le permet ; `409 HAS_REFUNDS`, `PAST_DAY` |
 | POST | `/payments/:id/refunds` `{ amount, methodId, reason }` | ✅ direction ; `422 REFUND_EXCEEDS_PAID` |
-| GET/POST | `/cash-closures` · `/cash-closures/preview?date=` | à venir : clôture de caisse (attendu par moyen de paiement, écart compté) |
+| POST | `/cash-closures` `{ date, openingFloat, countedCash, note? }` | ✅ `cash-closure:create` : espèces attendues = fond de caisse + espèces reçues − espèces rendues (moyens de type « Espèces ») ; écart = compté − attendu, **explication obligatoire** si l'écart n'est pas nul ; totaux de la journée figés (`summary`) ; une seule clôture par jour (`409 ALREADY_CLOSED`) ; la réception ne clôture que le jour même, la direction aussi un jour passé ; pas de jour à venir. Renvoie la journée |
+
+**Journée close** : `GET /cash/day` renvoie `closure` (montants visibles par la réception le jour même seulement) et `cashNet`. Ensuite, tout ticket, encaissement, remboursement ou annulation de paiement à cette date est refusé (`409 DAY_CLOSED`). Les opérations d'argent d'une même journée sont sérialisées par un verrou transactionnel. La clôture ne se modifie ni ne se supprime (droits retirés au rôle applicatif).
+
 ## Produits, catégories et stock
 
 | Méthode | Route |

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  closeCashDaySchema,
   createPaymentSchema,
+  expectedCashOf,
   createSaleSchema,
   paymentMethodSchema,
   refundSchema,
@@ -64,6 +66,25 @@ describe('caisse', () => {
     expect(paymentMethodSchema.safeParse({ label: 'W', type: 'CASH' }).success).toBe(false);
     expect(paymentMethodSchema.safeParse({ label: 'Wave', type: 'MOBILE_MONEY' }).success).toBe(
       true,
+    );
+  });
+  it('clôture : espèces attendues et saisie', () => {
+    expect(
+      expectedCashOf(5_000, [
+        { kind: 'PAYMENT', amount: 15_000 },
+        { kind: 'DEPOSIT', amount: 2_000 },
+        { kind: 'REFUND', amount: 3_000 },
+      ]),
+    ).toBe(19_000);
+    expect(closeCashDaySchema.parse({ date: '2026-12-14', countedCash: 0 })).toMatchObject({
+      openingFloat: 0,
+      note: null,
+    });
+    expect(closeCashDaySchema.safeParse({ date: '14/12/2026', countedCash: 0 }).success).toBe(
+      false,
+    );
+    expect(closeCashDaySchema.safeParse({ date: '2026-12-14', countedCash: -1 }).success).toBe(
+      false,
     );
   });
 });

@@ -784,13 +784,16 @@ model Payment {
   @@map("payments")
 }
 
-/// Clôture de caisse quotidienne (comptage des espèces).
+/// Clôture de caisse quotidienne (comptage des espèces). Une fois close, la journée est figée :
+/// plus d'encaissement ni d'annulation ; la clôture elle-même ne se modifie pas.
 model CashClosure {
   id           String   @id @default(uuid(7)) @db.Uuid
   businessDate DateTime @unique @db.Date
-  expectedCash Int
+  openingFloat Int      @default(0) /// fond de caisse en début de journée
+  expectedCash Int /// fond + espèces reçues − espèces rendues
   countedCash  Int
-  difference   Int
+  difference   Int /// compté − attendu
+  summary      Json? /// totaux de la journée par moyen de paiement, figés à la clôture
   note         String?
   closedById   String   @db.Uuid
   closedAt     DateTime @default(now()) @db.Timestamptz(3)

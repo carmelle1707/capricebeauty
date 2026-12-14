@@ -353,4 +353,93 @@ describe('Caisse (intégration, base réelle)', () => {
     await admin.get('/cash/day').expect(403);
     await admin.get('/payment-methods').expect(403);
   });
+  it('clôture : attendu en espèces, écart expliqué, journée figée', async () => {
+    const { service } = await visit();
+    const sale = (
+      await reception
+        .post('/sales', {
+          items: [{ type: 'SERVICE', serviceId: service.id, unitPrice: 12_000 }],
+          payment: { methodId: cash.id, amount: 10_000 },
+        })
+        .expect(201)
+    ).body as SaleDto;
+    await reception
+      .post('/payments', { kind: 'PAYMENT', saleId: sale.id, methodId: momo.id, amount: 2_000 })
+      .expect(201);
+    const cashPayment = (
+      (await owner.get('/cash/day').expect(200)).body as CashDayDto
+    ).payments.find((p) => p.method.id === cash.id)!;
+    await owner
+      .post(`/payments/${cashPayment.id}/refunds`, {
+        amount: 1_000,
+        methodId: cash.id,
+        reason: 'Geste commercial',
+      })
+      .expect(201);
+
+    const before = (await reception.get('/cash/day').expect(200)).body as CashDayDto;
+    expect(before).toMatchObject({ cashNet: 9_000, closure: null });
+
+    // Fond 5 000 + 10 000 reçus − 1 000 rendus = 14 000 attendus ; 13 500 comptés.
+    const unexplained = await reception.post('/cash-closures', {
+      date: today,
+      openingFloat: 5_000,
+      countedCash: 13_500,
+    });
+    expect(unexplained.status).toBe(400);
+    expect((unexplained.body as ErrorBody).error.details?.[0]?.path).toBe('note');
+    // La réception ne clôture que le jour même ; personne ne clôture un jour à venir.
+    await reception.post('/cash-closures', { date: '2020-01-02', countedCash: 0 }).expect(403);
+    await owner.post('/cash-closures', { date: '2999-01-01', countedCash: 0 }).expect(400);
+
+    const closed = (
+      await reception
+        .post('/cash-closures', {
+          date: today,
+          openingFloat: 5_000,
+          countedCash: 13_500,
+          note: 'Monnaie rendue en trop',
+        })
+        .expect(201)
+    ).body as CashDayDto;
+    expect(closed.closure).toMatchObject({
+      date: today,
+      openingFloat: 5_000,
+      expectedCash: 14_000,
+      countedCash: 13_500,
+      difference: -500,
+      note: 'Monnaie rendue en trop',
+    });
+    await owner
+      .post('/cash-closures', { date: today, countedCash: 13_500, note: 'Bis' })
+      .expect(409);
+
+    // Journée figée : ni encaissement, ni remboursement, ni annulation, ni nouveau ticket.
+    const codes = await Promise.all([
+      reception.post('/payments', {
+        kind: 'PAYMENT',
+        saleId: sale.id,
+        methodId: cash.id,
+        amount: 1,
+      }),
+      owner.post(`/payments/${cashPayment.id}/refunds`, {
+        amount: 500,
+        methodId: cash.id,
+        reason: 'Après clôture',
+      }),
+      owner.post(`/payments/${cashPayment.id}/void`, { reason: 'Après clôture' }),
+      reception.post('/sales', {
+        items: [{ type: 'SERVICE', serviceId: service.id, unitPrice: 1_000 }],
+      }),
+    ]);
+    expect(codes.map((r) => (r.body as ErrorBody).error.code)).toEqual([
+      'DAY_CLOSED',
+      'DAY_CLOSED',
+      'DAY_CLOSED',
+      'DAY_CLOSED',
+    ]);
+
+    // La clôture est tracée dans le journal d'audit.
+    expect(await db.auditLog.count({ where: { action: 'cash.closed' } })).toBe(1);
+  });
 });

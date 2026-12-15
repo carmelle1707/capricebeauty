@@ -5,6 +5,7 @@ import type {
   OverviewDto,
   PaymentDto,
   PaymentMethodDto,
+  PublicSettingsDto,
   SaleDto,
 } from '@caprice/types';
 import { salonClock } from '@caprice/validation';
@@ -16,7 +17,7 @@ import {
   createUser,
   loggedIn,
   resetDb,
-  type TestClient,
+  TestClient,
 } from './helpers.js';
 
 interface ErrorBody {
@@ -117,6 +118,19 @@ describe('Caisse (intégration, base réelle)', () => {
     });
     expect(sale.status).toBe(400);
     expect((sale.body as ErrorBody).error.details?.[0]?.path).toBe('payment.methodId');
+  });
+
+  it('site public : noms des moyens actifs seulement, sans identifiant', async () => {
+    await owner
+      .put(`/payment-methods/${momo.id}`, {
+        label: 'Mobile money',
+        type: 'MOBILE_MONEY',
+        isActive: false,
+      })
+      .expect(200);
+    const pub = (await new TestClient(app).get('/public/settings').expect(200))
+      .body as PublicSettingsDto;
+    expect(pub.paymentMethods).toEqual([{ label: 'Espèces', type: 'CASH' }]);
   });
 
   it('acompte, ticket du rendez-vous, paiement partiel puis solde', async () => {

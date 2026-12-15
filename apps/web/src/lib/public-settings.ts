@@ -28,7 +28,10 @@ async function fetchSettings(): Promise<PublicSettingsDto | null> {
       signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return null;
-    return (await res.json()) as PublicSettingsDto;
+    const body = (await res.json()) as Omit<PublicSettingsDto, 'paymentMethods'> &
+      Partial<Pick<PublicSettingsDto, 'paymentMethods'>>;
+    // Une API plus ancienne que le site (déploiements décalés) ne renvoie pas encore ce champ.
+    return { ...body, paymentMethods: body.paymentMethods ?? [] };
   } catch {
     return null;
   }

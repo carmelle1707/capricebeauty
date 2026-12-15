@@ -38,7 +38,7 @@ export default async function HomePage() {
         <GoldThread />
         <GalleryPreview />
         <ShopPreview catalog={products} />
-        <Reassurance />
+        <Reassurance settings={settings} />
         <PracticalInfo settings={settings} />
         <GoldThread className="-mb-6 lg:-mb-10" />
         <div data-tone-end>

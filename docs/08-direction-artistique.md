@@ -625,3 +625,7 @@ Audit du site en ligne face à la référence, puis corrections dans l'ordre val
 - **Fin de la répétition** : tant que moins de trois prestations ont un tarif chiffré, « Nos
   incontournables » n'apparaît pas. Les tuiles « Nos univers » portent le plus petit tarif de leur
   famille (« À partir de… »), « Sur devis » ou « Tarif sur demande ».
+- **Réassurance concrète** : les quatre qualités générales de la planche (« Expertise
+  professionnelle »…) cèdent la place à des engagements vérifiables : réponse sur WhatsApp (si le
+  numéro est saisi), rendez-vous confirmé par le salon, paiement sur place avec les moyens de
+  paiement actifs (leur nom seulement, désormais exposé par l'API publique), les quatre savoir-faire.

@@ -108,6 +108,7 @@ describe('Permissions et paramètres (intégration, base réelle)', () => {
       expect(body.phoneE164).toBeNull();
       expect(body.whatsappE164).toBeNull();
       expect(body.addressLine).toBeNull();
+      expect(body.paymentMethods).toEqual([]);
       expect(body.openingHours.every((d) => d.openMinute === null && d.closeMinute === null)).toBe(
         true,
       );

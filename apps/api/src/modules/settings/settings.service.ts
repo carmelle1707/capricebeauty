@@ -106,9 +106,19 @@ export class SettingsService {
     return toSettingsDto(settings, openingHours, closures);
   }
 
-  /** Version publique : coordonnées et horaires, sans règle interne ni fermetures passées. */
+  /**
+   * Version publique : coordonnées, horaires et noms des moyens de paiement actifs, sans règle
+   * interne ni fermetures passées.
+   */
   async getPublic(): Promise<PublicSettingsDto> {
-    const s = await this.get();
+    const [s, methods] = await Promise.all([
+      this.get(),
+      this.prisma.paymentMethod.findMany({
+        where: { isActive: true },
+        orderBy: [{ position: 'asc' }, { label: 'asc' }],
+        select: { label: true, type: true },
+      }),
+    ]);
     const today = todayIn(s.timezone);
     return {
       salonName: s.salonName,
@@ -131,6 +141,7 @@ export class SettingsService {
       defaultDeliveryFee: s.deliveryEnabled ? s.defaultDeliveryFee : null,
       openingHours: s.openingHours,
       closures: s.closures.filter((c) => c.date >= today),
+      paymentMethods: methods,
     };
   }
 

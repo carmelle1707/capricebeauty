@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRightIcon, CloseIcon } from '@/components/brand/icons';
+import { IllustrationTag } from '@/components/illustration-tag';
 import type { Media } from '@/content/medias';
 import { ALL_FILTER, useHashFilter } from '@/lib/use-hash-filter';
 import { FilterChips } from '../_components/filter-chips';
@@ -63,6 +64,7 @@ export function GalleryGrid({
                   sizes="(min-width: 1024px) 330px, (min-width: 640px) 33vw, 50vw"
                   className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
                 />
+                <IllustrationTag media={photo.media} />
                 <span className="sr-only">, agrandir</span>
                 <span
                   aria-hidden="true"
@@ -146,15 +148,14 @@ function Lightbox({
               src={photo.media.src}
               alt={photo.media.alt}
               sizes="90vw"
-              // Hauteur fixe : les photos actuelles sont petites (vidéos), on les agrandit avec
-              // mesure pour ne pas les rendre floues.
-              className="h-[min(68vh,560px)] w-auto max-w-[90vw] rounded-[10px] object-contain"
+              className="h-[min(74vh,760px)] w-auto max-w-[90vw] rounded-[10px] object-contain"
               priority
             />
           </div>
           <figcaption className="mt-4 max-w-md text-center text-[14px] leading-snug text-cream">
             <span className="block text-[11px] font-semibold tracking-[0.16em] text-gold-line uppercase">
               {photo.familyName} · {index! + 1} / {count}
+              {photo.media.illustration ? ' · Visuel d’illustration' : ''}
             </span>
             <span className="mt-1 block">{photo.media.alt}</span>
           </figcaption>

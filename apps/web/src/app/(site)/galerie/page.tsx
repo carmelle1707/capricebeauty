@@ -9,7 +9,8 @@ import { GalleryGrid } from './gallery-grid';
 
 export const metadata: Metadata = {
   title: 'Galerie',
-  description: 'Quelques réalisations du salon : tresses afro, onglerie, coiffures enfants.',
+  description:
+    'Des inspirations pour votre prochaine coiffure : tresses afro, perruques, onglerie, coiffures enfants.',
 };
 
 /** Galerie (planche 04) : titre, filtres par famille et grille de réalisations. */
@@ -29,8 +30,13 @@ export default async function GaleriePage() {
           Galerie beauté
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-cocoa lg:text-base">
-          Découvrez quelques-unes de nos plus belles réalisations.
+          Des inspirations pour votre prochaine coiffure, à nous montrer lors de votre rendez-vous.
         </p>
+        {photos.some((p) => p.media.illustration) ? (
+          <p className="mt-2 text-[12.5px] text-muted">
+            Visuels d’illustration, en attendant les photos des réalisations du salon.
+          </p>
+        ) : null}
       </header>
 
       <GalleryGrid photos={photos} families={families} />

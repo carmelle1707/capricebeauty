@@ -3,12 +3,12 @@
 import type { PublicProductCategoryDto, PublicProductDto } from '@caprice/types';
 import { useMemo, useState } from 'react';
 import { BagIcon, WhatsAppIcon } from '@/components/brand/icons';
-import { MediaPlaceholder } from '@/components/media-placeholder';
 import { Dialog } from '@/components/ui/dialog';
 import { formatFcfa } from '@/lib/service-format';
 import { ALL_FILTER, useHashFilter } from '@/lib/use-hash-filter';
 import { FilterChips } from '../_components/filter-chips';
 import { CheckoutForm, type DeliveryOption } from './checkout-form';
+import { ProductVignette } from './product-vignette';
 import { QuantityStepper } from './quantity-stepper';
 import { useCart } from './use-cart';
 
@@ -122,7 +122,7 @@ function ProductCard({
 }) {
   return (
     <article className="flex w-full flex-col overflow-hidden rounded-[14px] border border-line/80 bg-white/55">
-      <MediaPlaceholder label={product.name} className="aspect-square w-full" />
+      <ProductVignette name={product.name} className="aspect-square w-full" />
       <div className="flex flex-1 flex-col px-3 pt-3.5 pb-3.5 sm:px-4 sm:pt-4 sm:pb-4">
         <h2 className="text-[14px] leading-snug font-semibold text-ink sm:text-[15px]">
           {product.name}

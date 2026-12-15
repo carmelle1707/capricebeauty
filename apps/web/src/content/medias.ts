@@ -22,6 +22,8 @@ import vanillesDos from '@/assets/medias/vanilles-dos.jpg';
 export interface Media {
   src: StaticImageData;
   alt: string;
+  /** Photo de banque d'images (voir `images.ts`) : affichée avec « Visuel d'illustration ». */
+  illustration?: boolean;
 }
 
 export const MEDIAS = {

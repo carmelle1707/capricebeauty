@@ -1,15 +1,16 @@
-import { MEDIAS, type Media } from './medias';
+import { IMAGES } from './images';
+import type { Media } from './medias';
 
 /**
- * Réalisations présentées dans la Galerie, classées par famille (mêmes identifiants que les
- * familles de prestations, pour les filtres).
+ * Photos de la Galerie, classées par famille (mêmes identifiants que les familles de
+ * prestations, pour les filtres).
  *
- * Pour ajouter une photo : l'enregistrer dans `src/assets/medias`, la déclarer dans
- * `medias.ts`, puis l'ajouter ici. L'ajout depuis l'espace de gestion viendra avec le stockage
- * des fichiers (une étape ultérieure) ; ce fichier reste alors la base de départ.
+ * Pour l'instant ce sont des visuels d'illustration (banques d'images, voir `images.ts`),
+ * présentés comme des inspirations, jamais comme des réalisations du salon. Les vraies
+ * réalisations s'ajoutent ici (déclarées dans `images.ts` ou `medias.ts`) ; l'ajout depuis
+ * l'espace de gestion viendra avec le stockage des fichiers.
  *
- * Les photos de l'intérieur du salon ne sont pas des réalisations : elles vont sur la page
- * « Le salon ».
+ * L'ordre alterne les familles pour que la vue « Toutes » reste variée.
  */
 export interface GalleryEntry {
   media: Media;
@@ -18,11 +19,23 @@ export interface GalleryEntry {
 }
 
 export const GALLERY: GalleryEntry[] = [
-  { media: MEDIAS.tressesLongues, family: 'tresses-afro' },
-  { media: MEDIAS.onglesAmande, family: 'onglerie' },
-  { media: MEDIAS.tressesChignon, family: 'tresses-afro' },
-  { media: MEDIAS.enfantPerles, family: 'coiffure-enfants' },
-  { media: MEDIAS.tressesEtoile, family: 'tresses-afro' },
-  { media: MEDIAS.onglesFrench, family: 'onglerie' },
-  { media: MEDIAS.vanillesDos, family: 'tresses-afro' },
+  { media: IMAGES.gBoxBraids, family: 'tresses-afro' },
+  { media: IMAGES.gOnglesFrench, family: 'onglerie' },
+  { media: IMAGES.gPerruqueLisse, family: 'perruques' },
+  { media: IMAGES.gEnfantDos, family: 'coiffure-enfants' },
+  { media: IMAGES.gCornrows, family: 'tresses-afro' },
+  { media: IMAGES.gOnglesNude, family: 'onglerie' },
+  { media: IMAGES.gPosePerruque, family: 'perruques' },
+  { media: IMAGES.gMicro, family: 'tresses-afro' },
+  { media: IMAGES.gEnfantMains, family: 'coiffure-enfants' },
+  { media: IMAGES.gOnglesPastel, family: 'onglerie' },
+  { media: IMAGES.gTressesMain, family: 'tresses-afro' },
+  { media: IMAGES.gPerruqueBuste, family: 'perruques' },
+  { media: IMAGES.gPerles, family: 'tresses-afro' },
+  { media: IMAGES.gTressageEnfant, family: 'coiffure-enfants' },
+  { media: IMAGES.gOnglesRoses, family: 'onglerie' },
+  { media: IMAGES.gChignon, family: 'tresses-afro' },
+  { media: IMAGES.hsPerruque, family: 'perruques' },
+  { media: IMAGES.gRaies, family: 'tresses-afro' },
+  { media: IMAGES.servicesEnfants, family: 'coiffure-enfants' },
 ];

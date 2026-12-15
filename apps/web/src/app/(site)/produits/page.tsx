@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
+import { IllustrationTag } from '@/components/illustration-tag';
+import { IMAGES } from '@/content/images';
 import { getPublicProducts } from '@/lib/public-products';
 import { getPublicSettings } from '@/lib/public-settings';
 import { bookingLink } from '@/lib/site';
@@ -10,6 +13,8 @@ export const metadata: Metadata = {
   title: 'Produits',
   description: 'Les produits de soin et accessoires vendus par le salon, à commander en ligne.',
 };
+
+const BANNER = IMAGES.productsAccessoires;
 
 /** Page Produits (planche 04) : catalogue saisi par le salon, panier et commande WhatsApp. */
 export default async function ProduitsPage() {
@@ -27,6 +32,30 @@ export default async function ProduitsPage() {
           beauté.
         </p>
       </header>
+
+      {/* Ambiance « accessoires » : visuel d'illustration, pas un produit vendu par le salon. */}
+      <figure className="relative mx-auto mt-10 aspect-[16/9] max-w-5xl overflow-hidden rounded-[18px] bg-sand sm:aspect-[21/8] lg:mt-12">
+        <Image
+          src={BANNER.src}
+          alt={BANNER.alt}
+          fill
+          sizes="(min-width: 1024px) 1024px, 100vw"
+          className="object-cover object-[50%_55%]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-linear-to-tr from-ink/80 via-ink/30 via-45% to-transparent to-75%"
+        />
+        <figcaption className="absolute bottom-5 left-5 max-w-[18rem] text-cream sm:bottom-8 sm:left-8 sm:max-w-sm">
+          <span className="block font-display text-[1.5rem] leading-tight sm:text-[2rem]">
+            Soins &amp; accessoires
+          </span>
+          <span className="mt-1 block text-[13px] leading-snug text-cream/90 sm:text-[14px]">
+            Les essentiels pour faire durer votre coiffure.
+          </span>
+        </figcaption>
+        <IllustrationTag media={BANNER} />
+      </figure>
 
       {catalog && catalog.length > 0 ? (
         <ProductShop

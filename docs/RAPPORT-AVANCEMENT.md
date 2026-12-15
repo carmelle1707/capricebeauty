@@ -128,4 +128,5 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `b6b7b62` | Personnel : fiches, couleurs, absences, attribution des rendez-vous, chevauchements bloqués |
 | `aa6b9e3` | Commandes : confirmation avec réservation du stock, prête, remise, encaissement, annulation avec motif |
 | `a90bd51` | Mise en ligne gratuite : configuration Render, Netlify et Neon, robots.txt et plan du site, guide pas à pas |
-| (ce commit) | Plateforme déployée : adresses de production consignées |
+| `7664bd4` | Plateforme déployée : adresses de production consignées |
+| (ce commit) | Visuels d'illustration (Unsplash, Pexels) sur toutes les pages publiques, registre `src/content/images.ts`, mention « Visuel d'illustration » |

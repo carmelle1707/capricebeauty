@@ -31,7 +31,7 @@ export default async function PrestationsPage() {
     return {
       ...category,
       shortName: expertise?.shortName ?? category.name,
-      image: expertise?.image ?? null,
+      image: expertise?.cover ?? expertise?.image ?? null,
       booking: bookingLinkFor(settings, category.name),
       services: category.services.map((service) => ({
         ...service,

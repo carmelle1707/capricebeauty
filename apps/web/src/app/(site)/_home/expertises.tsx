@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRightIcon } from '@/components/brand/icons';
+import { IllustrationTag } from '@/components/illustration-tag';
 import { EXPERTISES } from '@/content/expertises';
 import { Container, RuledTitle } from './section-title';
 
@@ -37,6 +38,11 @@ export function Expertises() {
             </li>
           ))}
         </ul>
+        {EXPERTISES.some((e) => e.image?.illustration) ? (
+          <p className="mt-4 text-center text-[11px] text-muted sm:hidden">
+            Visuels d’illustration
+          </p>
+        ) : null}
 
         {/* Tablette et ordinateur : cartes photo */}
         <ul className="mt-12 hidden gap-4 sm:grid sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-5">
@@ -59,6 +65,7 @@ export function Expertises() {
                       aria-hidden="true"
                       className="absolute inset-0 bg-linear-to-t from-ink/70 via-ink/10 via-45% to-transparent"
                     />
+                    <IllustrationTag media={e.image} />
                   </>
                 ) : (
                   <span className="absolute top-5 left-5 text-[10.5px] font-semibold tracking-[0.16em] text-cocoa uppercase">

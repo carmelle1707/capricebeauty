@@ -3,6 +3,7 @@
 import type { PublicServiceCategoryDto, PublicServiceDto } from '@caprice/types';
 import Image from 'next/image';
 import { ClockIcon, TagIcon } from '@/components/brand/icons';
+import { IllustrationTag } from '@/components/illustration-tag';
 import { MediaPlaceholder } from '@/components/media-placeholder';
 import type { Media } from '@/content/medias';
 import { formatDuration, formatServicePrice, summarizeCategory } from '@/lib/service-format';
@@ -95,6 +96,7 @@ function FamilyCard({ family }: { family: FamilyView }) {
         ) : (
           <MediaPlaceholder label={family.name} className="h-full w-full" />
         )}
+        <IllustrationTag media={family.image} />
       </div>
       <div className="flex flex-1 flex-col px-3.5 pt-4 pb-4 sm:px-5 sm:pt-5 sm:pb-6">
         <h2 className="font-display text-[1.2rem] leading-tight font-medium text-ink sm:text-[1.5rem]">

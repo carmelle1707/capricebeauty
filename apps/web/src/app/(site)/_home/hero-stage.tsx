@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { IllustrationTag } from '@/components/illustration-tag';
 import { MediaPlaceholder } from '@/components/media-placeholder';
 import { loadScrollTrigger, onFirstGesture } from '@/lib/gsap-lazy';
 import { HeroRibbon } from './hero-ribbon';
@@ -114,7 +115,7 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
                       fetchPriority={i === 0 ? 'high' : 'auto'}
                       loading={i === 0 ? 'eager' : 'lazy'}
                       sizes="(min-width: 1024px) 46vw, 100vw"
-                      className="object-cover object-[50%_6%] lg:object-[50%_22%]"
+                      className="object-cover object-[50%_28%] lg:object-[50%_22%]"
                     />
                   ) : (
                     <MediaPlaceholder
@@ -132,6 +133,10 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 -bottom-[2px] lg:-left-[2px] bg-linear-to-b from-transparent from-50% to-cream to-96% lg:bg-linear-to-r lg:from-cream lg:from-0% lg:via-cream/40 lg:via-18% lg:to-transparent lg:to-40%"
+        />
+        <IllustrationTag
+          media={slides[index]?.kind === 'image' ? slides[index] : null}
+          className="top-3 right-3 lg:top-auto lg:right-4 lg:bottom-4"
         />
       </div>
 

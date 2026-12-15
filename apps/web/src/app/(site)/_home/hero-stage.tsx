@@ -147,7 +147,7 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
           sans jamais passer sur un visage. */}
       <HeroBraid
         orientation="vertical"
-        className="pointer-events-none absolute top-1/2 left-[calc(50%+12px)] z-[1] hidden aspect-[260/420] h-[70%] -translate-x-1/2 -translate-y-1/2 animate-fade-up [animation-delay:0.4s] xl:block"
+        className="pointer-events-none absolute top-1/2 left-[calc(50%+12px)] z-[1] hidden aspect-[260/420] h-[76%] -translate-x-1/2 -translate-y-1/2 animate-fade-up [animation-delay:0.4s] xl:block"
       />
 
       <div className="relative mx-auto max-w-[1320px] px-5 pb-12 sm:px-8 lg:flex lg:min-h-[clamp(540px,44vw,660px)] lg:items-center lg:px-14 lg:py-20">
@@ -155,7 +155,7 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
           {/* Mobile, tablette et petit ordinateur : la même tresse, couchée au-dessus du titre. */}
           <HeroBraid
             orientation="horizontal"
-            className="pointer-events-none relative mx-auto mt-6 mb-2 aspect-[420/170] w-[74%] max-w-[20rem] animate-fade-up sm:mt-10 lg:mx-0 lg:mt-0 lg:mb-3 lg:w-[280px] xl:hidden"
+            className="pointer-events-none relative mx-auto mt-6 mb-5 aspect-[420/170] w-[84%] max-w-[22rem] animate-fade-up sm:mt-10 lg:mx-0 lg:mt-0 lg:mb-6 lg:w-[340px] xl:hidden"
           />
           {children}
 

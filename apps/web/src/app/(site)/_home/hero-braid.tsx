@@ -3,7 +3,6 @@
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { onFirstGesture } from '@/lib/gsap-lazy';
 import type { BraidOrientation } from './braid-scene';
 import { SceneBoundary, canRun3D } from './three-guard';
 
@@ -26,9 +25,9 @@ const MEDIA: Record<BraidOrientation, string> = {
  *
  * L'image fixe est rendue tout de suite, côté serveur : c'est elle que voient les moteurs,
  * les appareils modestes, le mode économie de données et « moins d'animations ». Sur un
- * appareil capable, la scène 3D se charge ensuite (grand écran : page chargée et au repos ;
- * sinon : premier geste, pour ne rien coûter au chargement), puis prend la place de l'image
- * par un fondu, seulement après son premier rendu réussi. Toute erreur ramène l'image.
+ * appareil capable, la scène 3D se charge ensuite, une fois la page chargée et le navigateur
+ * au repos, puis prend la place de l'image par un fondu, seulement après son premier rendu
+ * réussi. Toute erreur ramène l'image.
  */
 export function HeroBraid({
   orientation,
@@ -45,12 +44,13 @@ export function HeroBraid({
     // Test bon marché d'abord ; le test WebGL n'a lieu qu'au moment de charger la scène.
     if (!window.matchMedia(MEDIA[orientation]).matches) return;
     const enable = () => setEnabled(canRun3D(MEDIA[orientation]));
-    if (orientation === 'horizontal') return onFirstGesture(enable);
 
+    // Page chargée et navigateur au repos : la 3D arrive dans les premières secondes, sans
+    // attendre de geste, mais jamais avant que la page soit utilisable.
     let idleId: number | undefined;
     const start = () => {
       if ('requestIdleCallback' in window) {
-        idleId = window.requestIdleCallback(enable, { timeout: 1200 });
+        idleId = window.requestIdleCallback(enable, { timeout: 1500 });
       } else {
         enable();
       }
@@ -69,6 +69,14 @@ export function HeroBraid({
 
   return (
     <div aria-hidden="true" data-braid={sceneVisible ? '3d' : 'image'} className={className}>
+      {/* Ombre portée douce : la tresse flotte au-dessus du fond au lieu d'y être collée. */}
+      <span
+        className={`absolute left-1/2 -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(92,60,28,0.26),rgba(92,60,28,0.08)_60%,transparent)] ${
+          orientation === 'vertical'
+            ? '-bottom-[3%] h-[6%] w-[62%]'
+            : '-bottom-[14%] h-[20%] w-[82%]'
+        }`}
+      />
       <Image
         src={poster.src}
         alt=""

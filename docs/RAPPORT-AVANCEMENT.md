@@ -130,5 +130,6 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `a90bd51` | Mise en ligne gratuite : configuration Render, Netlify et Neon, robots.txt et plan du site, guide pas à pas |
 | `7664bd4` | Plateforme déployée : adresses de production consignées |
 | `1722ebe` | Visuels d'illustration (Unsplash, Pexels) sur toutes les pages publiques, registre `src/content/images.ts`, mention « Visuel d'illustration » |
-| (ce commit) | Anneau d'or 3D autour du bouton de réservation, photos découvertes au défilement, fils d'or, fond crème → champagne ; 3D jamais en rendu logiciel, test WebGL différé |
+| (ce commit) | Hero : tresse d'or plus grande, lancée sans attendre de geste, lumière qui balaie les brins, contre-jour et ombre portée ; image d'attente plus contrastée |
+| `8c28979` | Anneau d'or 3D autour du bouton de réservation, photos découvertes au défilement, fils d'or, fond crème → champagne ; 3D jamais en rendu logiciel, test WebGL différé |
 | `c26bb54` | Hero : « tresse d'or » en 3D (trois brins de métal champagne), image fixe immédiate puis 3D en fondu, verticale sur grand écran, couchée au-dessus du titre ailleurs ; remplace le ruban 3D |

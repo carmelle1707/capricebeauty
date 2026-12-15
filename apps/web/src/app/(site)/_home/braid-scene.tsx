@@ -117,9 +117,9 @@ function Braid({
             <meshPhysicalMaterial
               color={GOLD}
               metalness={1}
-              roughness={0.3}
-              clearcoat={0.4}
-              clearcoatRoughness={0.35}
+              roughness={0.24}
+              clearcoat={0.5}
+              clearcoatRoughness={0.3}
             />
           </mesh>
         ))}
@@ -136,6 +136,19 @@ function Braid({
       </group>
     </group>
   );
+}
+
+/**
+ * Lumière principale qui balaie lentement la tresse de gauche à droite : les reflets glissent
+ * le long des brins, comme sur un bijou qu'on fait tourner sous une lampe.
+ */
+function SweepLight() {
+  const light = useRef<THREE.DirectionalLight>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime * 0.35;
+    light.current?.position.set(Math.sin(t) * 5, 4 + Math.cos(t * 0.7) * 1.5, 5);
+  });
+  return <directionalLight ref={light} position={[-4, 5, 5]} intensity={2.4} color="#fff0d6" />;
 }
 
 /** Reflets : un studio neutre précalculé, que l'or teinte lui-même. */
@@ -226,9 +239,11 @@ export default function BraidScene({
       >
         <Framing orientation={orientation} />
         <Studio />
-        <ambientLight intensity={0.35} color="#fff1dc" />
-        <directionalLight position={[-4, 5, 6]} intensity={2.2} color="#fff0d6" />
-        <directionalLight position={[5, -2, -3]} intensity={1.1} color="#ffd9a3" />
+        <ambientLight intensity={0.3} color="#fff1dc" />
+        <SweepLight />
+        {/* Contre-jour chaud : détache le contour des brins du fond crème. */}
+        <directionalLight position={[2, 3, -6]} intensity={1.8} color="#ffd59a" />
+        <directionalLight position={[5, -2, -3]} intensity={0.9} color="#ffd9a3" />
         <group rotation={[0, 0, orientation === 'vertical' ? TILT : TILT - Math.PI / 2]}>
           <Braid detail={detail} pointer={pointer} />
         </group>

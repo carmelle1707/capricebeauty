@@ -47,6 +47,7 @@ const toPx = ([x, y]) => [W / 2 + x * SCALE, H / 2 - y * SCALE];
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const hex = (c) => `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+const DEEP = [92, 60, 26];
 const SHADOW = [122, 84, 40];
 const BODY = [196, 154, 92];
 const LIGHT = [246, 226, 184];
@@ -70,7 +71,9 @@ for (let k = 0; k < STRANDS; k++) {
     items.push({
       z,
       svg:
-        line(0, 0, mix(SHADOW, BODY, 0.3 + 0.7 * depth), w) +
+        // Bord ombré en bas à droite, puis le corps du brin : le volume se lit comme en 3D.
+        line(w * 0.1, w * 0.08, mix(DEEP, SHADOW, 0.4 * depth), w) +
+        line(0, 0, mix(SHADOW, BODY, 0.3 + 0.7 * depth), w * 0.9) +
         line(-w * 0.1, -w * 0.07, mix(BODY, LIGHT, 0.1 + 0.45 * depth), w * 0.5) +
         line(-w * 0.2, -w * 0.13, mix(BODY, LIGHT, 0.45 + 0.5 * depth), w * 0.1),
     });

@@ -129,4 +129,5 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `aa6b9e3` | Commandes : confirmation avec réservation du stock, prête, remise, encaissement, annulation avec motif |
 | `a90bd51` | Mise en ligne gratuite : configuration Render, Netlify et Neon, robots.txt et plan du site, guide pas à pas |
 | `7664bd4` | Plateforme déployée : adresses de production consignées |
-| (ce commit) | Visuels d'illustration (Unsplash, Pexels) sur toutes les pages publiques, registre `src/content/images.ts`, mention « Visuel d'illustration » |
+| `1722ebe` | Visuels d'illustration (Unsplash, Pexels) sur toutes les pages publiques, registre `src/content/images.ts`, mention « Visuel d'illustration » |
+| (ce commit) | Hero : « tresse d'or » en 3D (trois brins de métal champagne), image fixe immédiate puis 3D en fondu, verticale sur grand écran, couchée au-dessus du titre ailleurs ; remplace le ruban 3D |

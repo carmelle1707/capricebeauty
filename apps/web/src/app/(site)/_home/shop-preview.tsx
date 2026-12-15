@@ -8,7 +8,7 @@ import { formatFcfa } from '@/lib/service-format';
 import { ProductVignette } from '../produits/product-vignette';
 import { Container, Eyebrow } from './section-title';
 
-const AMBIANCE = IMAGES.productsAccessoires;
+const AMBIANCE = IMAGES.productsFleursOr;
 const MAX_PRODUCTS = 4;
 
 /**

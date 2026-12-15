@@ -130,7 +130,8 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `a90bd51` | Mise en ligne gratuite : configuration Render, Netlify et Neon, robots.txt et plan du site, guide pas à pas |
 | `7664bd4` | Plateforme déployée : adresses de production consignées |
 | `1722ebe` | Visuels d'illustration (Unsplash, Pexels) sur toutes les pages publiques, registre `src/content/images.ts`, mention « Visuel d'illustration » |
-| (ce commit) | Fin de l'accueil : « Votre rendez-vous en 4 étapes », aperçu de la boutique (produits réels ou annonce), infos pratiques (adresse, horaires, téléphone et WhatsApp si renseignés), numéro à appeler sous la réservation |
+| (ce commit) | Deux nouveaux visuels d'illustration (Unsplash) : pinces dorées pour l'aperçu de la boutique, portrait cheveux naturels sur la page Contact (qui n'avait aucune image) |
+| `f667bda` | Fin de l'accueil : « Votre rendez-vous en 4 étapes », aperçu de la boutique (produits réels ou annonce), infos pratiques (adresse, horaires, téléphone et WhatsApp si renseignés), numéro à appeler sous la réservation |
 | `5ccfff0` | Accueil réordonné (revue d'après Beauty Supply Cosmetics) : « Nos univers » en grandes tuiles qui défilent au doigt sur mobile, « Nos incontournables » avec durées et tarifs réels du catalogue (« Tarif sur demande » tant qu'il est vide) |
 | `2dd145f` | Hero : tresse d'or plus grande, lancée sans attendre de geste, lumière qui balaie les brins, contre-jour et ombre portée ; image d'attente plus contrastée |
 | `8c28979` | Anneau d'or 3D autour du bouton de réservation, photos découvertes au défilement, fils d'or, fond crème → champagne ; 3D jamais en rendu logiciel, test WebGL différé |

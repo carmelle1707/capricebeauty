@@ -1,6 +1,7 @@
 import type { PublicSettingsDto } from '@caprice/types';
 import { formatClock } from '@caprice/validation';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import {
   ArrowRightIcon,
@@ -10,7 +11,9 @@ import {
   PinIcon,
   WhatsAppIcon,
 } from '@/components/brand/icons';
+import { IllustrationTag } from '@/components/illustration-tag';
 import { EXPERTISES } from '@/content/expertises';
+import { IMAGES } from '@/content/images';
 import { formatPhone } from '@/lib/format';
 import { getPublicServices } from '@/lib/public-services';
 import { getPublicSettings } from '@/lib/public-settings';
@@ -25,6 +28,8 @@ export const metadata: Metadata = {
 };
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
+
+const PORTRAIT = IMAGES.hsNaturel;
 
 interface ContactRow {
   icon: Icon;
@@ -195,22 +200,35 @@ export default async function ContactPage() {
       <section
         id="rendez-vous"
         aria-labelledby="rdv-titre"
-        className="mx-auto mt-16 max-w-3xl scroll-mt-28 lg:mt-24"
+        className="mx-auto mt-16 grid max-w-5xl scroll-mt-28 gap-8 lg:mt-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10"
       >
-        <div className="text-center">
-          <h2
-            id="rdv-titre"
-            className="font-display text-[2rem] leading-tight font-medium text-ink lg:text-[2.6rem]"
-          >
-            Prendre rendez-vous
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-cocoa">
-            Dites-nous ce qui vous ferait plaisir et quand vous êtes disponible : le salon vous
-            recontacte pour confirmer le créneau.
-          </p>
-        </div>
-        <div className="mt-8 rounded-[18px] border border-line/80 bg-cream-header/60 p-5 sm:p-8 lg:mt-10">
-          <BookingForm groups={groups} timeZone={settings?.timezone ?? 'Africa/Abidjan'} />
+        {/* Visuel d'illustration : ni une cliente ni une employée du salon. */}
+        <figure className="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-sand lg:sticky lg:top-28 lg:aspect-[4/5] lg:self-start">
+          <Image
+            src={PORTRAIT.src}
+            alt={PORTRAIT.alt}
+            fill
+            sizes="(min-width: 1024px) 400px, 100vw"
+            className="object-cover object-[50%_30%]"
+          />
+          <IllustrationTag media={PORTRAIT} />
+        </figure>
+        <div>
+          <div className="text-center lg:text-left">
+            <h2
+              id="rdv-titre"
+              className="font-display text-[2rem] leading-tight font-medium text-ink lg:text-[2.6rem]"
+            >
+              Prendre rendez-vous
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-cocoa lg:mx-0">
+              Dites-nous ce qui vous ferait plaisir et quand vous êtes disponible : le salon vous
+              recontacte pour confirmer le créneau.
+            </p>
+          </div>
+          <div className="mt-8 rounded-[18px] border border-line/80 bg-cream-header/60 p-5 sm:p-8 lg:mt-10">
+            <BookingForm groups={groups} timeZone={settings?.timezone ?? 'Africa/Abidjan'} />
+          </div>
         </div>
       </section>
 

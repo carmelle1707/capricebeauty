@@ -29,6 +29,8 @@ import gTressageEnfant from '../../public/images/gallery/tressage-enfant.jpg';
 import gTressesMain from '../../public/images/gallery/tresses-main.jpg';
 import gPerles from '../../public/images/gallery/tresses-perles-dos.jpg';
 import productsAccessoires from '../../public/images/products/accessoires.jpg';
+import productsFleursOr from '../../public/images/products/fleurs-or.jpg';
+import hsNaturel from '../../public/images/hairstyles/naturel-sourire.jpg';
 
 /**
  * Registre des visuels d'illustration du site (démonstration commerciale).
@@ -215,5 +217,18 @@ export const IMAGES = {
     productsAccessoires,
     'Peigne en bois, chouchous et pinces à cheveux sur un linge clair',
     unsplash('1774301844178-c9ce96b76d92', 'Svitlanka Dlinnaya'),
+  ),
+  /** Accueil, aperçu de la boutique. */
+  productsFleursOr: img(
+    productsFleursOr,
+    'Trois pinces à cheveux dorées en forme de fleur sur un fond clair',
+    unsplash('1758723208952-e5b534af5515', 'Ruan Richard Rodrigues'),
+  ),
+
+  // Page Contact
+  hsNaturel: img(
+    hsNaturel,
+    'Femme souriante aux cheveux naturels coiffés en afro',
+    unsplash('1699220274995-a37956b7e43e', 'JEaLiFe Pictures'),
   ),
 } satisfies Record<string, SiteImage>;

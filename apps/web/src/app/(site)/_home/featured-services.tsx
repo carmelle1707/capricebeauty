@@ -7,7 +7,7 @@ import { EXPERTISES } from '@/content/expertises';
 import { GALLERY } from '@/content/gallery';
 import type { Media } from '@/content/medias';
 import { formatDuration, formatServicePrice } from '@/lib/service-format';
-import { bookingLinkFor, whatsappHref } from '@/lib/site';
+import { bookingLinkFor } from '@/lib/site';
 import { BookingButton } from '../_components/booking-button';
 import { GALLERY_PREVIEW_MEDIA } from './gallery-preview';
 import { Rail } from './rail';
@@ -33,9 +33,14 @@ interface Card {
  *
  * La sélection n'est pas inventée : ce sont les premières prestations de chaque famille, dans
  * l'ordre d'affichage que la patronne règle dans son catalogue (familles alternées). Aucun
- * badge « best-seller » : le site ne connaît pas les ventes réelles. Tant que le catalogue est
- * vide, la rangée présente les quatre familles avec « Tarif sur demande ».
+ * badge « best-seller » : le site ne connaît pas les ventes réelles.
+ *
+ * Tant que moins de trois prestations ont un tarif chiffré, la section n'apparaît pas : elle
+ * ne ferait que répéter « Nos univers » juste au-dessus. Elle revient seule dès que la
+ * patronne saisit ses prix.
  */
+const MIN_PRICED = 3;
+
 export function FeaturedServices({
   catalog,
   settings,
@@ -43,8 +48,12 @@ export function FeaturedServices({
   catalog: PublicServiceCategoryDto[] | null;
   settings: PublicSettingsDto | null;
 }) {
+  const priced = (catalog ?? [])
+    .flatMap((c) => c.services)
+    .filter((s) => s.priceType !== 'ON_QUOTE' && s.price !== null).length;
+  if (priced < MIN_PRICED) return null;
+
   const cards = buildCards(catalog, settings);
-  const fromCatalog = cards.some((c) => c.duration !== null);
 
   return (
     <section aria-labelledby="incontournables-titre" className="py-14 lg:py-20">
@@ -62,9 +71,7 @@ export function FeaturedServices({
               Nos incontournables
             </h2>
             <p className="mt-2 max-w-md text-[15px] leading-relaxed text-cocoa">
-              {fromCatalog
-                ? 'Une sélection de prestations du salon, avec leur durée et leur tarif.'
-                : 'Les tarifs seront bientôt affichés ici. En attendant, demandez le vôtre.'}
+              Une sélection de prestations du salon, avec leur durée et leur tarif.
             </p>
           </div>
           <Link
@@ -97,11 +104,9 @@ export function FeaturedServices({
                     <IllustrationTag media={card.media} />
                   </>
                 ) : null}
-                {fromCatalog ? (
-                  <span className="absolute bottom-3 left-3 rounded-full bg-cream/90 px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-cocoa uppercase">
-                    {card.family}
-                  </span>
-                ) : null}
+                <span className="absolute bottom-3 left-3 rounded-full bg-cream/90 px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-cocoa uppercase">
+                  {card.family}
+                </span>
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <h3 className="font-display text-[1.35rem] leading-tight text-ink italic">
@@ -180,23 +185,5 @@ function buildCards(
     return cards;
   }
 
-  // Catalogue encore vide (ou API indisponible) : les familles, sans tarif inventé.
-  return EXPERTISES.map((e) => ({
-    key: e.slug,
-    title: e.name,
-    family: e.shortName,
-    media: nextMedia(e.slug),
-    duration: null,
-    price: 'Tarif sur demande',
-    booking: settings?.whatsappE164
-      ? {
-          href: whatsappHref(
-            settings.whatsappE164,
-            `Bonjour ${settings.salonName}, je souhaite connaître vos tarifs pour : ${e.name}.`,
-          ),
-          external: true,
-        }
-      : { href: '/contact', external: false },
-    bookingLabel: 'Demander un tarif',
-  }));
+  return [];
 }

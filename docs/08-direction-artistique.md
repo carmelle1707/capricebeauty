@@ -622,3 +622,6 @@ Audit du site en ligne face à la référence, puis corrections dans l'ordre val
   arrivée. Chaque vue a un aperçu flou intégré à la page.
 - **Mobile** : « Découvrir nos prestations » revient sous le bouton de réservation ; la barre du
   haut affiche la rue et le quartier, sans la ville.
+- **Fin de la répétition** : tant que moins de trois prestations ont un tarif chiffré, « Nos
+  incontournables » n'apparaît pas. Les tuiles « Nos univers » portent le plus petit tarif de leur
+  famille (« À partir de… »), « Sur devis » ou « Tarif sur demande ».

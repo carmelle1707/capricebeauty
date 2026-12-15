@@ -31,7 +31,7 @@ export default async function HomePage() {
     <>
       <Hero booking={booking} />
       <ScrollReveal>
-        <Expertises />
+        <Expertises catalog={services} />
         <FeaturedServices catalog={services} settings={settings} />
         <SalonIntro />
         <VisitSteps />

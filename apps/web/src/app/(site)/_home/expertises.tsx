@@ -1,5 +1,7 @@
+import type { PublicServiceCategoryDto } from '@caprice/types';
 import Image from 'next/image';
 import Link from 'next/link';
+import { summarizeCategory } from '@/lib/service-format';
 import { ArrowRightIcon } from '@/components/brand/icons';
 import { IllustrationTag } from '@/components/illustration-tag';
 import { EXPERTISES } from '@/content/expertises';
@@ -12,8 +14,14 @@ import { Container, RuledTitle } from './section-title';
  *
  * Ordinateur : quatre colonnes. Mobile et tablette : une rangée qui défile au doigt, la tuile
  * suivante dépasse pour inviter à glisser.
+ *
+ * Sous le nom : le plus petit tarif chiffré de la famille dans le catalogue (« À partir
+ * de… »), sinon « Tarif sur demande ». Jamais de prix inventé.
  */
-export function Expertises() {
+export function Expertises({ catalog }: { catalog: PublicServiceCategoryDto[] | null }) {
+  const priceOf = (slug: string) =>
+    summarizeCategory(catalog?.find((c) => c.slug === slug)?.services ?? []).price ??
+    'Tarif sur demande';
   return (
     <section aria-labelledby="univers-titre" className="pt-14 pb-12 lg:pt-20 lg:pb-16">
       <Container>
@@ -48,8 +56,11 @@ export function Expertises() {
                 aria-hidden="true"
                 className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/15 via-45% to-transparent"
               />
-              <span className="relative px-5 pb-4 font-display text-[1.9rem] leading-none text-white italic lg:px-6 lg:text-[2.1rem]">
+              <span className="relative px-5 font-display text-[1.9rem] leading-none text-white italic lg:px-6 lg:text-[2.1rem]">
                 {e.name}
+              </span>
+              <span className="relative px-5 pt-2 pb-4 text-[13px] text-white/85 lg:px-6">
+                {priceOf(e.slug)}
               </span>
               <span className="relative flex items-center justify-between border-t border-white/25 px-5 py-3.5 text-[11px] font-semibold tracking-[0.22em] text-white/90 uppercase lg:px-6">
                 Découvrir

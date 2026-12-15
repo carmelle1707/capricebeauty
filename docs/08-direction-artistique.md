@@ -596,3 +596,15 @@ Réassurance et infos pratiques · Réservation et contact.
   - Photos prises dans la galerie, famille par famille, sans répéter celles de l'aperçu de galerie.
 - Piège corrigé : le texte masqué « (ouvre WhatsApp) » des boutons sortait de la rangée défilante et
   élargissait la page ; la rangée est désormais le repère de positionnement.
+- **Votre rendez-vous en 4 étapes** (sous « Le salon ») : Choisissez, Écrivez-nous, Nous confirmons,
+  Profitez. Chiffres en serif italique dorés sur filet, sans photo, pour varier le rythme après les
+  grandes images. Chaque étape décrit ce que font vraiment le site et la réception.
+- **Galerie** : reste « Inspirations » ; pas d'« avant / après » tant qu'il n'y a pas de vraies
+  photos du salon.
+- **Boutique** : un bloc parmi d'autres (ambiance + texte). Produits réels du catalogue (vignette
+  dessinée) s'il y en a, sinon l'annonce de l'ouverture de la boutique. Aucun faux produit.
+- **Infos pratiques** (sous la bande de réassurance) : adresse et itinéraire, horaires avec l'état
+  « ouvert / fermé », téléphone et WhatsApp. Chaque colonne n'apparaît que si elle est renseignée.
+  Les moyens de paiement ne sont pas affichés : l'API publique ne les expose pas, et on ne touche pas
+  à l'API pour cette revue.
+- **Réservation** : sous le bouton, « Vous préférez appeler ? » avec le numéro du salon s'il existe.

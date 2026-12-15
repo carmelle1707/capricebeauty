@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { IllustrationTag } from '@/components/illustration-tag';
 import { IMAGES } from '@/content/images';
+import { formatPhone } from '@/lib/format';
 import { BookingButton } from '../_components/booking-button';
 import { CtaRing } from './cta-ring';
 import { Container } from './section-title';
@@ -11,7 +12,14 @@ const PHOTO = IMAGES.hsTressage;
  * Appel à la réservation (bandeau « Envie d'une prestation ? » de la planche) : le geste du
  * tressage à gauche, l'invitation à droite (empilés sur mobile).
  */
-export function BookingCta({ booking }: { booking: { href: string; external: boolean } }) {
+export function BookingCta({
+  booking,
+  phoneE164 = null,
+}: {
+  booking: { href: string; external: boolean };
+  /** Numéro de téléphone du salon : proposé sous le bouton, pour qui préfère appeler. */
+  phoneE164?: string | null;
+}) {
   return (
     <section aria-labelledby="reserver-titre" className="py-16 lg:py-24">
       <Container>
@@ -56,6 +64,17 @@ export function BookingCta({ booking }: { booking: { href: string; external: boo
                 />
               </CtaRing>
             </div>
+            {phoneE164 ? (
+              <p className="relative mt-6 text-[15px] text-cocoa">
+                Vous préférez appeler&nbsp;?{' '}
+                <a
+                  href={`tel:${phoneE164}`}
+                  className="font-medium whitespace-nowrap text-ink tabular-nums underline underline-offset-4 hover:text-gold-deep"
+                >
+                  {formatPhone(phoneE164)}
+                </a>
+              </p>
+            ) : null}
           </div>
         </div>
       </Container>

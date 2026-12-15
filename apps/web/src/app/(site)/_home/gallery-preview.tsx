@@ -30,6 +30,9 @@ const ITEMS = [
   },
 ];
 
+/** Visuels de cet aperçu, que les autres sections de l'accueil évitent de répéter. */
+export const GALLERY_PREVIEW_MEDIA: readonly unknown[] = ITEMS.map((item) => item.media);
+
 export function GalleryPreview() {
   return (
     <section aria-labelledby="galerie-titre" className="py-16 lg:py-24">

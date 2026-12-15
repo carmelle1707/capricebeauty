@@ -575,3 +575,24 @@ ajouter de décoratif. C'est un écran de comptoir, utilisé vite et souvent.
 - **Transitions GSAP**, une fois chacune : photos qui se découvrent de bas en haut en se posant (salon,
   galerie, réservation) ; deux fils d'or qui se tracent au défilement entre les sections ; fond qui
   passe du crème au champagne en approchant de l'appel à la réservation.
+
+## 29. Accueil réordonné (15 décembre 2026)
+
+Revue faite avec Beauty Supply Cosmetics comme référence commerciale : on reprend sa façon de
+présenter (univers en grandes photos, sélections en rangée, contenus éditoriaux, réassurance), pas
+son identité (prune, Fraunces, bandeau de marques, newsletter).
+
+Ordre visé : Hero 3D · Nos univers · Nos incontournables · Le salon · Galerie · Boutique ·
+Réassurance et infos pratiques · Réservation et contact.
+
+- **Nos univers** : quatre grandes tuiles portrait, nom en serif italique, barre « Découvrir ». Sur
+  mobile et tablette, rangée qui défile au doigt, la tuile suivante dépasse.
+- **Nos incontournables** : rangée de cartes (photo, famille, nom, durée, tarif, « Réserver » sur
+  WhatsApp avec la prestation déjà nommée). Flèches sur ordinateur.
+  - La sélection suit l'ordre d'affichage du catalogue (première prestation de chaque famille, puis la
+    deuxième…). **Aucun badge « best-seller »** : le site ne connaît pas les ventes.
+  - Catalogue vide ou API indisponible : les quatre familles avec « Tarif sur demande » et
+    « Demander un tarif ». Aucun prix inventé.
+  - Photos prises dans la galerie, famille par famille, sans répéter celles de l'aperçu de galerie.
+- Piège corrigé : le texte masqué « (ouvre WhatsApp) » des boutons sortait de la rangée défilante et
+  élargissait la page ; la rangée est désormais le repère de positionnement.

@@ -10,8 +10,10 @@ Le **site public est complet** (7 pages fidèles à la planche 04, animations GS
 demandes, commandes, **caisse**, clientes, prestations, produits et stock, **personnel**, paramètres,
 tableau de bord avec le **chiffre d'affaires réellement encaissé**). Une coiffeuse ne peut plus avoir
 deux rendez-vous en même temps, et les commandes du site se suivent jusqu'à la remise, stock et
-encaissements compris. La **mise en ligne gratuite est prête côté code** (Netlify + Render + Neon, guide pas à pas) :
-il reste à créer les trois comptes. Avant une mise en service, il manque surtout les dépenses.
+encaissements compris. **La plateforme est en ligne gratuitement** depuis le 15 décembre 2026 :
+site sur <https://caprice-beauty.netlify.app> (Netlify), API sur Render, base sur Neon. Le site reste
+invisible des moteurs de recherche tant que les tarifs, horaires et photos ne sont pas saisis.
+Avant une mise en service, il manque surtout le compte de la patronne en ligne et les dépenses.
 
 ## 2. Ce qui est fait
 
@@ -42,7 +44,6 @@ Revérifié ce soir : le ruban 3D s'affiche bien.
 | Synthèse « Activité du salon » | ✅ | — | 7/30/90 jours : chiffre d'affaires encaissé (reçu, remboursé, net, par moyen), encaissé par jour, prestations terminées, clientes reçues, commandes, annulations, prestations les plus réalisées, stock à réapprovisionner |
 | Caisse | ✅ | ✅ | Tickets (prestations, produits, remise), encaissements partiels, acomptes, remboursements (patronne), annulations avec motif, totaux du jour par moyen de paiement, **clôture du soir** (fond de caisse, espèces comptées, écart expliqué, journée figée) |
 | Rendez-vous | ✅ | ✅ | Acompte et passage en caisse depuis le planning ; planning par jour, nouveau rendez-vous (téléphone, sur place…), **coiffeuse attribuée** (filtre par personne, chevauchements et absences refusés), arrivée → en cours → terminé, absente, annulation avec motif |
-| (ce commit) | Mise en ligne gratuite : configuration Render, Netlify et Neon, robots.txt et plan du site, guide pas à pas |
 | Clientes | ✅ | ✅ | Recherche (nom, e-mail, numéro), fiche avec notes et historique (rendez-vous, tickets, commandes, réglé, reste à payer), doublons proposés avant création, fusion avec motif (patronne seule si la fiche a des paiements) |
 | Demandes | ✅ | ✅ | Demandes du site : planifier le créneau convenu, refuser avec motif, appeler, répondre sur WhatsApp |
 | Commandes | ✅ | ✅ | Commandes du site : confirmer (stock réservé), marquer prête, remettre ou livrer (sortie de stock), encaisser y compris en plusieurs fois ou à la livraison, annuler avec motif, historique sur 60 jours |
@@ -69,8 +70,9 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 1. **Dépenses et rapports exportables** (patronne). Les petites dépenses payées en espèces entreront alors dans l'attendu de la clôture.
 2. **Ajout de photos depuis l'espace de gestion** — demande un espace de stockage de fichiers ;
    aujourd'hui les photos sont dans le code.
-3. **Mise en ligne** — code et guide prêts ([docs/09](09-mise-en-ligne.md)) : créer les comptes
-   Neon, Render et Netlify, puis le compte de la patronne. Nom de domaine propre en option.
+3. **Après la mise en ligne** — créer le compte de la patronne en production
+   ([docs/09](09-mise-en-ligne.md), étape 4), ressaisir les informations du salon, vérifier
+   l'adresse IP enregistrée à la connexion. Nom de domaine propre en option.
 4. **Horaires de travail et compétences** du personnel (qui fait quoi, quels jours), pour proposer
    d'office la bonne personne.
 5. **WhatsApp Business officiel** (messages automatiques) — phase ultérieure ; aujourd'hui les
@@ -89,8 +91,8 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
   TikTok (basse définition). De vraies photos amélioreraient nettement le rendu.
 - **Accord des personnes** visibles (clientes, enfants via leurs parents, équipe) avant la mise en
   ligne, même de dos.
-- **Créer les trois comptes gratuits** (Neon, Render, Netlify, sans carte bancaire) en suivant
-  [docs/09](09-mise-en-ligne.md) : personne d'autre ne peut le faire à votre place.
+- **E-mail et nom de la patronne** pour créer son compte en ligne : la commande s'exécute depuis
+  l'ordinateur, avec l'adresse secrète de la base (voir [docs/09](09-mise-en-ligne.md), étape 4).
 
 ## 5. Points d'attention
 
@@ -125,4 +127,5 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `31d9158` | Fiches clientes : recherche, fiche et historique, doublons, fusion |
 | `b6b7b62` | Personnel : fiches, couleurs, absences, attribution des rendez-vous, chevauchements bloqués |
 | `aa6b9e3` | Commandes : confirmation avec réservation du stock, prête, remise, encaissement, annulation avec motif |
-| (ce commit) | Mise en ligne gratuite : configuration Render, Netlify et Neon, robots.txt et plan du site, guide pas à pas |
+| `a90bd51` | Mise en ligne gratuite : configuration Render, Netlify et Neon, robots.txt et plan du site, guide pas à pas |
+| (ce commit) | Plateforme déployée : adresses de production consignées |

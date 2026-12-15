@@ -3,6 +3,17 @@
 _Rédigé le 14 décembre 2026, d'après les conditions des hébergeurs à cette date (elles changent
 souvent : les revérifier au moment de s'inscrire)._
 
+## En production (15 décembre 2026)
+
+| Élément | Où |
+|---|---|
+| Site | <https://caprice-beauty.netlify.app> — projet Netlify `caprice-beauty` (équipe wecode) |
+| API | <https://caprice-api.onrender.com> — Blueprint Render `caprice-beauty`, service `caprice-api` |
+| Base | Neon, organisation « Caprice Beauty », projet `caprice-beauty` (Francfort, PostgreSQL 17) |
+
+Le rôle `caprice_app` a été créé en SQL (sans droits étendus) ; les adresses secrètes ne sont
+enregistrées que dans Render.
+
 ## 1. Le montage retenu
 
 | Rôle | Hébergeur | Offre | Carte bancaire |

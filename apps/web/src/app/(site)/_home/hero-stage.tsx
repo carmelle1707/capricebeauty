@@ -25,7 +25,12 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
   const [awake, setAwake] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [stopped, setStopped] = useState(false);
+  // Vues dont la photo est arrivée : on ne bascule jamais vers une photo encore absente,
+  // sinon le fondu révèle un cadre vide.
+  const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set());
   const count = slides.length;
+  const markLoaded = (i: number) =>
+    setLoaded((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
 
   // Le diaporama ne démarre qu'au premier signe de présence (souris, toucher, défilement,
   // clavier) : rien ne change sous les yeux pendant que la page se charge.
@@ -40,10 +45,16 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
     if (count < 2 || !awake || hovered || stopped) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => {
-      if (!document.hidden) setIndex((i) => (i + 1) % count);
+      if (document.hidden) return;
+      setIndex((i) => {
+        const next = (i + 1) % count;
+        const nextSlide = slides[next];
+        // Photo pas encore téléchargée : on attend le tour suivant.
+        return nextSlide?.kind === 'image' && !loaded.has(next) ? i : next;
+      });
     }, SLIDE_DURATION_MS);
     return () => window.clearInterval(id);
-  }, [count, awake, hovered, stopped]);
+  }, [count, awake, hovered, stopped, slides, loaded]);
 
   // Parallaxe discrète de la photo au défilement (ordinateur uniquement).
   useEffect(() => {
@@ -112,9 +123,15 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
                       src={slide.image}
                       alt={slide.alt}
                       fill
-                      // Première vue = LCP : chargée tout de suite, en priorité haute.
-                      fetchPriority={i === 0 ? 'high' : 'auto'}
-                      loading={i === 0 ? 'eager' : 'lazy'}
+                      // Première vue = LCP : chargée tout de suite, en priorité haute. Les
+                      // suivantes partent au premier geste, bien avant leur tour : une image
+                      // « lazy » masquée ne se télécharge pas toute seule.
+                      fetchPriority={i === 0 ? 'high' : 'low'}
+                      loading={i === 0 || awake ? 'eager' : 'lazy'}
+                      onLoad={() => markLoaded(i)}
+                      // Aperçu flou intégré à la page : le cadre n'est jamais vide pendant
+                      // le téléchargement, même sur un réseau mobile lent.
+                      placeholder="blur"
                       sizes="(min-width: 1024px) 46vw, 100vw"
                       className="object-cover object-[50%_28%] lg:object-[50%_22%]"
                     />
@@ -143,11 +160,12 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
 
       <HeroRibbon />
 
-      {/* Grand écran : la tresse d'or se tient dans l'espace entre le texte et la photo,
-          sans jamais passer sur un visage. */}
+      {/* Grand écran : la tresse d'or se tient sur la couture entre le crème et le portrait,
+          face au regard du premier portrait et à gauche des visages des suivants. Une ombre
+          portée la décolle du fond au lieu d'un « sol ». */}
       <HeroBraid
         orientation="vertical"
-        className="pointer-events-none absolute top-1/2 left-[calc(50%+12px)] z-[1] hidden aspect-[260/420] h-[76%] -translate-x-1/2 -translate-y-1/2 animate-fade-up [animation-delay:0.4s] xl:block"
+        className="pointer-events-none absolute top-1/2 left-[54%] z-[1] hidden aspect-[260/420] h-[84%] -translate-x-1/2 -translate-y-1/2 animate-fade-up drop-shadow-[16px_26px_28px_rgba(74,46,18,0.34)] [animation-delay:0.4s] xl:block"
       />
 
       <div className="relative mx-auto max-w-[1320px] px-5 pb-12 sm:px-8 lg:flex lg:min-h-[clamp(540px,44vw,660px)] lg:items-center lg:px-14 lg:py-20">

@@ -39,7 +39,8 @@ export function Hero({ booking }: { booking: { href: string; external: boolean }
         <BookingButton {...booking} variant="soft" size="md" label={bookingLabel} />
       </div>
 
-      <div className="mt-6 animate-fade-up [animation-delay:0.7s] lg:hidden">
+      {/* Mobile : la réservation d'abord, la découverte juste dessous, à la même largeur. */}
+      <div className="mt-6 flex animate-fade-up flex-col items-center gap-3 [animation-delay:0.7s] lg:hidden">
         <BookingButton
           {...booking}
           variant="solid"
@@ -47,6 +48,13 @@ export function Hero({ booking }: { booking: { href: string; external: boolean }
           label={bookingLabel}
           className="w-full max-w-[19rem]"
         />
+        <Link
+          href="/prestations"
+          className={`group w-full max-w-[19rem] justify-center ${pillClasses('soft', 'lg')}`}
+        >
+          Découvrir nos prestations
+          <ArrowRightIcon className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
+        </Link>
       </div>
     </HeroStage>
   );

@@ -10,8 +10,11 @@ import { OpeningStatus } from './opening-status';
  * expertises, comme sur la maquette.
  */
 export function TopBar({ settings }: { settings: PublicSettingsDto | null }) {
-  const location = shortLocation(settings);
   const address = fullLocation(settings);
+  // Mobile : la rue et le quartier (« Angré CHU, Cocody ») ; la ville se devine.
+  const compact =
+    [settings?.addressLine, settings?.district].filter(Boolean).join(', ') ||
+    shortLocation(settings);
   const socials = configuredSocials(settings);
 
   return (
@@ -19,12 +22,12 @@ export function TopBar({ settings }: { settings: PublicSettingsDto | null }) {
       <div className="mx-auto flex h-9 max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-14">
         <p className="flex min-w-0 items-center gap-2">
           <PinIcon className="shrink-0 text-[15px]" />
-          {/* Planche 04 : l'adresse complète ; sur mobile, le quartier suffit. Sans adresse
+          {/* Planche 04 : l'adresse complète ; sur mobile, sans la ville. Sans adresse
               renseignée, on garde le libellé. */}
           {address ? (
             <>
               <span className="hidden truncate sm:inline">{address}</span>
-              <span className="truncate sm:hidden">{location}</span>
+              <span className="truncate sm:hidden">{compact}</span>
             </>
           ) : (
             <span>Salon de beauté</span>

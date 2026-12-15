@@ -608,3 +608,17 @@ Réassurance et infos pratiques · Réservation et contact.
   Les moyens de paiement ne sont pas affichés : l'API publique ne les expose pas, et on ne touche pas
   à l'API pour cette revue.
 - **Réservation** : sous le bouton, « Vous préférez appeler ? » avec le numéro du salon s'il existe.
+
+## 30. Deuxième revue d'après Beauty Supply Cosmetics (15 décembre 2026)
+
+Audit du site en ligne face à la référence, puis corrections dans l'ordre validé.
+
+- **Hero, un seul sujet** : sur grand écran, la tresse d'or ne flotte plus entre le texte et la
+  photo avec une ombre « au sol ». Elle se tient sur la couture entre le crème et le portrait
+  (centre à 54 % de la largeur), plus grande, avec une ombre portée sur la photo. Elle fait face au
+  regard du premier portrait et reste à gauche des visages des deux autres vues.
+- **Diaporama sans cadre vide** : une photo « lazy » masquée ne se télécharge pas. Les vues
+  suivantes partent donc au premier geste, et le diaporama ne bascule que vers une photo déjà
+  arrivée. Chaque vue a un aperçu flou intégré à la page.
+- **Mobile** : « Découvrir nos prestations » revient sous le bouton de réservation ; la barre du
+  haut affiche la rue et le quartier, sans la ville.

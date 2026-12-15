@@ -69,14 +69,11 @@ export function HeroBraid({
 
   return (
     <div aria-hidden="true" data-braid={sceneVisible ? '3d' : 'image'} className={className}>
-      {/* Ombre portée douce : la tresse flotte au-dessus du fond au lieu d'y être collée. */}
-      <span
-        className={`absolute left-1/2 -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(92,60,28,0.26),rgba(92,60,28,0.08)_60%,transparent)] ${
-          orientation === 'vertical'
-            ? '-bottom-[3%] h-[6%] w-[62%]'
-            : '-bottom-[14%] h-[20%] w-[82%]'
-        }`}
-      />
+      {/* Couchée sur mobile : ombre douce au sol, la tresse flotte au-dessus du crème.
+          Debout sur grand écran, elle se pose sur la photo : l'ombre portée vient du parent. */}
+      {orientation === 'horizontal' ? (
+        <span className="absolute -bottom-[14%] left-1/2 h-[20%] w-[82%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(92,60,28,0.26),rgba(92,60,28,0.08)_60%,transparent)]" />
+      ) : null}
       <Image
         src={poster.src}
         alt=""

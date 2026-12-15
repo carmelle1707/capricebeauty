@@ -199,7 +199,7 @@ export default function BraidScene({
   const pointer = usePointer();
   const detail = useMemo<Detail>(
     () =>
-      orientation === 'vertical' ? { tubular: 280, radial: 18 } : { tubular: 160, radial: 10 },
+      orientation === 'vertical' ? { tubular: 220, radial: 14 } : { tubular: 150, radial: 10 },
     [orientation],
   );
 
@@ -215,7 +215,7 @@ export default function BraidScene({
   return (
     <div ref={wrapper} className={className}>
       <Canvas
-        dpr={orientation === 'vertical' ? [1, 2] : [1, 1.5]}
+        dpr={[1, 1.5]}
         frameloop={visible ? 'always' : 'never'}
         camera={{ fov: FOV, near: 0.1, far: 50, position: [0, 0, 8] }}
         gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}

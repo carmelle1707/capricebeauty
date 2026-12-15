@@ -16,7 +16,10 @@ export function SalonIntro() {
           data-reveal
           className="grid overflow-hidden rounded-[18px] bg-sand sm:grid-cols-[0.9fr_1.1fr] lg:grid-cols-[1fr_1.15fr]"
         >
-          <div className="relative aspect-[16/10] sm:aspect-auto sm:min-h-[260px] lg:min-h-[300px]">
+          <div
+            data-curtain
+            className="relative aspect-[16/10] overflow-hidden sm:aspect-auto sm:min-h-[260px] lg:min-h-[300px]"
+          >
             <Image
               src={MEDIAS.salonOnglerie.src}
               alt={MEDIAS.salonOnglerie.alt}

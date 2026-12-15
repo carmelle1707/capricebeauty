@@ -2,9 +2,10 @@
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { Component, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { onFirstGesture } from '@/lib/gsap-lazy';
 import type { BraidOrientation } from './braid-scene';
+import { SceneBoundary, canRun3D } from './three-guard';
 
 /** La scène WebGL n'est téléchargée que si `HeroBraid` décide de l'afficher. */
 const BraidScene = dynamic(() => import('./braid-scene'), { ssr: false });
@@ -41,15 +42,17 @@ export function HeroBraid({
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!canRunBraid(orientation)) return;
-    if (orientation === 'horizontal') return onFirstGesture(() => setEnabled(true));
+    // Test bon marché d'abord ; le test WebGL n'a lieu qu'au moment de charger la scène.
+    if (!window.matchMedia(MEDIA[orientation]).matches) return;
+    const enable = () => setEnabled(canRun3D(MEDIA[orientation]));
+    if (orientation === 'horizontal') return onFirstGesture(enable);
 
     let idleId: number | undefined;
     const start = () => {
       if ('requestIdleCallback' in window) {
-        idleId = window.requestIdleCallback(() => setEnabled(true), { timeout: 1200 });
+        idleId = window.requestIdleCallback(enable, { timeout: 1200 });
       } else {
-        setEnabled(true);
+        enable();
       }
     };
     if (document.readyState === 'complete') start();
@@ -91,41 +94,4 @@ export function HeroBraid({
       ) : null}
     </div>
   );
-}
-
-type NavigatorHints = Navigator & {
-  deviceMemory?: number;
-  connection?: { saveData?: boolean };
-};
-
-/** Garde-fous : bon format d'écran, animations acceptées, appareil confortable, WebGL 2. */
-function canRunBraid(orientation: BraidOrientation) {
-  if (!window.matchMedia(MEDIA[orientation]).matches) return false;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  const nav = navigator as NavigatorHints;
-  if (nav.connection?.saveData) return false;
-  if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return false;
-  if (nav.hardwareConcurrency && nav.hardwareConcurrency < 4) return false;
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    if (!gl) return false;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch {
-    return false;
-  }
-  return true;
-}
-
-/** Une erreur de chargement ou de rendu de la scène laisse simplement l'image fixe en place. */
-class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onError();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
 }

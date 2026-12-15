@@ -544,3 +544,34 @@ ajouter de décoratif. C'est un écran de comptoir, utilisé vite et souvent.
   motif tant que rien n'est remis. Le message WhatsApp proposé change selon l'étape (confirmée,
   prête à retirer, en livraison).
 - La caisse du jour affiche le numéro de commande à côté de chaque encaissement concerné.
+
+## 27. Visuels d'illustration (15 décembre 2026)
+
+- **Photos libres** d'Unsplash et de Pexels (licences gratuites, usage commercial permis), en
+  attendant les photos du salon. Téléchargées dans `apps/web/public/images/`, redimensionnées ; rien
+  n'est chargé depuis un site extérieur.
+- **Registre unique** : `apps/web/src/content/images.ts` (source, auteur, licence). Remplacer une
+  image = changer une ligne de ce fichier.
+- **Mention « Visuel d'illustration »** sur chaque photo de personne : ni cliente ni employée du
+  salon. Enfants : uniquement de dos ou en détail. Aucune photo de produit ; les produits ont une
+  vignette dessinée (initiale sur fond sable).
+- Les vraies photos du salon (intérieur, coin attente, connexion) et la photo de l'équipe sont
+  gardées.
+
+## 28. 3D et mouvement de l'accueil (15 décembre 2026)
+
+- **« Tresse d'or »** (Hero) : trois brins tressés en métal champagne tenus par deux bagues. Rotation
+  lente sur son axe, inclinaison vers le pointeur, quart de tour de plus au défilement. Verticale
+  entre le texte et la photo à partir de 1280 px, jamais sur un visage ; couchée au-dessus du titre en
+  dessous. L'arc doré de la planche reste, en simple dessin.
+- **Anneau d'or** autour du bouton « Réserver » de l'appel final, avec une perle qui en fait le tour.
+- **Toujours une image d'abord** : une image fixe de même géométrie (tresse générée par
+  `apps/web/scripts/braid-poster.mjs`, ellipse dessinée pour l'anneau) s'affiche tout de suite ; la 3D
+  la remplace par un fondu après son premier rendu.
+- **Quand la 3D se charge** : grand écran, une fois la page chargée et au repos ; ailleurs, au
+  premier geste ; l'anneau, à l'approche de sa section. Jamais avec « moins d'animations », en
+  économie de données, sur un appareil modeste, sans WebGL 2 ou en rendu logiciel. Rendu suspendu
+  hors écran.
+- **Transitions GSAP**, une fois chacune : photos qui se découvrent de bas en haut en se posant (salon,
+  galerie, réservation) ; deux fils d'or qui se tracent au défilement entre les sections ; fond qui
+  passe du crème au champagne en approchant de l'appel à la réservation.

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { IllustrationTag } from '@/components/illustration-tag';
 import { IMAGES } from '@/content/images';
 import { BookingButton } from '../_components/booking-button';
+import { CtaRing } from './cta-ring';
 import { Container } from './section-title';
 
 const PHOTO = IMAGES.hsTressage;
@@ -18,7 +19,10 @@ export function BookingCta({ booking }: { booking: { href: string; external: boo
           data-reveal
           className="relative grid overflow-hidden rounded-[20px] bg-sand md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
         >
-          <div className="relative aspect-[16/10] md:aspect-auto md:min-h-[360px]">
+          <div
+            data-curtain
+            className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[360px]"
+          >
             <Image
               src={PHOTO.src}
               alt={PHOTO.alt}
@@ -42,13 +46,15 @@ export function BookingCta({ booking }: { booking: { href: string; external: boo
                 ? 'Réservez votre créneau dès maintenant sur WhatsApp.'
                 : 'Contactez-nous pour réserver votre créneau.'}
             </p>
-            <div className="relative mt-8">
-              <BookingButton
-                {...booking}
-                variant="solid"
-                size="lg"
-                label={booking.external ? 'Réserver sur WhatsApp' : 'Nous contacter'}
-              />
+            <div className="relative mt-12 mb-4">
+              <CtaRing>
+                <BookingButton
+                  {...booking}
+                  variant="solid"
+                  size="lg"
+                  label={booking.external ? 'Réserver sur WhatsApp' : 'Nous contacter'}
+                />
+              </CtaRing>
             </div>
           </div>
         </div>

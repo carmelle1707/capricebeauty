@@ -58,8 +58,11 @@ export function GalleryPreview() {
 
         <ul className="mt-10 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-3 lg:gap-5">
           {ITEMS.map((item) => (
-            <li key={item.media.alt} data-reveal className={item.className}>
-              <figure className="relative h-full w-full overflow-hidden rounded-[14px] bg-sand">
+            <li key={item.media.alt} className={item.className}>
+              <figure
+                data-curtain
+                className="relative h-full w-full overflow-hidden rounded-[14px] bg-sand"
+              >
                 <Image
                   src={item.media.src}
                   alt={item.media.alt}

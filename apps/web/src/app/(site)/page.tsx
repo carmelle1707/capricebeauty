@@ -3,6 +3,7 @@ import { bookingLink } from '@/lib/site';
 import { BookingCta } from './_home/booking-cta';
 import { Expertises } from './_home/expertises';
 import { GalleryPreview } from './_home/gallery-preview';
+import { GoldThread } from './_home/gold-thread';
 import { Hero } from './_home/hero';
 import { Reassurance } from './_home/reassurance';
 import { SalonIntro } from './_home/salon-intro';
@@ -23,8 +24,12 @@ export default async function HomePage() {
         <Reassurance />
         <Expertises />
         <SalonIntro />
+        <GoldThread />
         <GalleryPreview />
-        <BookingCta booking={booking} />
+        <GoldThread className="-mb-6 lg:-mb-10" />
+        <div data-tone-end>
+          <BookingCta booking={booking} />
+        </div>
       </ScrollReveal>
     </>
   );

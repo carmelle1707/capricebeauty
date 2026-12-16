@@ -3,7 +3,6 @@ import { IllustrationTag } from '@/components/illustration-tag';
 import { IMAGES } from '@/content/images';
 import { formatPhone } from '@/lib/format';
 import { BookingButton } from '../_components/booking-button';
-import { CtaRing } from './cta-ring';
 import { Container } from './section-title';
 
 const PHOTO = IMAGES.hsTressage;
@@ -54,15 +53,13 @@ export function BookingCta({
                 ? 'Réservez votre créneau dès maintenant sur WhatsApp.'
                 : 'Contactez-nous pour réserver votre créneau.'}
             </p>
-            <div className="relative mt-12 mb-4">
-              <CtaRing>
-                <BookingButton
-                  {...booking}
-                  variant="solid"
-                  size="lg"
-                  label={booking.external ? 'Réserver sur WhatsApp' : 'Nous contacter'}
-                />
-              </CtaRing>
+            <div className="relative mt-8">
+              <BookingButton
+                {...booking}
+                variant="solid"
+                size="lg"
+                label={booking.external ? 'Réserver sur WhatsApp' : 'Nous contacter'}
+              />
             </div>
             {phoneE164 ? (
               <p className="relative mt-6 text-[15px] text-cocoa">

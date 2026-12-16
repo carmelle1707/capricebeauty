@@ -564,12 +564,13 @@ ajouter de décoratif. C'est un écran de comptoir, utilisé vite et souvent.
   lente sur son axe, inclinaison vers le pointeur, quart de tour de plus au défilement. Verticale
   entre le texte et la photo à partir de 1280 px, jamais sur un visage ; couchée au-dessus du titre en
   dessous. L'arc doré de la planche reste, en simple dessin.
-- **Anneau d'or** autour du bouton « Réserver » de l'appel final, avec une perle qui en fait le tour.
+- ~~Anneau d'or autour du bouton « Réserver » de l'appel final~~ : retiré le 16 décembre 2026 à la
+  demande de la propriétaire, qui ne l'aimait pas. Le bouton est seul.
 - **Toujours une image d'abord** : une image fixe de même géométrie (tresse générée par
-  `apps/web/scripts/braid-poster.mjs`, ellipse dessinée pour l'anneau) s'affiche tout de suite ; la 3D
-  la remplace par un fondu après son premier rendu.
+  `apps/web/scripts/braid-poster.mjs`) s'affiche tout de suite ; la 3D la remplace par un fondu après
+  son premier rendu.
 - **Quand la 3D se charge** : grand écran, une fois la page chargée et au repos ; ailleurs, au
-  premier geste ; l'anneau, à l'approche de sa section. Jamais avec « moins d'animations », en
+  premier geste. Jamais avec « moins d'animations », en
   économie de données, sur un appareil modeste, sans WebGL 2 ou en rendu logiciel. Rendu suspendu
   hors écran.
 - **Transitions GSAP**, une fois chacune : photos qui se découvrent de bas en haut en se posant (salon,

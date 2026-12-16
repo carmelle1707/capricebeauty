@@ -130,7 +130,8 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `a90bd51` | Mise en ligne gratuite : configuration Render, Netlify et Neon, robots.txt et plan du site, guide pas à pas |
 | `7664bd4` | Plateforme déployée : adresses de production consignées |
 | `1722ebe` | Visuels d'illustration (Unsplash, Pexels) sur toutes les pages publiques, registre `src/content/images.ts`, mention « Visuel d'illustration » |
-| (ce commit) | API publique : noms et familles des moyens de paiement actifs (jamais d'identifiant ni de numéro) ; réassurance concrète : réponse sur WhatsApp, rendez-vous confirmé par le salon, paiement sur place avec les moyens saisis, quatre savoir-faire ; chaque engagement n'apparaît que si la donnée existe |
+| (ce commit) | Anneau d'or 3D retiré de l'appel à la réservation (à la demande de la propriétaire) : le bouton reste seul |
+| `1c98834` | API publique : noms et familles des moyens de paiement actifs (jamais d'identifiant ni de numéro) ; réassurance concrète : réponse sur WhatsApp, rendez-vous confirmé par le salon, paiement sur place avec les moyens saisis, quatre savoir-faire ; chaque engagement n'apparaît que si la donnée existe |
 | `8a72f35` | « Nos incontournables » n'apparaît qu'à partir de trois prestations au tarif chiffré (sinon il répétait « Nos univers ») ; chaque tuile d'univers affiche le plus petit tarif de sa famille, « Sur devis » ou « Tarif sur demande » |
 | `e589f44` | Hero, deuxième revue : la tresse d'or se pose sur la couture entre le crème et le portrait, plus grande, ombre portée sur la photo ; diaporama qui n'affiche plus de cadre vide (photos suivantes préchargées, bascule seulement une fois la photo arrivée, aperçu flou) ; deux boutons sur mobile ; adresse « Angré CHU, Cocody » dans la barre mobile |
 | `4979c03` | Deux nouveaux visuels d'illustration (Unsplash) : pinces dorées pour l'aperçu de la boutique, portrait cheveux naturels sur la page Contact (qui n'avait aucune image) |

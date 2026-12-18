@@ -560,6 +560,11 @@ ajouter de décoratif. C'est un écran de comptoir, utilisé vite et souvent.
 
 ## 28. 3D et mouvement de l'accueil (15 décembre 2026)
 
+> **18 décembre 2026 : la tresse d'or a été retirée du Hero à la demande de la propriétaire**, qui ne
+> l'aimait pas ; l'anneau l'avait été le 16. Le site n'a plus de 3D (three.js et React Three Fiber
+> désinstallés). Seules les transitions GSAP ci-dessous restent. Le reste de cette section est
+> conservé comme historique.
+
 - **« Tresse d'or »** (Hero) : trois brins tressés en métal champagne tenus par deux bagues. Rotation
   lente sur son axe, inclinaison vers le pointeur, quart de tour de plus au défilement. Verticale
   entre le texte et la photo à partir de 1280 px, jamais sur un visage ; couchée au-dessus du titre en

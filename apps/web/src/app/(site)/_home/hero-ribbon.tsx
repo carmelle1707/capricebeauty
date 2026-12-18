@@ -1,8 +1,8 @@
 /**
  * Arc doré du coin inférieur gauche du Hero (planche 04, ordinateur), tracé au chargement.
  *
- * Jusqu'en décembre 2026, un ruban 3D prenait sa place ; la 3D du Hero est désormais la
- * « tresse d'or » (`hero-braid.tsx`), et l'arc reste un simple dessin.
+ * Un ruban 3D puis une « tresse d'or » 3D ont accompagné le Hero ; la tresse a été retirée
+ * le 18 décembre 2026 à la demande de la propriétaire. L'arc reste un simple dessin.
  */
 export function HeroRibbon() {
   return (

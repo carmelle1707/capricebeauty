@@ -12,11 +12,12 @@ const SUBJECT = IMAGES.heroArtOfHair;
  * Hero « The Art of Hair » (docs/08 § 31) : une affiche de campagne en trois plans.
  *
  *   1. le fond de studio champagne (dégradé CSS, aucune image à télécharger) ;
- *   2. le grand mot « The Art of Hair », posé derrière le modèle ;
- *   3. le modèle détouré (scripts/hero-cutout.mjs) : ses tresses passent devant les lettres.
+ *   2. le grand mot « The Art of Hair », plein, derrière le modèle ;
+ *   3. le modèle détouré (scripts/hero-cutout.mjs) : ses tresses passent devant les lettres ;
+ *   4. le même mot en filet d'or, devant : il reste lisible à travers les tresses.
  *
  * Le titre, l'accroche et les boutons restent au premier plan. Le relief vient de ces plans,
- * qui bougent à des vitesses différentes avec la souris et le défilement (`hero-scene.tsx`).
+ * inclinés en perspective selon la souris, le doigt, le gyroscope ou un lent mouvement continu,`n * et séparés au défilement (`hero-scene.tsx`).
  * Tout le texte est rendu côté serveur ; l'ouverture est en CSS.
  */
 export function Hero({ booking }: { booking: { href: string; external: boolean } }) {
@@ -24,7 +25,10 @@ export function Hero({ booking }: { booking: { href: string; external: boolean }
   return (
     <HeroScene>
       {/* La scène : en haut sur mobile (le texte vient dessous), plein cadre sur ordinateur. */}
-      <div className="absolute inset-x-0 top-0 h-[125vw] overflow-hidden sm:h-[100vw] lg:inset-0 lg:h-auto">
+      <div
+        data-stage
+        className="absolute inset-x-0 top-0 h-[125vw] overflow-hidden sm:h-[100vw] lg:inset-0 lg:h-auto"
+      >
         {/* Plan 1 : fond de studio. Un éclairage doux derrière la tête, les bords plus sombres. */}
         <div
           aria-hidden="true"
@@ -32,37 +36,30 @@ export function Hero({ booking }: { booking: { href: string; external: boolean }
           className="absolute -inset-[4%] bg-[radial-gradient(ellipse_70%_75%_at_64%_38%,#f4ead9_0%,#e9d9bd_45%,#d6bf98_78%,#c2a57a_100%)] lg:bg-[radial-gradient(ellipse_55%_80%_at_66%_40%,#f4ead9_0%,#e9d9bd_42%,#d6bf98_76%,#bf9f72_100%)]"
         />
 
-        {/* Plan 2 : le mot de campagne, derrière le modèle. Décoratif : le vrai titre est le h1. */}
-        <p
-          aria-hidden="true"
-          data-depth="0.55"
-          data-scroll="word"
-          className="pointer-events-none absolute inset-x-0 top-[5%] font-display leading-[0.8] font-medium tracking-[0.02em] text-gold-line uppercase select-none lg:top-[9%]"
-        >
-          <WordLine className="pl-[5vw] text-[19vw] lg:pl-[4vw] lg:text-[12.4vw]" delay="0.15s">
-            The Art
-          </WordLine>
-          <WordLine className="pl-[18vw] text-[19vw] lg:pl-[13vw] lg:text-[12.4vw]" delay="0.3s">
-            <em className="pr-[0.05em] font-display normal-case italic">of</em> Hair
-          </WordLine>
-        </p>
+        {/* Plan 2 : le mot de campagne, plein, derrière le modèle. Décoratif : le titre est le h1. */}
+        <CampaignWord depth="0.55" />
 
         {/* Plan 3 : le modèle. Ancré en bas ; ses tresses s'effacent vers la gauche. */}
         <div
           data-depth="1"
-          data-scroll="subject"
           className="pointer-events-none absolute bottom-0 left-1/2 aspect-[1600/1441] h-[96%] -translate-x-[36%] lg:right-[-16%] lg:left-auto lg:h-[94%] lg:translate-x-0 xl:right-[-6%] xl:h-[104%]"
         >
-          <Image
-            src={SUBJECT.src}
-            alt={SUBJECT.alt}
-            fill
-            priority
-            sizes="(min-width: 1024px) 64vw, 140vw"
-            className="animate-focus-in object-contain object-bottom"
-          />
+          <div data-scroll="subject" className="absolute inset-0">
+            <Image
+              src={SUBJECT.src}
+              alt={SUBJECT.alt}
+              fill
+              priority
+              sizes="(min-width: 1024px) 64vw, 140vw"
+              className="animate-focus-in object-contain object-bottom"
+            />
+          </div>
         </div>
 
+        {/* Plan 4 : le même mot, en filet d'or, devant le modèle. Là où les tresses couvrent les
+            lettres pleines, le contour reste lisible : le mot se lit en entier et le modèle
+            paraît pris entre deux plans. */}
+        <CampaignWord depth="0.55" outline />
         {/* Le bas du modèle se fond dans le fond de studio : pas de coupe nette à la taille. */}
         <div
           aria-hidden="true"
@@ -150,5 +147,32 @@ function WordLine({
         {children}
       </span>
     </span>
+  );
+}
+
+/**
+ * « The Art of Hair », en deux exemplaires superposés au pixel près : plein derrière le modèle,
+ * en contour devant. Les deux bougent ensemble (même profondeur).
+ */
+function CampaignWord({ depth, outline = false }: { depth: string; outline?: boolean }) {
+  return (
+    <p
+      aria-hidden="true"
+      data-depth={depth}
+      className={`pointer-events-none absolute inset-x-0 top-[5%] font-display leading-[0.8] font-medium tracking-[0.02em] uppercase select-none lg:top-[9%] ${
+        outline
+          ? 'text-transparent [-webkit-text-stroke:1px_rgb(168_122_62/0.85)] lg:[-webkit-text-stroke:1.5px_rgb(168_122_62/0.85)]'
+          : 'text-gold-line'
+      }`}
+    >
+      <span data-scroll="word" className="block">
+        <WordLine className="pl-[5vw] text-[19vw] lg:pl-[4vw] lg:text-[12.4vw]" delay="0.15s">
+          The Art
+        </WordLine>
+        <WordLine className="pl-[18vw] text-[19vw] lg:pl-[13vw] lg:text-[12.4vw]" delay="0.3s">
+          <em className="pr-[0.05em] font-display normal-case italic">of</em> Hair
+        </WordLine>
+      </span>
+    </p>
   );
 }

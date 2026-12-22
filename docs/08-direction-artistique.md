@@ -669,3 +669,15 @@ colonnes. Le titre reste « Investissez dans vos cheveux. ».
   (`hero-stage.tsx`, `hero-slides.ts`, `hero-ribbon.tsx`). Les trois anciennes photos du Hero restent
   dans le registre des images.
 - **Poids** : le modèle est servi en WebP, 85 Ko sur mobile et 195 Ko sur grand écran.
+
+**Retour de la propriétaire (22 décembre 2026)** : « on ne voit pas l'écriture et il n'y a aucune
+expérience 3D ».
+
+- **Mot lisible** : une copie du mot, en simple filet d'or, passe devant le modèle. Les lettres
+  pleines restent derrière les tresses et le contour reste lisible par-dessus : « Hair » se lit en
+  entier, et le modèle paraît pris entre deux plans.
+- **Relief sur tous les écrans** : les plans pivotent en perspective (jusqu'à 5°) et se décalent
+  (jusqu'à 30 px) selon leur profondeur. Ils suivent la souris, le doigt sur la photo ou
+  l'inclinaison du téléphone, là où le navigateur la donne sans demander d'autorisation. Sans
+  geste, un lent mouvement continu (7 à 9 s) garde la scène vivante. Le calcul ne tourne que
+  quand le Hero est à l'écran.

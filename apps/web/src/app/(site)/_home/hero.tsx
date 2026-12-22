@@ -1,66 +1,122 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRightIcon } from '@/components/brand/icons';
-import { BookingButton, pillClasses } from '../_components/booking-button';
-import { HERO_SLIDES } from './hero-slides';
-import { HeroStage } from './hero-stage';
+import { IMAGES } from '@/content/images';
+import { BookingButton } from '../_components/booking-button';
+import { HeroScene } from './hero-scene';
 
-/** Hero de l'accueil (planche 04). Le texte est rendu côté serveur. */
+const SUBJECT = IMAGES.heroArtOfHair;
+
+/**
+ * Hero « The Art of Hair » (docs/08 § 31) : une affiche de campagne en trois plans.
+ *
+ *   1. le fond de studio champagne (dégradé CSS, aucune image à télécharger) ;
+ *   2. le grand mot « The Art of Hair », posé derrière le modèle ;
+ *   3. le modèle détouré (scripts/hero-cutout.mjs) : ses tresses passent devant les lettres.
+ *
+ * Le titre, l'accroche et les boutons restent au premier plan. Le relief vient de ces plans,
+ * qui bougent à des vitesses différentes avec la souris et le défilement (`hero-scene.tsx`).
+ * Tout le texte est rendu côté serveur ; l'ouverture est en CSS.
+ */
 export function Hero({ booking }: { booking: { href: string; external: boolean } }) {
   const bookingLabel = booking.external ? 'Réserver sur WhatsApp' : 'Prendre rendez-vous';
   return (
-    <HeroStage slides={HERO_SLIDES}>
-      <p className="mb-4 hidden animate-fade-up text-[12px] font-semibold tracking-[0.22em] text-gold-deep uppercase lg:mb-6 lg:block">
-        Salon de beauté
-      </p>
-      <h1 className="font-display text-[2.6rem] leading-[0.98] font-medium tracking-[-0.01em] text-ink sm:text-6xl lg:text-[clamp(4.5rem,6.3vw,6.4rem)] lg:leading-[0.92]">
-        <Line className="block" delay="0.1s">
-          Investissez
-        </Line>{' '}
-        <Line className="inline-block lg:block" delay="0.22s">
-          dans vos
-        </Line>{' '}
-        <Line className="inline-block lg:block" delay="0.34s">
-          <em className="pr-[0.08em] text-gold">cheveux.</em>
-        </Line>
-      </h1>
-
-      <p className="mt-4 animate-fade-up text-[15px] leading-relaxed text-cocoa [animation-delay:0.55s] lg:mt-8 lg:text-xl lg:leading-relaxed">
-        L’art de révéler votre beauté,
-        <br />
-        jusque dans les moindres détails.
-      </p>
-
-      <div className="mt-10 hidden animate-fade-up gap-3 [animation-delay:0.7s] lg:flex">
-        <Link href="/prestations" className={`group ${pillClasses('solid', 'md')}`}>
-          Découvrir nos prestations
-          <ArrowRightIcon className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
-        </Link>
-        <BookingButton {...booking} variant="soft" size="md" label={bookingLabel} />
-      </div>
-
-      {/* Mobile : la réservation d'abord, la découverte juste dessous, à la même largeur. */}
-      <div className="mt-6 flex animate-fade-up flex-col items-center gap-3 [animation-delay:0.7s] lg:hidden">
-        <BookingButton
-          {...booking}
-          variant="solid"
-          size="lg"
-          label={bookingLabel}
-          className="w-full max-w-[19rem]"
+    <HeroScene>
+      {/* La scène : en haut sur mobile (le texte vient dessous), plein cadre sur ordinateur. */}
+      <div className="absolute inset-x-0 top-0 h-[125vw] overflow-hidden sm:h-[100vw] lg:inset-0 lg:h-auto">
+        {/* Plan 1 : fond de studio. Un éclairage doux derrière la tête, les bords plus sombres. */}
+        <div
+          aria-hidden="true"
+          data-depth="0.25"
+          className="absolute -inset-[4%] bg-[radial-gradient(ellipse_70%_75%_at_64%_38%,#f4ead9_0%,#e9d9bd_45%,#d6bf98_78%,#c2a57a_100%)] lg:bg-[radial-gradient(ellipse_55%_80%_at_66%_40%,#f4ead9_0%,#e9d9bd_42%,#d6bf98_76%,#bf9f72_100%)]"
         />
-        <Link
-          href="/prestations"
-          className={`group w-full max-w-[19rem] justify-center ${pillClasses('soft', 'lg')}`}
+
+        {/* Plan 2 : le mot de campagne, derrière le modèle. Décoratif : le vrai titre est le h1. */}
+        <p
+          aria-hidden="true"
+          data-depth="0.55"
+          data-scroll="word"
+          className="pointer-events-none absolute inset-x-0 top-[5%] font-display leading-[0.8] font-medium tracking-[0.02em] text-gold-line uppercase select-none lg:top-[9%]"
         >
-          Découvrir nos prestations
-          <ArrowRightIcon className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
-        </Link>
+          <WordLine className="pl-[5vw] text-[19vw] lg:pl-[4vw] lg:text-[12.4vw]" delay="0.15s">
+            The Art
+          </WordLine>
+          <WordLine className="pl-[18vw] text-[19vw] lg:pl-[13vw] lg:text-[12.4vw]" delay="0.3s">
+            <em className="pr-[0.05em] font-display normal-case italic">of</em> Hair
+          </WordLine>
+        </p>
+
+        {/* Plan 3 : le modèle. Ancré en bas ; ses tresses s'effacent vers la gauche. */}
+        <div
+          data-depth="1"
+          data-scroll="subject"
+          className="pointer-events-none absolute bottom-0 left-1/2 aspect-[1600/1441] h-[96%] -translate-x-[36%] lg:right-[-16%] lg:left-auto lg:h-[94%] lg:translate-x-0 xl:right-[-6%] xl:h-[104%]"
+        >
+          <Image
+            src={SUBJECT.src}
+            alt={SUBJECT.alt}
+            fill
+            priority
+            sizes="(min-width: 1024px) 64vw, 140vw"
+            className="animate-focus-in object-contain object-bottom"
+          />
+        </div>
+
+        {/* Le bas du modèle se fond dans le fond de studio : pas de coupe nette à la taille. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[26%] bg-linear-to-b from-transparent to-[#d9c3a0] lg:h-[22%] lg:to-[#d3bb94]"
+        />
       </div>
-    </HeroStage>
+
+      {/* Premier plan : titre, accroche, actions, légende. */}
+      <div className="relative z-[2] mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pt-[112vw] pb-10 sm:px-8 sm:pt-[90vw] lg:px-[4vw] lg:pt-0 lg:pb-[7vh]">
+        <div className="max-w-[34rem] lg:max-w-[44%] xl:max-w-[46%]">
+          <p className="animate-fade-up text-[11px] font-semibold tracking-[0.26em] text-gold-deep uppercase [animation-delay:0.5s]">
+            Salon de beauté
+          </p>
+          <h1 className="mt-3 font-display text-[2.7rem] leading-[0.95] font-medium tracking-[-0.01em] text-ink sm:text-6xl lg:mt-4 lg:text-[clamp(3.4rem,4.6vw,5rem)]">
+            <Line className="inline-block" delay="0.55s">
+              Investissez dans vos
+            </Line>{' '}
+            <Line className="inline-block" delay="0.67s">
+              <em className="pr-[0.08em] text-gold-deep">cheveux.</em>
+            </Line>
+          </h1>
+          <p className="mt-4 max-w-[26rem] animate-fade-up text-[15px] leading-relaxed text-cocoa [animation-delay:0.8s] lg:mt-6 lg:text-lg">
+            L’art de révéler votre beauté, jusque dans les moindres détails.
+          </p>
+          <div className="mt-7 flex animate-fade-up flex-col items-start gap-4 [animation-delay:0.95s] sm:flex-row sm:items-center sm:gap-7 lg:mt-9">
+            <BookingButton
+              {...booking}
+              variant="solid"
+              size="lg"
+              label={bookingLabel}
+              className="whitespace-nowrap"
+            />
+            <Link
+              href="/prestations"
+              className="group inline-flex items-center gap-2 border-b whitespace-nowrap border-ink/40 pb-1 text-[15px] font-medium text-ink transition-colors hover:border-gold-deep hover:text-gold-deep"
+            >
+              Découvrir nos prestations
+              <ArrowRightIcon className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Légende façon magazine : dit ce qu'on voit, et que ce n'est pas une cliente. */}
+        <p className="mt-10 animate-fade-up text-[10.5px] font-medium tracking-[0.2em] text-ink/75 uppercase [animation-delay:1.1s] lg:mt-8 xl:absolute xl:right-[4vw] xl:bottom-[7vh] xl:mt-0">
+          Knotless, longueur taille
+          <span className="mx-2 inline-block h-px w-6 translate-y-[-3px] bg-[#0e0a08]/60" />
+          {SUBJECT.illustration ? 'Visuel d’illustration' : 'Caprice Beauty'}
+        </p>
+      </div>
+    </HeroScene>
   );
 }
 
-/** Ligne du titre révélée de bas en haut, derrière un masque. */
+/** Ligne révélée de bas en haut derrière un masque (titre et mot de campagne). */
 function Line({
   children,
   className,
@@ -73,6 +129,24 @@ function Line({
   return (
     <span className={`${className} -mb-[0.12em] overflow-hidden pb-[0.12em] align-top`}>
       <span className="inline-block animate-rise" style={{ animationDelay: delay }}>
+        {children}
+      </span>
+    </span>
+  );
+}
+
+function WordLine({
+  children,
+  className,
+  delay,
+}: {
+  children: ReactNode;
+  className: string;
+  delay: string;
+}) {
+  return (
+    <span className={`block overflow-hidden ${className}`}>
+      <span className="block animate-rise" style={{ animationDelay: delay }}>
         {children}
       </span>
     </span>

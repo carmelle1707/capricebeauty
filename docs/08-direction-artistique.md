@@ -635,3 +635,37 @@ Audit du site en ligne face à la référence, puis corrections dans l'ordre val
   professionnelle »…) cèdent la place à des engagements vérifiables : réponse sur WhatsApp (si le
   numéro est saisi), rendez-vous confirmé par le salon, paiement sur place avec les moyens de
   paiement actifs (leur nom seulement, désormais exposé par l'API publique), les quatre savoir-faire.
+
+## 31. Hero « The Art of Hair » (22 décembre 2026)
+
+Proposition A validée par la propriétaire : une affiche de campagne plutôt qu'une page en deux
+colonnes. Le titre reste « Investissez dans vos cheveux. ».
+
+- **Trois plans** :
+  1. un fond de studio champagne (dégradé CSS, rien à télécharger) ;
+  2. le grand mot « The Art of Hair » en Cormorant doré, décoratif (`aria-hidden`) ;
+  3. le modèle détouré, dont les tresses passent devant les lettres.
+
+  Le titre, l'accroche et les boutons restent au premier plan, en bas à gauche.
+- **Photo** : Good Faces, Unsplash (photo `Tp6WUy93oqQ`, licence Unsplash gratuite). Elle est
+  marquée « Visuel d'illustration » dans la légende façon magazine.
+- **Détourage reproductible** : `apps/web/scripts/hero-cutout.mjs`.
+  - Le fond de studio est modélisé, puis les pixels de fond sont rendus transparents.
+  - La couleur du fond est retirée des bords pour éviter un halo.
+  - L'ombre portée est effacée.
+  - Les mèches coupées par le bord de la photo s'estompent.
+  - L'étalonnage est légèrement réchauffé.
+
+  Pour remplacer la photo, relancer le script sur une nouvelle photo de studio à fond uni.
+- **Relief sans 3D** :
+  - À la souris (ordinateur) : les plans se décalent de 4, 10 et 18 px selon leur profondeur,
+    sans bibliothèque.
+  - Au défilement : le mot monte plus vite que le modèle et un voile noir profond assombrit la
+    scène (GSAP, chargé au premier geste).
+  - Avec « moins d'animations », rien ne bouge.
+- **Ouverture en CSS** : le modèle se pose comme une mise au point (1,6 s), puis le mot, le titre et
+  les boutons apparaissent. Le texte est rendu côté serveur.
+- **Retiré du Hero** : le diaporama, les deux colonnes et l'arc doré
+  (`hero-stage.tsx`, `hero-slides.ts`, `hero-ribbon.tsx`). Les trois anciennes photos du Hero restent
+  dans le registre des images.
+- **Poids** : le modèle est servi en WebP, 85 Ko sur mobile et 195 Ko sur grand écran.

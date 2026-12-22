@@ -130,7 +130,8 @@ après échecs, droits vérifiés côté serveur pour chaque action, journal d'a
 | `a90bd51` | Mise en ligne gratuite : configuration Render, Netlify et Neon, robots.txt et plan du site, guide pas à pas |
 | `7664bd4` | Plateforme déployée : adresses de production consignées |
 | `1722ebe` | Visuels d'illustration (Unsplash, Pexels) sur toutes les pages publiques, registre `src/content/images.ts`, mention « Visuel d'illustration » |
-| (ce commit) | Tresse d'or 3D retirée du Hero (à la demande de la propriétaire), sur ordinateur comme sur mobile ; three.js et React Three Fiber désinstallés, le site n'a plus de 3D |
+| (ce commit) | Hero « The Art of Hair » : affiche de campagne en trois plans (fond de studio champagne, grand mot « The Art of Hair », modèle détouré dont les tresses passent devant les lettres), relief à la souris et au défilement sans bibliothèque 3D ; diaporama, deux colonnes et arc doré retirés du Hero ; photo Good Faces (Unsplash), détourage reproductible `apps/web/scripts/hero-cutout.mjs` |
+| `d582c36` | Tresse d'or 3D retirée du Hero (à la demande de la propriétaire), sur ordinateur comme sur mobile ; three.js et React Three Fiber désinstallés, le site n'a plus de 3D |
 | `47273d1` | Anneau d'or 3D retiré de l'appel à la réservation : le bouton reste seul |
 | `1c98834` | API publique : noms et familles des moyens de paiement actifs (jamais d'identifiant ni de numéro) ; réassurance concrète : réponse sur WhatsApp, rendez-vous confirmé par le salon, paiement sur place avec les moyens saisis, quatre savoir-faire ; chaque engagement n'apparaît que si la donnée existe |
 | `8a72f35` | « Nos incontournables » n'apparaît qu'à partir de trois prestations au tarif chiffré (sinon il répétait « Nos univers ») ; chaque tuile d'univers affiche le plus petit tarif de sa famille, « Sur devis » ou « Tarif sur demande » |

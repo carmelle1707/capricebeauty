@@ -1,4 +1,5 @@
 import type { StaticImageData } from 'next/image';
+import heroArtOfHair from '../../public/images/hero/art-of-hair-sujet.png';
 import heroKnotless from '../../public/images/hero/knotless-miel.jpg';
 import heroNaturel from '../../public/images/hero/naturel-profil.jpg';
 import heroTresses from '../../public/images/hero/tresses-profil.jpg';
@@ -75,7 +76,14 @@ const img = (src: StaticImageData, alt: string, credit: SiteImage['credit']): Si
 });
 
 export const IMAGES = {
-  // Hero
+  // Hero « The Art of Hair » : sujet détouré (scripts/hero-cutout.mjs), fond transparent.
+  heroArtOfHair: img(
+    heroArtOfHair,
+    'Femme aux longues knotless braids auburn, tresses en mouvement',
+    unsplash('1709672262851-367d7eba09c6', 'Good Faces'),
+  ),
+
+  // Anciennes vues du Hero (diaporama retiré le 22 décembre 2026), gardées pour d'autres usages.
   heroTresses: img(
     heroTresses,
     'Femme de profil, longue tresse plaquée sur fond ocre',
